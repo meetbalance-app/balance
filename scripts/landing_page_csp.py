@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Write the landing's content security policy into its built pages (GitHub Pages sends no header of ours).
 
 The policy is the one `backend/app/landing_static.py` sends when it serves the same pages: each inline
