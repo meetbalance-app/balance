@@ -896,10 +896,10 @@ holds conventions these docs state, and each finding names where its rule is sta
 The `Semgrep (project rules)` job in `ci.yml` installs Semgrep from
 `.github/requirements/semgrep.txt`, pinned by hash with every package it pulls in, and fails on any
 finding; nothing is uploaded. Semgrep is not a dependency of the app. The same run on the box takes
-about six seconds: `uvx semgrep==1.179.0 scan --config .semgrep/ --metrics off --error`. Each rule is
+about six seconds: `uvx semgrep==1.190.0 scan --config .semgrep/ --metrics off --error`. Each rule is
 held to the cases its test files mark (`.semgrep/balance.py` and `.semgrep/balance.ts`, a line under a
 rule-id annotation must be found, one under an ok annotation must not), in the same job and on the
-box with `cd .semgrep && uvx semgrep==1.179.0 --test --metrics off .` (#1995): the SQL rule had missed
+box with `cd .semgrep && uvx semgrep==1.190.0 --test --metrics off .` (#1995): the SQL rule had missed
 SQL built into a name first and handed to `text()` after, with every scan green. Semgrep is a
 required check only once the ruleset names it, which is the maintainer's to set. An
 exception is a path under the rule's `paths.exclude` with its reason on the line, never an edit to

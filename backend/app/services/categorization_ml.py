@@ -48,14 +48,10 @@ MIN_TRAINING_SAMPLES = 20
 # How many top suggestions we return.
 TOP_N = 3
 
-# THE MODEL FILES AUTOMATICALLY ONLY WHERE IT IS RIGHT 98 TIMES IN A HUNDRED. The threshold is not a
-# setting: at every retrain the model is measured on its own training rows in group folds by
-# counterparty — the cold case, since a counterparty the reader corrected is answered by the memory
-# before the model is asked — and the threshold is the lowest confidence above which at least
-# CALIBRATION_MIN_ABOVE held-out predictions were AUTO_PRECISION_FLOOR precise. When no confidence
-# qualifies the threshold is NEVER_AUTO: the model still suggests, in the trace and to the screens
-# that ask it, and files nothing until the reader's corrections have taught it enough: a model of
-# one reader's exceptions knows none of the ordinary shops.
+# The model files on its own only where it is right 98 times in a hundred. Every retrain measures it
+# in group folds by counterparty (the cold case), and the threshold is the lowest confidence above
+# which at least CALIBRATION_MIN_ABOVE held-out predictions were AUTO_PRECISION_FLOOR precise. When
+# none qualifies it is NEVER_AUTO: the model still suggests, and files nothing.
 AUTO_PRECISION_FLOOR = 0.98
 # Fifty held-out predictions, not twenty: 20 of 20 right is 98 % observed and 83 % at the low end
 # of its interval; 49 of 50 is 98 % observed and about 90 %.

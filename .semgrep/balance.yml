@@ -4,7 +4,7 @@
 #
 # CI runs them in `ci.yml` (job `semgrep`), with the Semgrep pinned by hash in
 # `.github/requirements/semgrep.txt`, and fails on any finding. Locally, the same version:
-#   uvx semgrep==1.179.0 scan --config .semgrep/ --metrics off --error
+#   uvx semgrep==1.190.0 scan --config .semgrep/ --metrics off --error
 # Each rule names the directories it reads under `paths.include`, so the scan takes seconds.
 #
 # Every rule is green on the tree it was written against. An exception is a path under

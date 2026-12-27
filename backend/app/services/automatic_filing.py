@@ -96,11 +96,8 @@ SHIPPED_RULES_AT_THE_LINE: Final[frozenset[tuple[str, str]]] = frozenset({
      r"|^dirk\s+v(an)?\s*d(en)?\s*broek|ekoplaza|picnic", "counterparty_name"),  # groceries: 71 of 71, 4 Oct 2026
 })
 
-# THE KIND OF PAYMENT A CODE NAMES (#1914). A tester's bank writes BETAALAUTOMAAT, INCASSO, IDEAL, ONLINE
-# BANKIEREN, none of them on the owner's ledgers; judged like no code all would be filed, while IDEAL is
-# the kind of payment SEPA IDEAL TRANSFERS is, which measured under the line. So a code measured
-# nowhere is read for its family: upper-cased, on whole words (a phrase is words in a row), or for a
-# German compound's stem inside a word (the third element; POS, SCT and the like are whole words).
+# The kind of payment a code names (#1914). A bank code measured nowhere is read for its family:
+# upper-cased, on whole words, or for a German compound's stem inside a word (the third element).
 # The first family in this order wins: iDEAL, a standing order and a batch before the plain transfer.
 PAYMENT_FAMILIES: Final[tuple[tuple[str, tuple[str, ...], tuple[str, ...]], ...]] = (
     ("ideal", ("IDEAL", "WERO"), ()),

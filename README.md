@@ -1,92 +1,93 @@
+<div align="center">
+
 # Balance
 
 ### See what's left before you spend it.
 
-[![License: AGPL-3.0](https://img.shields.io/badge/License-AGPL--3.0-2b271e.svg)](LICENSE)
-[![CI](https://github.com/meetbalance-app/balance/actions/workflows/ci.yml/badge.svg)](https://github.com/meetbalance-app/balance/actions/workflows/ci.yml)
-[![Live demo](https://img.shields.io/badge/demo-live-556B57)](https://demo.meetbalance.app)
-
-<p align="center">
-  <img src="landing/public/screenshots/dashboard.png" alt="Balance dashboard — light" width="49%" />
-  <img src="landing/public/screenshots/dashboard-dark.png" alt="Balance dashboard — dark" width="49%" />
+<p>
+  <a href="https://meetbalance.app"><b>Website</b></a> &nbsp;·&nbsp;
+  <a href="#install"><b>Install</b></a> &nbsp;·&nbsp;
+  <a href="docs/README.md"><b>Docs</b></a> &nbsp;·&nbsp;
+  <a href="https://github.com/meetbalance-app/balance/wiki"><b>Help</b></a>
 </p>
 
-Balance brings your checking, savings and credit cards together, sorts your transactions and asks
-about the ones it can't be sure of, and shows what you can still spend this month. It is a personal
-finance dashboard you run on your own server — net worth, cash flow, envelopes, upcoming bills — and
-your data stays in one SQLite file on your machine. No account, no telemetry.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/dashboard-dark.webp" />
+  <img src="docs/images/dashboard-light.webp" alt="The Balance dashboard: net worth, safe to spend, income, expenses and where the money went" width="100%" />
+</picture>
 
-Everything Balance does is on **[meetbalance.app](https://meetbalance.app)**.
-You can **[try the live demo](https://demo.meetbalance.app)** before installing anything.
+</div>
+
+Balance brings your checking, savings and credit cards together, sorts your transactions and asks
+about the ones it can't be sure of, and shows what you can still spend this month. It runs on your
+own server, and your data stays there. No account with us, no telemetry.
 
 ## Install
 
-One command on a fresh Debian 12+ or Ubuntu 22.04+ server, as root or with `sudo`:
+One command on a fresh Debian 12+ or Ubuntu 22.04+ server with 3 GB of RAM and 2 CPUs, as root or
+with `sudo`:
 
 ```bash
 wget -qO- https://meetbalance.app/install.sh | bash
 ```
 
-It installs everything, prints your dashboard URL, and a short wizard sets up your account and
-two-factor login. The machine needs **3 GB of RAM and 2 CPUs**; the one-time frontend build is what sets that.
+It prints the address of your dashboard, and a short wizard does the rest. More in the
+[install guide](docs/self-hosting/install.md) and [first run](docs/self-hosting/first-run.md).
 
-To update later:
+## What you get
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/phone-dark.webp" />
+  <img src="docs/images/phone-light.webp" alt="Balance on a phone: what is safe to spend today" width="30%" align="right" />
+</picture>
+
+- **Safe to spend** — what your checking accounts hold, minus this month's bills and your credit cards.
+- **Envelopes** — a budget per category, with what is left rolling over.
+- **Bills and subscriptions** — found in your transactions, with what is still to come.
+- **Net worth** — accounts, investments, property and loans in one line.
+- **Insights** — what stood out this month against what is normal for you.
+- **On your phone** — the same Balance, laid out for a small screen.
+
+Your transactions come in three ways:
+
+- **From your bank** — read-only, through [Enable Banking](docs/self-hosting/enable-banking.md) in
+  Europe and the UK, or [SimpleFIN Bridge](docs/self-hosting/simplefin.md) in the US and Canada.
+- **From a file** — CSV, CAMT.053, MT940, OFX, QFX and a few banks' PDFs
+  ([which ones](docs/self-hosting/import-statements.md)).
+- **By hand** — when you would rather type them in.
+
+<br clear="right" />
+
+| Insights | Envelopes |
+|---|---|
+| ![Insights: a frugal month, with what came in, went out and stayed](docs/images/insights.webp) | ![Envelopes: what is budgeted, spent and still available](docs/images/budgets.webp) |
+
+<sub>The pictures show an invented household.</sub>
+
+## Your data
+
+Everything is in one SQLite file on your machine, with an encrypted backup built in. Balance
+contacts an outside service only for a feature that needs it, such as bank sync or exchange rates,
+and Settings → External services lists every one.
+
+## Updating
 
 ```bash
 sudo setsid -w runuser -u balance -- bash /opt/balance/scripts/apply_update.sh
 ```
 
 An install from before the hardening, with no `balance` user yet, runs the same script as root
-once, and that run hardens it ([updating](docs/self-hosting/updating.md)).
-
-The [install guide](docs/self-hosting/install.md), [first run](docs/self-hosting/first-run.md)
-and [updating](docs/self-hosting/updating.md) cover the details, including
-[exposing Balance beyond your LAN](docs/self-hosting/expose.md).
-
-## Getting transactions in
-
-- **Statements** — ING CSV, ABN AMRO PDF, ICS credit-card PDF, CAMT.053, MT940, OFX and QFX in the app, and other banks' CSVs
-  by their column headers. An import in the app shows every row before it writes one (the API's
-  one-step import does not), re-importing the same file writes nothing, and an import can be
-  undone. [Importing statements](docs/self-hosting/import-statements.md).
-- **Live bank sync** — through [Enable Banking](https://enablebanking.com), with your own free
-  developer key; read-only by construction. [Setting it up](docs/self-hosting/enable-banking.md).
-  In the US and Canada through [SimpleFIN Bridge](https://beta-bridge.simplefin.org/), with your
-  own subscription and setup token. [Setting it up](docs/self-hosting/simplefin.md).
-- **By hand** — accounts and transactions you enter yourself.
-
-## Your data
-
-One local SQLite file. No telemetry. External services are contacted only for the features that
-use them — bank sync and bank logos, exchange rates, price feeds, map tiles, the check for a new
-release, and what you set up yourself: mail, push and notification channels, a copilot provider,
-an off-site copy — and every one is listed under Settings → External services. The copilot
-answers from your own figures; with no LLM provider configured nothing leaves your box. An encrypted backup download is built in.
-
-A hosted version is on its way — details on [meetbalance.app](https://meetbalance.app).
-
-## Under the hood
-
-FastAPI and SQLite behind a Next.js frontend, as two sandboxed systemd services under a
-non-root user. The REST API is documented on your own instance at `/api/scalar`.
-[docs/](docs/README.md) is the operator handbook; [ARCHITECTURE.md](docs/ARCHITECTURE.md)
-says how it is built and why. The app's own help is also on
-[the wiki](https://github.com/meetbalance-app/balance/wiki), page for page.
+once; [updating](docs/self-hosting/updating.md) says how.
 
 ## Contributing
 
-Bugs and ideas go in [GitHub issues](https://github.com/meetbalance-app/balance/issues).
-[CONTRIBUTING.md](CONTRIBUTING.md) has the setup and the quality gate — and one thing to know
-first: small fixes merge as they arrive, larger changes are reviewed but held until a
-Contributor License Agreement exists, so open an issue before starting anything big.
-
-Security problems: not an issue, please — [SECURITY.md](SECURITY.md) has the private
-disclosure process.
+Found a bug or have an idea? Open an [issue](https://github.com/meetbalance-app/balance/issues).
+[CONTRIBUTING.md](CONTRIBUTING.md) has the setup; open an issue first when you plan something big.
+Report a security problem privately, as [SECURITY.md](SECURITY.md) describes. How Balance is built
+is in [ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## License
 
-Copyright (C) 2026 Mark Frelink. Released under [AGPL-3.0-only](LICENSE) — version 3 only, not
-"or any later version"; see [NOTICE](NOTICE) and [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
-
-A separate commercial licence is available for use without the AGPL's source-disclosure
-obligations: **licensing@meetbalance.app**.
+Copyright (C) 2026 Mark Frelink. [AGPL-3.0-only](LICENSE); see [NOTICE](NOTICE) and
+[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). A commercial license is available:
+**licensing@meetbalance.app**.

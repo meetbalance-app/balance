@@ -61,7 +61,8 @@ one before `WAITLIST_ENABLED` goes on.
   examples and its own figures, and the Dutch and English cards keep the sign in front. It never changes the language, and Dutch and German carry no switch: they
   write their € prices out in `copy.ts`. The founding page takes no payment and names no amount:
   its founding checkout went in #2604, and the one-time amounts and the sponsorship with it (the
-  owner's choice A); where the amounts stood, it offers the live demo and the install.
+  owner's choice A); where the amounts stood, it offers the install and, while `DEMO_LINKED` in
+  `src/config.ts` is on, the live demo. It is off since the launch: nothing on the page links the demo.
   `scripts/check_landing_render.mjs` holds each page's render to its currency, and
   `scripts/check_landing_currency.mjs` (both repo root) holds the rest in Chromium over the built
   pages.
