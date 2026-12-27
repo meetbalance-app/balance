@@ -11,24 +11,18 @@ of them were fine. The second case is anchored on a pair that moved the WRONG wa
 an earlier draft used a commit where the pair grew MORE alike, which passes at any threshold, so
 setting the threshold to zero left it green and the assertion was never about the threshold.
 
-THE SENTENCES ARE FIXTURES, THE HISTORY IS A SEPARATE CHECK. The backend CI job checked out at
-depth 1 until #705, so `git show 72704d5e~1:…` was not answerable there and a test that reached for
-it failed on every run for a reason that is not a defect. What the gate does needs no repository;
-only the claim that these strings are what those commits say does, and that claim is its own test,
-which says out loud when it cannot be measured rather than passing quietly.
+THE SENTENCES ARE FIXTURES. Both commits are from before the public repository, whose history starts
+at one commit, so nothing here looks them up: their names only label the two cases.
 """
 from __future__ import annotations
 
 import importlib.util
-import json
-import subprocess
 import sys
 from pathlib import Path
 
 import pytest
 
 REPO = Path(__file__).resolve().parents[2]
-EN = "frontend/src/lib/i18n/messages/en.json"
 
 BROKE_THE_PAIR = "72704d5e"  # #486: singular repaired, plural left saying the opposite
 LEFT_IT_ALIKE = "d002c019"  # a grammar tweak to one form; the pair moved 1.00 -> 0.98
@@ -120,45 +114,3 @@ def test_the_family_is_the_one_suffix_the_runtime_resolves() -> None:
     pairs = [k for k in english if k.endswith(module.SUFFIX)]
     assert len(pairs) > 40, "the pair list collapsed — the flattening or the suffix is wrong"
     assert all(k[: -len(module.SUFFIX)] in english for k in pairs), "a plural with no singular"
-
-
-def _english_at(ref: str) -> dict[str, str] | None:
-    raw = subprocess.run(  # noqa: S603, S607 — list-form, no shell; git from PATH
-        ["git", "show", f"{ref}:{EN}"], capture_output=True, text=True, cwd=REPO, timeout=30
-    )
-    if raw.returncode != 0:
-        return None
-    out: dict[str, str] = {}
-
-    def flat(tree: dict, prefix: str = "") -> None:
-        for key, value in tree.items():
-            path = f"{prefix}.{key}" if prefix else key
-            if isinstance(value, dict):
-                flat(value, path)
-            elif isinstance(value, str):
-                out[path] = value
-
-    flat(json.loads(raw.stdout))
-    return out
-
-
-@pytest.mark.parametrize("sha", [BROKE_THE_PAIR, LEFT_IT_ALIKE])
-def test_the_fixtures_are_what_those_commits_actually_say(sha: str) -> None:
-    """The provenance half — the only part that needs a repository, and it says when it has none."""
-    shallow = subprocess.run(  # noqa: S603, S607
-        ["git", "rev-parse", "--is-shallow-repository"],
-        capture_output=True, text=True, cwd=REPO, timeout=30,
-    ).stdout.strip()
-    before, after = _english_at(f"{sha}~1"), _english_at(sha)
-    if before is None or after is None:
-        if shallow == "true":
-            pytest.skip(f"shallow clone — {sha} is not in this checkout, so provenance is unmeasured")
-        pytest.fail(
-            f"{sha} is missing from a full clone: history was rewritten. Re-anchor the fixtures on "
-            "a commit with the same shape rather than deleting this test."
-        )
-    want_before, want_after = FIXTURES[sha]
-    for key, value in want_before.items():
-        assert before.get(key) == value, f"{sha}~1 no longer says this for {key}"
-    for key, value in want_after.items():
-        assert after.get(key) == value, f"{sha} no longer says this for {key}"

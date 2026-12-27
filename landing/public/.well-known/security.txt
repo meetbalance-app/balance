@@ -1,4 +1,6 @@
 # Balance: how to report a security problem privately (RFC 9116).
+Contact: https://github.com/meetbalance-app/balance/security/advisories/new
 Contact: mailto:support@meetbalance.app
 Expires: 2027-09-28T00:00:00.000Z
 Preferred-Languages: en, nl
+Policy: https://github.com/meetbalance-app/balance/blob/main/SECURITY.md

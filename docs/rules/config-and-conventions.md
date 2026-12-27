@@ -60,7 +60,8 @@ runs run weekly and on `workflow_dispatch` only; what they run still counts for
 `check_ci_parity.py`, by its list of the weekly full runs. The pull request body's checks (what it
 closes, and that it credits no tool) are steps of `fast check`, which hears `edited` for them;
 `pr-body.yml`, which only repeated them, is gone since 8 November 2026. `help-wiki.yml`
-(it publishes the wiki on a push to `main`) keeps its triggers; `release.yml` is unchanged. What follows is the selection those weekly runs still use.
+(it publishes the wiki on a push to `main`) keeps its triggers; `landing-page.yml` publishes
+meetbalance.app on GitHub Pages on a push to `main` that changes the landing; `release.yml` is unchanged. What follows is the selection those weekly runs still use.
 
 **What an event runs (#1854, the Actions bill of September 2026: 73,273 minutes against 50,000
 included, a third of them pushes to `main` that re-ran a tree the pull request had just passed).**
@@ -1461,7 +1462,7 @@ If only touching backend: the backend subset is sufficient. If only touching fro
   built from — `<meta name="balance-build">`, stamped at build time by
   `landing/scripts/build-id.mjs` from the commit `install.sh` (the commit of root's anchor, or root's HEAD on a first install) and
   `apply_update.sh` (its HEAD) hand in `BALANCE_LANDING_COMMIT` (a full commit id only; else git, #2284) — and is red when `landing/` differs between that commit and HEAD
-  (#1282): a box serving an older landing, which every other check passes while the old build
+  (#1282): an origin serving an older landing, which every other check passes while the old build
   keeps its copy. A merge that leaves `landing/` alone never turns it red. It needs that commit in
   the checkout's history, so `.github/workflows/public-smoke.yml` checks out with
   `fetch-depth: 0`; the `landing` CI job holds every built page to the stamp.

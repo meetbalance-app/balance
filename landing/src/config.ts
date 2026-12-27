@@ -47,16 +47,11 @@ export const WAITLIST_ENABLED: boolean = false;
 export const PRIVACY_ENABLED: boolean = false;
 export const CLOUD_LEGAL_ENABLED: boolean = false;
 
-/** THE REPOSITORY IS PRIVATE, AND THIS SAYS SO (#1991). Until it is public, GitHub's private
-    vulnerability reporting form and the SECURITY.md on GitHub both answer 404, so
-    public/.well-known/security.txt names the mail address alone and SECURITY.md names it first.
-    The page reads it for two things: the header's and the footer's GitHub links stand only while it
-    is `true` (launch audit L-addenda-github), and so does the imprint's sentence naming the
-    repository (src/legal.ts, #2874). scripts/check_landing_claims.mjs reads it too, and refuses a
-    GitHub address in security.txt and in any page's head (source or built) while it is `false`.
-    Flip it to `true` the day the repository is public AND its private vulnerability reporting is
-    on, put the form back first in both files with the Policy line, put the repository back in the
-    six pages' JSON-LD (`sameAs`, and `softwareLicense` to its LICENSE) if wanted, and publish the
-    landing (the owner's line in #1825).
+/** WHETHER THE REPOSITORY IS PUBLIC (#1991). While it is not, GitHub's private vulnerability
+    reporting form and the SECURITY.md on GitHub both answer 404, so nothing names them. The page
+    reads this for two things: the header's and the footer's GitHub links stand only while it is
+    `true`, and so does the imprint's sentence naming the repository (src/legal.ts, #2874).
+    scripts/check_landing_claims.mjs reads it too, and refuses a GitHub address in security.txt and
+    in any page's head (source or built) while it is `false`.
     @public */
-export const REPO_PUBLIC: boolean = false;
+export const REPO_PUBLIC: boolean = true;

@@ -225,7 +225,7 @@ export interface Copy {
 const en: Copy = {
   nav: { untangled: 'Statement', questions: 'Three questions', how: 'How it works', features: 'Features', pricing: 'Pricing', founding: 'Founding' },
   hero: {
-    badge: 'Launching soon',
+    badge: 'Open source – install in one line',
     head1: "See what's left",
     headItalic: 'before you spend it.',
     sub: "Balance brings your checking, savings and credit cards together, sorts your transactions and asks about the ones it can't be sure of, and shows what you can still spend this month.",
@@ -508,7 +508,7 @@ const en: Copy = {
     copyCommand: 'Copy command',
   },
   og: {
-    badge: 'Launching soon',
+    badge: 'Open source – install in one line',
     head1: "See what's left",
     headItalic: 'before you spend it.',
     sub: "Balance brings your checking, savings and credit cards together, sorts your transactions and asks about the ones it can't be sure of, and shows what you can still spend this month.",
@@ -518,7 +518,7 @@ const en: Copy = {
 const nl: Copy = {
   nav: { untangled: 'Afschrift', questions: 'Drie vragen', how: 'Hoe het werkt', features: 'Functies', pricing: 'Prijzen', founding: 'Founding' },
   hero: {
-    badge: 'Binnenkort live',
+    badge: 'Open source – installeer met één regel',
     head1: 'Weet waar je staat.',
     headItalic: 'Weet wat je kunt uitgeven.',
     sub: 'Balance brengt je financiën bij elkaar en maakt er één helder beeld van: wat je hebt, wat je kunt uitgeven en wat je aandacht nodig heeft.',
@@ -803,7 +803,7 @@ const nl: Copy = {
     copyCommand: 'Commando kopiëren',
   },
   og: {
-    badge: 'Binnenkort live',
+    badge: 'Open source – installeer met één regel',
     head1: 'Weet waar je staat.',
     headItalic: 'Weet wat je kunt uitgeven.',
     sub: 'Balance brengt je financiën bij elkaar en maakt er één helder beeld van: wat je hebt, wat je kunt uitgeven en wat je aandacht nodig heeft.',
@@ -813,7 +813,7 @@ const nl: Copy = {
 const de: Copy = {
   nav: { untangled: 'Kontoauszug', questions: 'Drei Fragen', how: 'So funktioniert es', features: 'Funktionen', pricing: 'Preise', founding: 'Founding' },
   hero: {
-    badge: 'Bald verfügbar',
+    badge: 'Open Source – mit einer Zeile installiert',
     head1: 'Wissen, wo du stehst.',
     headItalic: 'Wissen, was du ausgeben kannst.',
     sub: 'Balance bringt deine Finanzen zusammen und macht daraus ein klares Bild: was du hast, was du ausgeben kannst und was deine Aufmerksamkeit braucht.',
@@ -1098,7 +1098,7 @@ const de: Copy = {
     copyCommand: 'Befehl kopieren',
   },
   og: {
-    badge: 'Bald verfügbar',
+    badge: 'Open Source – mit einer Zeile installiert',
     head1: 'Wissen, wo du stehst.',
     headItalic: 'Wissen, was du ausgeben kannst.',
     sub: 'Balance bringt deine Finanzen zusammen und macht daraus ein klares Bild: was du hast, was du ausgeben kannst und was deine Aufmerksamkeit braucht.',

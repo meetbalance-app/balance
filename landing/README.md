@@ -1,9 +1,12 @@
 # Balance — Landing page
 
 The static marketing site for [meetbalance.app](https://meetbalance.app): a Vite SPA,
-prerendered per locale at build time, served on port 3100 only when `LANDING_PAGE=true`
-(off by default on self-hosted installs — see
-[docs/self-hosting/configuration.md](../docs/self-hosting/configuration.md)).
+prerendered per locale at build time. meetbalance.app itself is on GitHub Pages:
+`.github/workflows/landing-page.yml` builds and publishes it on every push to `main` that changes
+the landing. An installation serves it too, on port 3100, only when `LANDING_PAGE=true` (off by
+default — see [docs/self-hosting/configuration.md](../docs/self-hosting/configuration.md)). The
+waitlist's form needs a backend on the page's own origin, which GitHub Pages does not have: give it
+one before `WAITLIST_ENABLED` goes on.
 
 - Build: `npm ci && npm run build` (the installer/updater do this on every run; the
   prerender reuses the frontend's Playwright browser).

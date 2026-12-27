@@ -7,14 +7,12 @@ seriously and welcomed.
 
 **Please do not open a public issue for security problems.** Report them privately:
 
-- **Email** (preferred): **support@meetbalance.app**
-- **GitHub private vulnerability reporting**, once this repository is public: open a
-  draft advisory at <https://github.com/meetbalance-app/balance/security/advisories/new>.
-  Only you and the maintainer see it, and a fix and a CVE are coordinated there. Until
-  the repository is public, that address answers 404.
+- **GitHub private vulnerability reporting** (preferred): open a draft advisory at
+  <https://github.com/meetbalance-app/balance/security/advisories/new>. Only you and the
+  maintainer see it, and a fix and a CVE are coordinated there.
+- **Email**: **support@meetbalance.app**
 
-The landing site publishes the mail route at `/.well-known/security.txt` (RFC 9116),
-and adds the GitHub route once the repository is public.
+The landing site publishes both routes at `/.well-known/security.txt` (RFC 9116).
 
 Include what you found, how to reproduce it, and the impact. You'll get an
 acknowledgement as quickly as possible, and a fix coordinated before any public

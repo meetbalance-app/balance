@@ -154,7 +154,11 @@ export function Ribbon({ data, opened = 0 }: { data: InsightsMonth; opened?: num
         {points.map((p, i) => (
           <span
             key={p.month}
-            className="absolute bottom-0 -translate-x-1/2 text-[10.5px] text-text-muted"
+            // Twelve names do not fit a phone's width: every other one, counted back from the shown month.
+            className={cn(
+              "absolute bottom-0 -translate-x-1/2 text-[10.5px] text-text-muted",
+              (points.length - 1 - i) % 2 === 1 && "max-sm:hidden",
+            )}
             style={{ left: toPercent(x(i), W) }}
           >
             {monthLabel(p.month)}

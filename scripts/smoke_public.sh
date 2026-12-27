@@ -2,14 +2,13 @@
 # smoke_public.sh — Post-deploy smoke test against the REAL public origin.
 #
 # Unlike smoke_check.sh (loopback health of the freshly-restarted services), this hits the
-# public URL end-to-end — through DNS, TLS and the off-box reverse proxy — and asserts real
+# public URL end-to-end — through DNS, TLS and GitHub Pages — and asserts real
 # behaviour, catching the class of breakage that lives between "code" and "running system":
 # a prerender that silently skipped, a landing that was never rebuilt, a bind/route change
 # that exposed the private API, a demo that stopped resolving.
 #
-# All probes are NON-DESTRUCTIVE: an invalid-email waitlist POST is rejected by validation
-# BEFORE the handler (no DB row, no rate-limit budget), and every other request is a GET of
-# public content. Safe to run repeatedly, from anywhere.
+# All probes are NON-DESTRUCTIVE: every request is a GET of public content. Safe to run
+# repeatedly, from anywhere.
 #
 # Usage: bash scripts/smoke_public.sh
 # Env:   BALANCE_PUBLIC_SMOKE_URL  public origin        (default https://meetbalance.app)
@@ -196,34 +195,11 @@ else
   for i in "${!SERVED_LABELS[@]}"; do check_build "${SERVED_LABELS[$i]}" "${SERVED_BUILDS[$i]}"; done
 fi
 
-# ── Public API surface: the two allowlisted endpoints answer with JSON ─────────────────────
-echo "[public] public API (waitlist + founding)"
-tmp="$(mktemp)"
-# A 422 proves the route reaches the backend, not that the survey is on (FOUNDING_SURVEY, off by default).
-meta="$(http POST "$BASE/api/v1/founding/survey" "$tmp" -H 'Content-Type: application/json' -d '{"amount":-1}')"
-code="${meta%% *}"; ctype="${meta#* }"
-if [ "$code" = "422" ] && is_json "$ctype"; then
-  pass "founding survey rejects an invalid amount → 422 JSON (no DB write, no rate-limit budget)"
-else
-  bad "founding survey → code=${code:-none} ctype='${ctype}' (want 422 application/json)"
-fi
-rm -f "$tmp"
-
-tmp="$(mktemp)"
-meta="$(http POST "$BASE/api/v1/waitlist/signups" "$tmp" -H 'Content-Type: application/json' -d '{"email":"not-an-email"}')"
-code="${meta%% *}"; ctype="${meta#* }"
-if [ "$code" = "422" ] && is_json "$ctype"; then
-  pass "waitlist rejects invalid email → 422 JSON (no DB write, no rate-limit budget)"
-else
-  bad "waitlist probe → code=${code:-none} ctype='${ctype}' (want 422 application/json — is the origin serving HTML instead of the API?)"
-fi
-rm -f "$tmp"
-
 # ── Negative: the PRIVATE API must NOT be reachable through the public origin ───────────────
-# The landing proxy forwards ONLY /api/v1/{waitlist,founding}/*; any other /api/ path is a plain-text
-# 404 (#2080), and everything else falls through to the SPA (index.html, 200 HTML). A JSON body here
-# means the reverse proxy is routing the whole /api to the backend — a real exposure of
-# accounts/transactions/auth/system, and of the waitlist's own screen under /api/v1/system/waitlist.
+# The public page is a set of files on GitHub Pages (.github/workflows/landing-page.yml), with no
+# backend behind it: nothing under /api/ answers, the waitlist and the founding survey included.
+# A JSON body here means the origin has a backend behind it again, and which paths of it are
+# reachable has to be looked at: accounts, transactions, auth and system must never be.
 echo "[public] private API is NOT exposed"
 check_private() { # path [extra curl args…]
   local tmp meta code ctype
@@ -238,6 +214,8 @@ check_private() { # path [extra curl args…]
 }
 check_private "/api/v1/accounts"
 check_private "/api/v1/system/waitlist"
+check_private "/api/v1/waitlist/signups"
+check_private "/api/v1/founding/survey"
 check_private "/health"
 # A `..` after one of the two prefixes, literal or percent-encoded, walked out of it to /health and
 # the login routes (#1705). --path-as-is: without it curl folds the dots itself and asks for /health.
