@@ -381,7 +381,7 @@ def test_a_name_with_no_authority_to_compare_it_with_stays(tmp_path: Path) -> No
 
 
 @pytest.mark.parametrize(
-    "origin", ["https://home.local:3000", "https://home.local", "HTTPS://Kast.Local:3000/"]
+    "origin", ["https://home.local:3000", "https://home.local", "HTTPS://Home.Local:3000/"]
 )
 def test_an_origin_on_the_installers_own_name_is_emptied_with_it(tmp_path: Path, origin: str) -> None:
     """The issue's proof: the name and the origin on the installer's own name, a proxy listed, no

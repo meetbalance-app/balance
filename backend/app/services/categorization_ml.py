@@ -173,7 +173,7 @@ class _ModelCache:
             raw_threshold = data.get("auto_threshold")
             self._auto_threshold = float(raw_threshold) if raw_threshold is not None else None
             self._loaded_at = mtime
-            logger.info("ML categorisation model loaded: %d classes", len(self._label_encoder))  # type: ignore[arg-type]
+            logger.info("ML categorisation model loaded: %d classes", len(self._label_encoder))
             return True
         except Exception as exc:  # noqa: BLE001 — a model that cannot load is refused, never a crash; _refuse logs it
             # The kind of error, not its text, which is the unpickler's and can hold anything.
