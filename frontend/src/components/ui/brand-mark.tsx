@@ -1,6 +1,7 @@
 /**
- * The Balance brand mark ("Tegenwicht") — two circles in balance. Stroke-only, so it
- * inherits its colour from the surrounding text colour (`currentColor`). Size it with a
+ * The Balance brand mark ("Tegenwicht") — two circles in balance. Stroke-only: the big circle
+ * inherits the surrounding text colour (`currentColor`), and the small one, the counterweight,
+ * carries the brand dot's tan in both themes, as the app icon does in gold. Size it with a
  * height class; the width follows the aspect ratio automatically.
  *
  * Brand colours: ink #2b271e on light, cream #ece4d3 on dark (set via text-* on the caller).
@@ -67,7 +68,9 @@ export function BrandMark({
       aria-hidden="true"
     >
       <circle cx="30" cy="63" r="22" />
-      <circle cx="30" cy="23" r="11.5" />
+      <g className="stroke-brand-dot">
+        <circle cx="30" cy="23" r="11.5" />
+      </g>
     </svg>
   );
 }

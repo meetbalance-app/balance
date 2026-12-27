@@ -23,7 +23,8 @@ function Mark({ h = 32, stroke = INK, sw = 5 }: { h?: number; stroke?: string; s
   return (
     <svg width={width} height={h} viewBox="5.5 9 49 78.5" preserveAspectRatio="xMidYMax meet" fill="none" stroke={stroke} strokeWidth={sw} aria-hidden="true">
       <circle cx="30" cy="63" r="22" />
-      <circle cx="30" cy="23" r="11.5" />
+      {/* The counterweight carries the dot's tan, as the app's `brand-mark.tsx` does. */}
+      <circle cx="30" cy="23" r="11.5" stroke={DOT} />
     </svg>
   );
 }

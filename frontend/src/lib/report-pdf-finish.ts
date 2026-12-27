@@ -301,7 +301,7 @@ function brandMark(): string {
   return `<span class="bm">
     <svg class="bm-mark" viewBox="0 0 60 96" fill="none" stroke="${C.brandInk}" stroke-width="5" aria-hidden="true">
       <circle cx="30" cy="63" r="22"></circle>
-      <circle cx="30" cy="23" r="11.5"></circle>
+      <circle cx="30" cy="23" r="11.5" stroke="${C.logoDot}"></circle>
     </svg>
     <span class="bm-word">balance<span class="bm-dot">.</span></span>
   </span>`;

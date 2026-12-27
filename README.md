@@ -1,5 +1,10 @@
 <div align="center">
 
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="docs/images/icon-light.svg" />
+  <img src="docs/images/icon-dark.svg" alt="" width="96" height="96" />
+</picture>
+
 # Balance
 
 ### See what's left before you spend it.

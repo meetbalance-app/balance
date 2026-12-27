@@ -276,8 +276,12 @@
   In dark only, monetary figures use Newsreader serif via the `.font-amount`/`.num` utility (light = sans).
 - **Branding**: the logo is the **"Tegenwicht" mark** (two stroke-only circles) + Hanken "balance."
   wordmark with a tan dot — shared component `src/components/ui/brand-mark.tsx` (`<BrandMark/>`,
-  `stroke="currentColor"`). Ink `#2b271e` on light, cream `#ece4d3` on dark, tan `#b1a07f` dot. Brand
+  the big circle in `currentColor`). Ink `#2b271e` on light, cream `#ece4d3` on dark, tan `#b1a07f`
+  for the dot and the small circle. Brand
   assets live in `frontend/public/` — those tracked copies are the canonical source for contributors.
+  The app icon is the mark on a dark tile with the small circle in gold. `favicon.svg` turns into the
+  light version when the system is light; every place that takes one fixed image gets the dark one.
+  Both are in `docs/images/` as `icon-dark.svg` and `icon-light.svg`.
   The old "B" square + serif-italic wordmark is gone — don't re-add it.
 - **Right-hand panels**: one shell, `src/components/ui/side-panel.tsx` (`SidePanel`,
   `PanelSection`, `PanelSummary`, `PanelFooter`, `Panel{Primary,Secondary,Destructive}Button`).
