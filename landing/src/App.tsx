@@ -8,7 +8,7 @@ import { HeroSign, SIGN_HEIGHT } from './components/HeroSign';
 import { Untangle } from './components/Untangle';
 import { ClosingBand, Header, Pill, rememberLocale } from './components/Shared';
 import { WaitlistForm } from './components/WaitlistForm';
-import { WAITLIST_ENABLED } from './config';
+import { DEMO_LINKED, WAITLIST_ENABLED } from './config';
 import { Lockup, Mark, Arrow } from './Brand';
 import { DEMO_URLS, FOUNDING_URLS } from './urls';
 import {
@@ -817,10 +817,12 @@ export default function App({ locale, currency: start, country }: { locale: Loca
               {/* THE BAND'S GREEN, not SAGE. The page opens and closes on the same green now —
                   the owner's call, and it makes the two buttons that say "install" and "try it"
                   one colour instead of two shades of one. */}
+              {DEMO_LINKED && (
               <a className="btn" href={DEMO_URLS[locale]} target="_blank" rel="noopener noreferrer" data-umami-event="demo" style={{ display: 'inline-flex', alignItems: 'center', gap: 11, height: 54, padding: '0 30px 0 26px', borderRadius: 999, background: BAND, fontSize: 16.5, fontWeight: 500, color: SURFACE }}>
                 <Mark h={14.72} stroke={SURFACE} sw={6} />{t.hero.ctaPrimary}<Arrow />
               </a>
-              <a className="btn" href="#install" style={{ display: 'inline-flex', alignItems: 'center', height: 54, padding: '0 30px', borderRadius: 999, background: 'transparent', border: `1px solid ${BORDER_STRONG}`, fontSize: 16.5, fontWeight: 500, color: INK }}>{t.hero.ctaSecondary}</a>
+              )}
+              <a className="btn" href="#install" style={{ display: 'inline-flex', alignItems: 'center', height: 54, padding: '0 30px', borderRadius: 999, fontSize: 16.5, fontWeight: 500, ...(DEMO_LINKED ? { background: 'transparent', border: `1px solid ${BORDER_STRONG}`, color: INK } : { background: BAND, color: SURFACE }) }}>{t.hero.ctaSecondary}</a>
             </div>
           </div>
           <div className="hero-sign" style={{ flex: '0 0 auto', width: 620, marginLeft: 'auto' }}>
@@ -922,10 +924,12 @@ export default function App({ locale, currency: start, country }: { locale: Loca
               <span style={{ fontSize: 10.5, fontWeight: 600, letterSpacing: '.13em', textTransform: 'uppercase', color: INK3 }}>{t.everything.badge}</span>
               {/* Her href is `#demo`, a placeholder in a frame with no page around it. The demo is
                   a real address and the hero's primary button already points at it. */}
+              {DEMO_LINKED && (
               <a className="btn" href={DEMO_URLS[locale]} target="_blank" rel="noopener noreferrer" data-umami-event="demo"
                 style={{ display: 'inline-flex', alignItems: 'center', gap: 10, height: 46, padding: '0 24px 0 20px', borderRadius: 999, border: `1px solid ${BORDER_STRONG}`, background: TINT, color: INK, fontSize: 14.5, fontWeight: 500, width: 'fit-content' }}>
                 <Mark h={13.08} stroke={INK} sw={6} />{t.hero.ctaPrimary}<Arrow />
               </a>
+              )}
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
               <h2 className="sec-head" style={{ margin: 0, fontFamily: SERIF_DISPLAY, fontSize: 54, fontWeight: 400, letterSpacing: '-.022em', lineHeight: 1.04 }}>

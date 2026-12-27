@@ -238,8 +238,8 @@ const en: Copy = {
     caption: 'Debian/Ubuntu — dependencies installed automatically',
   },
   board: {
-    alt: 'The Balance dashboard in Zen, in the live demo: net worth with its line, safe to spend with its bar, income, expenses, cash flow and well-being, where the money went, and spending per day.',
-    caption: 'From the live demo — an invented household on the real board.',
+    alt: 'The Balance dashboard in Zen, with an invented household: net worth with its line, safe to spend with its bar, income, expenses, cash flow and well-being, where the money went, and spending per day.',
+    caption: 'An invented household on the real board.',
   },
   untangle: {
     head: 'Your statement, untangled.',
@@ -415,7 +415,7 @@ const en: Copy = {
   cta: {
     head: 'Spend without',
     headItalic: 'second-guessing.',
-    sub: 'Try the live demo, or install Balance on your own server with one line. Self-hosted or, once it opens, in the Cloud — it will be the same Balance.',
+    sub: 'Install Balance on your own server with one line. Self-hosted or, once it opens, in the Cloud — it will be the same Balance.',
     button: 'Install Balance',
   },
   footerLegal: '© 2026 Balance · Open source, AGPL-3.0',
@@ -440,13 +440,13 @@ const en: Copy = {
   founding: {
     meta: {
       title: 'Back Balance before Balance Cloud launches — founding supporter',
-      description: 'Private budgeting with bank sync in Europe, the UK, the US and Canada — self-hosted or in the Cloud. Back Balance before Balance Cloud launches. Self-hosting stays free forever: try the live demo, or install it on your own server today.',
+      description: 'Private budgeting with bank sync in Europe, the UK, the US and Canada — self-hosted or in the Cloud. Back Balance before Balance Cloud launches. Self-hosting stays free forever: install it on your own server today.',
     },
     hero: {
       head: 'Back Balance',
       headItalic: 'before Balance\u00a0Cloud launches',
       sub: "See what's left before you spend it. Private budgeting with bank sync in Europe, the UK, the US and Canada — self-hosted or in the Cloud.",
-      intro: "I'm Mark. I build Balance in the evenings, once my actual job is done. It's a slow way to build software — but it also means nobody's rushing me into decisions I'd regret later.\n\nYour backing helps me finish something that already works. Self-hosting is free, and it stays free. Balance Cloud is for everyone who'd rather not wrestle a server into shape at nine in the evening.\n\nThe app is real: it already works, the code is public, and there's a live demo. Go poke at it first. If it's not for you, that's genuinely fine. And if it is — this is the moment where backing it actually makes a difference.",
+      intro: "I'm Mark. I build Balance in the evenings, once my actual job is done. It's a slow way to build software — but it also means nobody's rushing me into decisions I'd regret later.\n\nYour backing helps me finish something that already works. Self-hosting is free, and it stays free. Balance Cloud is for everyone who'd rather not wrestle a server into shape at nine in the evening.\n\nThe app is real: it already works and the code is public. Go poke at it first. If it's not for you, that's genuinely fine. And if it is — this is the moment where backing it actually makes a difference.",
     },
     forWhom: {
       head: 'Who is Balance for?',
@@ -467,7 +467,7 @@ const en: Copy = {
     },
     today: {
       head: 'Back it today',
-      intro: 'There is nothing to pay for yet. The way to back Balance today is to try it — and, if it fits, to run it yourself.',
+      intro: 'There is nothing to pay for yet. The way to back Balance today is to run it yourself.',
       demo: {
         head: 'Try the live demo',
         body: 'An invented household on the real app: its accounts, envelopes and net worth, right in your browser. Nothing to install, no sign-up.',
@@ -531,8 +531,8 @@ const nl: Copy = {
     caption: 'Debian/Ubuntu — dependencies worden automatisch geïnstalleerd',
   },
   board: {
-    alt: 'Het dashboard van Balance in Zen, in de live demo: vermogen met zijn lijn, vrij te besteden met zijn balk, inkomsten, uitgaven, kasstroom en welzijn, waar het geld heen ging, en uitgaven per dag.',
-    caption: 'Uit de live demo — een verzonnen huishouden op het echte bord.',
+    alt: 'Het dashboard van Balance in Zen, met een verzonnen huishouden: vermogen met zijn lijn, vrij te besteden met zijn balk, inkomsten, uitgaven, kasstroom en welzijn, waar het geld heen ging, en uitgaven per dag.',
+    caption: 'Een verzonnen huishouden op het echte bord.',
   },
   untangle: {
     head: 'Je afschrift, ontward.',
@@ -707,7 +707,7 @@ const nl: Copy = {
   cta: {
     head: 'Weet waar je staat,',
     headItalic: 'en wat je kunt uitgeven.',
-    sub: 'Probeer de live demo, of installeer Balance met één regel op je eigen server. Self-hosted of, zodra die opengaat, in de Cloud — het wordt dezelfde Balance.',
+    sub: 'Installeer Balance met één regel op je eigen server. Self-hosted of, zodra die opengaat, in de Cloud — het wordt dezelfde Balance.',
     button: 'Installeer Balance',
   },
   footerLegal: '© 2026 Balance · Open source, AGPL-3.0',
@@ -735,13 +735,13 @@ const nl: Copy = {
   founding: {
     meta: {
       title: 'Steun Balance vóór de lancering van Balance Cloud — founding supporter',
-      description: 'Privacy-first begroten met banksync in Europa, het VK, de VS en Canada — self-hosted of in de Cloud. Steun Balance vóór de lancering van Balance Cloud. Self-hosten blijft altijd gratis: probeer de live demo, of installeer het vandaag op je eigen server.',
+      description: 'Privacy-first begroten met banksync in Europa, het VK, de VS en Canada — self-hosted of in de Cloud. Steun Balance vóór de lancering van Balance Cloud. Self-hosten blijft altijd gratis: installeer het vandaag op je eigen server.',
     },
     hero: {
       head: 'Steun Balance',
       headItalic: 'vóór de lancering van Balance\u00a0Cloud',
       sub: 'Weet waar je staat. Weet wat je kunt uitgeven. Privacy-first begroten met banksync in Europa, het VK, de VS en Canada — self-hosted of in de Cloud.',
-      intro: "Ik ben Mark. Balance bouw ik 's avonds, als mijn echte werk erop zit. Het schiet daardoor niet hard op, maar er is ook niemand die me opjaagt — en dus maak ik geen keuzes waar ik later spijt van krijg.\n\nJe steun helpt me iets af te maken dat al werkt. Self-hosten is gratis en dat blijft zo. Balance Cloud is er voor iedereen die om negen uur 's avonds geen zin heeft om een server aan de praat te krijgen.\n\nDe app bestaat echt: hij werkt al, de code staat online en er is een demo. Kijk daar eerst rond. Is het niks voor je — ook prima. Maar is het dat wél, dan is dit precies het moment waarop steun verschil maakt.",
+      intro: "Ik ben Mark. Balance bouw ik 's avonds, als mijn echte werk erop zit. Het schiet daardoor niet hard op, maar er is ook niemand die me opjaagt — en dus maak ik geen keuzes waar ik later spijt van krijg.\n\nJe steun helpt me iets af te maken dat al werkt. Self-hosten is gratis en dat blijft zo. Balance Cloud is er voor iedereen die om negen uur 's avonds geen zin heeft om een server aan de praat te krijgen.\n\nDe app bestaat echt: hij werkt al en de code staat online. Kijk daar eerst rond. Is het niks voor je — ook prima. Maar is het dat wél, dan is dit precies het moment waarop steun verschil maakt.",
     },
     forWhom: {
       head: 'Voor wie is Balance?',
@@ -762,7 +762,7 @@ const nl: Copy = {
     },
     today: {
       head: 'Steun het nu al',
-      intro: 'Er valt nog niets te betalen. Balance steun je vandaag door het te proberen — en als het bevalt, door het zelf te draaien.',
+      intro: 'Er valt nog niets te betalen. Balance steun je vandaag door het zelf te draaien.',
       demo: {
         head: 'Bekijk de live demo',
         body: 'Een verzonnen huishouden in de echte app: rekeningen, enveloppen en vermogen, gewoon in je browser. Niets te installeren, geen account nodig.',
@@ -826,8 +826,8 @@ const de: Copy = {
     caption: 'Debian/Ubuntu — Abhängigkeiten werden automatisch installiert',
   },
   board: {
-    alt: 'Das Balance-Dashboard in Zen, in der Live-Demo: Vermögen mit seiner Linie, frei verfügbar mit seinem Balken, Einnahmen, Ausgaben, Cashflow und Gesundheit, wohin das Geld ging, und Ausgaben pro Tag.',
-    caption: 'Aus der Live-Demo — ein erfundener Haushalt auf der echten Übersicht.',
+    alt: 'Das Balance-Dashboard in Zen, mit einem erfundenen Haushalt: Vermögen mit seiner Linie, frei verfügbar mit seinem Balken, Einnahmen, Ausgaben, Cashflow und Gesundheit, wohin das Geld ging, und Ausgaben pro Tag.',
+    caption: 'Ein erfundener Haushalt auf der echten Übersicht.',
   },
   untangle: {
     head: 'Dein Kontoauszug, entwirrt.',
@@ -1002,7 +1002,7 @@ const de: Copy = {
   cta: {
     head: 'Wissen, wo du stehst,',
     headItalic: 'und was du ausgeben kannst.',
-    sub: 'Probier die Live-Demo aus oder installiere Balance mit einer Zeile auf deinem eigenen Server. Selbst gehostet oder, sobald sie öffnet, in der Cloud — es wird dasselbe Balance sein.',
+    sub: 'Installiere Balance mit einer Zeile auf deinem eigenen Server. Selbst gehostet oder, sobald sie öffnet, in der Cloud — es wird dasselbe Balance sein.',
     button: 'Balance installieren',
   },
   footerLegal: '© 2026 Balance · Open Source, AGPL-3.0',
@@ -1030,13 +1030,13 @@ const de: Copy = {
   founding: {
     meta: {
       title: 'Unterstütze Balance vor dem Start von Balance Cloud — Founding Supporter',
-      description: 'Datenschutzfreundliches Budgetieren mit Bankabgleich in Europa, Großbritannien, den USA und Kanada — selbst gehostet oder in der Cloud. Unterstütze Balance vor dem Start von Balance Cloud. Selbst hosten bleibt kostenlos: Probier die Live-Demo aus oder installiere es noch heute auf deinem eigenen Server.',
+      description: 'Datenschutzfreundliches Budgetieren mit Bankabgleich in Europa, Großbritannien, den USA und Kanada — selbst gehostet oder in der Cloud. Unterstütze Balance vor dem Start von Balance Cloud. Selbst hosten bleibt kostenlos: Installiere es noch heute auf deinem eigenen Server.',
     },
     hero: {
       head: 'Unterstütze Balance',
       headItalic: 'vor dem Start von Balance\u00a0Cloud',
       sub: 'Wissen, wo du stehst. Wissen, was du ausgeben kannst. Datenschutzfreundliches Budgetieren mit Bankabgleich in Europa, Großbritannien, den USA und Kanada.',
-      intro: 'Ich bin Mark. Balance baue ich abends, wenn mein eigentlicher Job erledigt ist. Das geht langsam — heißt aber auch: Mich drängt niemand zu Entscheidungen, die ich später bereue.\n\nDeine Unterstützung hilft mir, etwas fertigzustellen, das schon läuft. Selbst hosten ist kostenlos und bleibt es. Balance Cloud ist für alle, die abends um neun keine Lust haben, sich mit einem eigenen Server herumzuschlagen.\n\nDie App gibt es wirklich: Sie funktioniert schon, der Code ist öffentlich, und es gibt eine Demo. Schau sie dir erst an. Wenn das nichts für dich ist — völlig in Ordnung. Und wenn doch, dann ist genau jetzt der Moment, in dem Unterstützung den Unterschied macht.',
+      intro: 'Ich bin Mark. Balance baue ich abends, wenn mein eigentlicher Job erledigt ist. Das geht langsam — heißt aber auch: Mich drängt niemand zu Entscheidungen, die ich später bereue.\n\nDeine Unterstützung hilft mir, etwas fertigzustellen, das schon läuft. Selbst hosten ist kostenlos und bleibt es. Balance Cloud ist für alle, die abends um neun keine Lust haben, sich mit einem eigenen Server herumzuschlagen.\n\nDie App gibt es wirklich: Sie funktioniert schon, und der Code ist öffentlich. Schau ihn dir erst an. Wenn das nichts für dich ist — völlig in Ordnung. Und wenn doch, dann ist genau jetzt der Moment, in dem Unterstützung den Unterschied macht.',
     },
     forWhom: {
       head: 'Für wen ist Balance?',
@@ -1057,7 +1057,7 @@ const de: Copy = {
     },
     today: {
       head: 'Unterstütze es schon heute',
-      intro: 'Noch gibt es nichts zu bezahlen. Unterstützen kannst du Balance heute, indem du es ausprobierst — und, wenn es passt, selbst betreibst.',
+      intro: 'Noch gibt es nichts zu bezahlen. Unterstützen kannst du Balance heute, indem du es selbst betreibst.',
       demo: {
         head: 'Probier die Live-Demo aus',
         body: 'Ein erfundener Haushalt in der echten App: Konten, Umschläge und Vermögen, direkt im Browser. Nichts zu installieren, keine Anmeldung nötig.',
