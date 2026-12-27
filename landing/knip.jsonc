@@ -5,5 +5,5 @@
   // Every page's script (the `<script type="module">` of an index.html) but the root page's, which
   // knip's vite plugin reads itself. The legal pages count while their switches (src/config.ts) are
   // off: their code stays in the tree for the day they go on.
-  "entry": ["src/founding-main.tsx", "src/legal-main.tsx"]
+  "entry": ["src/legal-main.tsx"]
 }

@@ -41,9 +41,8 @@ fi
 BASE="${BALANCE_PUBLIC_SMOKE_URL:-https://meetbalance.app}"; BASE="${BASE%/}"
 DEMO="${BALANCE_DEMO_URL:-https://demo.meetbalance.app}"; DEMO="${DEMO%/}"
 
-# Per-locale prerender markers. Home = hero italic copy; Founding = the page <title> (which the
-# root index.html served by the SPA 404-fallback does NOT contain, so a missing founding page
-# cannot false-pass). Empty markers are refused below so `grep -F ""` can never match everything.
+# Per-locale prerender markers: the hero's second line. Empty markers are refused below so
+# `grep -F ""` can never match everything.
 #
 # THE HOME MARKER IS READ FROM THE COPY, NOT REMEMBERED HERE. It was three literals, and on
 # 4 September 2026 the owner rewrote the hero — "Je geld, eindelijk helder." became "Al je
@@ -65,9 +64,6 @@ hero_italic() { # locale -> the hero's italic line, or empty when it cannot be r
 MARKER_HOME_EN="${MARKER_HOME_EN:-$(hero_italic en)}"; MARKER_HOME_EN="${MARKER_HOME_EN:-Know what you can spend.}"
 MARKER_HOME_NL="${MARKER_HOME_NL:-$(hero_italic nl)}"; MARKER_HOME_NL="${MARKER_HOME_NL:-Weet wat je kunt uitgeven.}"
 MARKER_HOME_DE="${MARKER_HOME_DE:-$(hero_italic de)}"; MARKER_HOME_DE="${MARKER_HOME_DE:-Wissen, was du ausgeben kannst.}"
-MARKER_FND_EN="${MARKER_FND_EN:-Back Balance before Balance Cloud launches}"
-MARKER_FND_NL="${MARKER_FND_NL:-Steun Balance vóór de lancering van Balance Cloud}"
-MARKER_FND_DE="${MARKER_FND_DE:-Unterstütze Balance vor dem Start von Balance Cloud}"
 
 fail=0
 pass() { echo "  ✓ $1"; }
@@ -121,9 +117,18 @@ echo "[public] landing prerender ($BASE)"
 check_route "home en     /"            "/"             "$MARKER_HOME_EN" "/"
 check_route "home nl     /nl/"         "/nl/"          "$MARKER_HOME_NL" "/nl/"
 check_route "home de     /de/"         "/de/"          "$MARKER_HOME_DE" "/de/"
-check_route "founding en /founding/"    "/founding/"    "$MARKER_FND_EN"  "/founding/"
-check_route "founding nl /founding/nl/" "/founding/nl/" "$MARKER_FND_NL"  "/founding/nl/"
-check_route "founding de /founding/de/" "/founding/de/" "$MARKER_FND_DE"  "/founding/de/"
+# The founding page left the site; its addresses forward to the home page of their language.
+check_forward() { # path home
+  local tmp meta code
+  tmp="$(mktemp)"
+  meta="$(http GET "$BASE$1" "$tmp")"; code="${meta%% *}"
+  if [ "$code" = "200" ] && grep -qF "url=$2\"" "$tmp"; then pass "$1 forwards to $2"
+  else bad "$1 — does not forward to $2 (HTTP ${code:-none})"; fi
+  rm -f "$tmp"
+}
+check_forward "/founding/"    "/"
+check_forward "/founding/nl/" "/nl/"
+check_forward "/founding/de/" "/de/"
 
 # ── The SERVED page keeps no promise the architecture does not keep (#735) ─────────────────
 # `scripts/check_landing_claims.mjs` reads the repo — source and, since tonight, `landing/dist`.
@@ -160,9 +165,6 @@ echo "[public] the served page keeps its promises"
 check_claims "home en"     "/"
 check_claims "home nl"     "/nl/"
 check_claims "home de"     "/de/"
-check_claims "founding en" "/founding/"
-check_claims "founding nl" "/founding/nl/"
-check_claims "founding de" "/founding/de/"
 
 # ── The served landing is the current build (#1282) ───────────────────────────────────────────
 # Everything above passes an OLD build as long as it still has its copy and keeps its promises:

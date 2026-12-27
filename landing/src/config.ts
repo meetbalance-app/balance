@@ -1,6 +1,6 @@
 /* The landing calls the backend with RELATIVE paths on its own origin (meetbalance.app):
-   a reverse proxy routes /api/v1/waitlist and /api/v1/founding to the backend, so the
-   waitlist + founding forms are same-origin — no API host to configure, no CORS. In dev,
+   a reverse proxy routes /api/v1/waitlist to the backend, so the waitlist form is
+   same-origin — no API host to configure, no CORS. In dev,
    vite proxies /api → http://localhost:8000 (see vite.config.ts). API_BASE stays '' so
    `${API_BASE}/api/v1/…` resolves to a relative /api/v1/… path everywhere. */
 export const API_BASE = '';
@@ -12,10 +12,9 @@ export const API_BASE = '';
    NOTHING IS DELETED. The form, its copy in three locales, the honeypot, the rate limit and the
    backend endpoint are all untouched — flipping this to `true` brings the section back exactly
    as it was, and a reader with an old tab open still gets a working form rather than an error.
-   ONE SURFACE reads it, the home page's `#waitlist` section (App.tsx), and it lives here and not
-   inside the form because a flag inside WaitlistForm could only blank itself, leaving a heading
-   that still asks for an email address above nothing. The founding page does not read it: it takes
-   no payment and its doors are the live demo and the install (Founding.tsx, #2604).
+   ONE SURFACE reads it, `#waitlist` under the Cloud's price (page/Ways.tsx), and it lives here and
+   not inside the form because a flag inside WaitlistForm could only blank itself, leaving a line
+   that still asks for an email address above nothing.
    The privacy page comes first: its form links to that page, so the build refuses this switch
    while PRIVACY_ENABLED below is off (vite.config.ts, #487).
    Its pair on the backend is WAITLIST_MAIL_OLD_SIGNUPS in backend/.env (#2145): the daily job mails
@@ -33,9 +32,9 @@ export const WAITLIST_ENABLED: boolean = false;
      - CLOUD_LEGAL_ENABLED publishes /terms/ and /impressum/ in the same three locales.
    Each is read by everything that builds or names its pages, and those have to move together or
    a reader finds a dead link:
-     - the foot inside the closing band, which names a page beside the licence line only while its
-       switch is on (`ClosingBand` in components/Shared.tsx), and the row of pages on a legal page
-       (components/Legal.tsx);
+     - the foot of the home page (page/End.tsx) and of a legal page (`Foot` in
+       components/Shared.tsx), which name a page beside the licence line only while its switch is
+       on, and the row of pages on a legal page (components/Legal.tsx);
      - the build itself: vite.config.ts adds a page's three entries only while its switch is on, and
        scripts/prerender.mjs renders what was built, so `dist/` otherwise carries no such page and
        none of its text (src/legal.ts hands the bundle only the documents that are on). Unlinked is
@@ -48,17 +47,9 @@ export const PRIVACY_ENABLED: boolean = false;
 export const CLOUD_LEGAL_ENABLED: boolean = false;
 
 /** WHETHER THE REPOSITORY IS PUBLIC (#1991). While it is not, GitHub's private vulnerability
-    reporting form and the SECURITY.md on GitHub both answer 404, so nothing names them. The page
-    reads this for two things: the header's and the footer's GitHub links stand only while it is
-    `true`, and so does the imprint's sentence naming the repository (src/legal.ts, #2874).
+    reporting form and the SECURITY.md on GitHub both answer 404, so nothing names them. The
+    imprint's sentence naming the repository stands only while it is `true` (src/legal.ts, #2874).
     scripts/check_landing_claims.mjs reads it too, and refuses a GitHub address in security.txt and
     in any page's head (source or built) while it is `false`.
     @public */
 export const REPO_PUBLIC: boolean = true;
-
-/** WHETHER THE PAGE LINKS THE LIVE DEMO. Off since the launch of 27 December 2026 (the owner): the
-    demo keeps running on its own server, and nothing here points at it. On, the hero and the feature
-    list show their demo button again and the founding page its demo column. The texts beside them
-    name no demo either way. scripts/check_landing_render.mjs reads it too.
-    @public */
-export const DEMO_LINKED: boolean = false;

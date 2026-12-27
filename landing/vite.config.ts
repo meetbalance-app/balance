@@ -49,17 +49,14 @@ export default defineConfig({
   plugins: [react(), buildIdPlugin(root)],
   build: {
     rollupOptions: {
-      // Multi-page: the marketing home and the founding page, each with a per-locale
+      // Multi-page: the home page, with a per-locale
       // static HTML entry (localized <head> + own URL) so every page is prerendered
       // and indexed on its own and shared links render a per-locale preview card. The
-      // locale is derived from the path at runtime (src/main.tsx, founding-main.tsx).
+      // locale is derived from the path at runtime (src/main.tsx).
       input: {
         main: resolve(root, 'index.html'),
         mainNl: resolve(root, 'nl/index.html'),
         mainDe: resolve(root, 'de/index.html'),
-        founding: resolve(root, 'founding/index.html'),
-        foundingNl: resolve(root, 'founding/nl/index.html'),
-        foundingDe: resolve(root, 'founding/de/index.html'),
         ...(PRIVACY_ENABLED ? PRIVACY_INPUT : {}),
         ...(CLOUD_LEGAL_ENABLED ? CLOUD_LEGAL_INPUT : {}),
       },

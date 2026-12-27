@@ -7,10 +7,8 @@ one place changed — never a re-implementation of its rules. The GitHub half is
 
 from __future__ import annotations
 
-import html
 import importlib.util
 import json
-import re
 import shutil
 import sys
 from pathlib import Path
@@ -90,69 +88,16 @@ def test_one_changed_place_turns_the_gate_red(gate, tree, capsys, rel: str, old:
     assert rel in capsys.readouterr().err
 
 
-# The fourth core sentence (#1858): EN and NL as the owner chose them on 1 October 2026, DE in the
-# designer's wording of the same day. Only the German founding subline may drop the hosting clause.
+# The fourth core sentence (#1858): EN and NL as the owner chose them on 1 October 2026.
 TAGLINE = {
     "en": "Private budgeting with bank sync in Europe, the UK, the US and Canada — self-hosted or in the Cloud.",
     "nl": "Privacy-first begroten met banksync in Europa, het VK, de VS en Canada — self-hosted of in de Cloud.",
-    "de": "Datenschutzfreundliches Budgetieren mit Bankabgleich in Europa, Großbritannien, den USA und Kanada — selbst gehostet oder in der Cloud.",
 }
-SHORT = {
-    "en": "Private budgeting with bank sync in Europe, the UK, the US and Canada.",
-    "nl": "Privacy-first begroten met banksync in Europa, het VK, de VS en Canada.",
-    "de": "Datenschutzfreundliches Budgetieren mit Bankabgleich in Europa, Großbritannien, den USA und Kanada.",
-}
-# The interim sentence the founding page carried until the tagline was chosen: the drift to catch.
-INTERIM = {
-    "en": "Private budgeting with bank sync — self-hosted or in the Cloud.",
-    "nl": "Privacy-first begroten met banksync — self-hosted of in de Cloud.",
-    "de": "Datenschutzfreundlich, mit Bankabgleich — selbst gehostet oder in der Cloud.",
-}
-COPY_TS = "landing/src/copy.ts"
-FOUNDING_HEADS = {"en": "landing/founding/index.html", "nl": "landing/founding/nl/index.html", "de": "landing/founding/de/index.html"}
-HEAD_TAGS = {
-    "meta description": '<meta name="description" content="',
-    "og:description": '<meta property="og:description" content="',
-    "twitter:description": '<meta name="twitter:description" content="',
-}
-PLACES = ("founding subline", "founding meta description", *HEAD_TAGS)
 
 
-def _span(gate, text: str, locale: str, place: str) -> tuple[int, int]:
-    """Where the value of one founding place of one locale sits in its file."""
-    if place in HEAD_TAGS:
-        start = text.index(HEAD_TAGS[place]) + len(HEAD_TAGS[place])
-        return start, text.index('"', start)
-    start = text.index("\n  founding: {", text.index(f"const {locale}: Copy = {{"))
-    field = "sub" if place == "founding subline" else "description"
-    m = re.compile(rf"\n      {field}: ({gate._LIT}),").search(text, start)
-    assert m, f"{locale}: no founding {field} in copy.ts"
-    return m.span(1)
-
-
-def _value(gate, root: Path, locale: str, place: str) -> str:
-    rel = FOUNDING_HEADS[locale] if place in HEAD_TAGS else COPY_TS
-    text = (root / rel).read_text(encoding="utf-8")
-    a, b = _span(gate, text, locale, place)
-    return html.unescape(text[a:b]) if place in HEAD_TAGS else gate._unquote(text[a:b])
-
-
-def _say(gate, root: Path, locale: str, place: str, value: str) -> str:
-    """Put `value` in one founding place of one locale and nowhere else; returns the file it is in."""
-    rel = FOUNDING_HEADS[locale] if place in HEAD_TAGS else COPY_TS
-    path = root / rel
-    text = path.read_text(encoding="utf-8")
-    a, b = _span(gate, text, locale, place)
-    literal = html.escape(value, quote=True) if place in HEAD_TAGS else json.dumps(value, ensure_ascii=False)
-    path.write_text(text[:a] + literal + text[b:], encoding="utf-8")
-    return rel
-
-
-def test_the_tagline_is_the_sentence_the_owner_chose(gate) -> None:
-    assert _source(REPO)["tagline"] == TAGLINE["en"]
-    nl = json.loads((REPO / "frontend/src/lib/i18n/messages/nl.json").read_text(encoding="utf-8"))["about"]
-    assert nl["tagline"] == TAGLINE["nl"]
-    assert gate.sources(REPO)["de"]["tagline"] == TAGLINE["de"]
+@pytest.mark.parametrize("locale", sorted(TAGLINE))
+def test_the_tagline_is_the_sentence_the_owner_chose(gate, locale: str) -> None:
+    assert gate.sources(REPO)[locale]["tagline"] == TAGLINE[locale]
 
 
 @pytest.mark.parametrize("rel", ["frontend/src/lib/i18n/messages/en.json", "frontend/src/lib/i18n/messages/nl.json"])
@@ -166,37 +111,16 @@ def test_a_dictionary_without_the_tagline_is_reported(gate, tree, capsys, rel: s
     assert rel in err and "about.tagline" in err
 
 
-@pytest.mark.parametrize("locale", ["en", "nl", "de"])
-@pytest.mark.parametrize("place", PLACES)
-def test_a_founding_place_that_drops_the_tagline_is_reported(gate, tree, capsys, locale: str, place: str) -> None:
-    said = _value(gate, tree, locale, place)
-    tagline = TAGLINE[locale] if TAGLINE[locale] in said else SHORT[locale]
-    assert tagline in said, f"{locale} {place} carries no tagline to take out: “{said}”"
-    rel = _say(gate, tree, locale, place, said.replace(tagline, INTERIM[locale], 1))
+@pytest.mark.parametrize("name", ["head1", "headItalic", "sub"])
+def test_a_changed_german_hero_is_reported(gate, tree, capsys, name: str) -> None:
+    # The German hero is the source, so the difference surfaces where the old sentence still stands.
+    path = tree / "landing/src/copy.ts"
+    text = path.read_text(encoding="utf-8")
+    at = text.index(f"\n    {name}: ", text.index("\n  hero: {", text.index("const de: Copy = {")))
+    end = text.index("\n", at + 1)
+    path.write_text(f"{text[:at]}\n    {name}: 'Etwas anderes.',{text[end:]}", encoding="utf-8")
     assert gate.main(["--root", str(tree)]) == 1
-    # German has no dictionary: its tagline IS its founding subline, so a changed German subline
-    # surfaces where the old sentence still stands, in the head.
-    named = FOUNDING_HEADS["de"] if (locale, place) == ("de", "founding subline") else rel
-    assert named in capsys.readouterr().err
-
-
-@pytest.mark.parametrize("form", ["whole", "short"])
-def test_the_german_subline_may_drop_the_hosting_clause(gate, tree, capsys, form: str) -> None:
-    benefit = gate.sources(tree)["de"]["benefit"]
-    _say(gate, tree, "de", "founding subline", f"{benefit} {TAGLINE['de'] if form == 'whole' else SHORT['de']}")
-    assert gate.main(["--root", str(tree)]) == 0, capsys.readouterr().err
-
-
-@pytest.mark.parametrize(
-    ("locale", "place"),
-    [("en", "founding subline"), ("nl", "founding subline"), *(("de", place) for place in PLACES if place != "founding subline")],
-)
-def test_no_other_place_may_drop_it(gate, tree, capsys, locale: str, place: str) -> None:
-    said = _value(gate, tree, locale, place)
-    assert TAGLINE[locale] in said, f"{locale} {place} does not carry the whole tagline: “{said}”"
-    rel = _say(gate, tree, locale, place, said.replace(TAGLINE[locale], SHORT[locale], 1))
-    assert gate.main(["--root", str(tree)]) == 1
-    assert rel in capsys.readouterr().err
+    assert "landing/de/index.html" in capsys.readouterr().err
 
 
 def test_github_agrees_when_the_description_is_the_source(gate, monkeypatch) -> None:
@@ -245,9 +169,9 @@ def test_the_app_reads_the_sentence_rather_than_naming_it(gate, tree, capsys, ne
 
 
 def test_no_german_place_is_held_to_the_sentence_read_from_it(gate, capsys) -> None:
-    """The German source is read from the landing's German hero, founding subline and first reader;
+    """The German source is read from the landing's German hero;
     comparing those places with it could not fail, and was counted as coverage."""
     assert gate.main([]) == 0
     out = capsys.readouterr().out
     assert gate.COMPARED and not [c for c in gate.COMPARED if c.startswith("landing/src/copy.ts: de hero")]
-    assert "nothing holds the German for-whom sentence" in out
+    assert "No page says `forWhom` or `tagline`" in out

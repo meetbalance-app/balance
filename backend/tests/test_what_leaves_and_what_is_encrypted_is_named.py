@@ -23,13 +23,8 @@ REPO = Path(__file__).resolve().parents[2]
 #: The word each language uses for the two-factor secret in the sentences that say what is encrypted.
 _TWO_FACTOR = {"en": "two-factor secret", "nl": "tweestapscode", "de": "Zwei-Schritt-Geheimnis"}
 _ENCRYPTED = re.compile(r"\b(encrypted|versleuteld|verschlüsselt)\b")
-#: Each file, and how many such sentences it holds: three per language in the copy, one per head.
-_FILES = {
-    "landing/src/copy.ts": 9,
-    "landing/founding/index.html": 1,
-    "landing/founding/nl/index.html": 1,
-    "landing/founding/de/index.html": 1,
-}
+#: Each file, and how many such sentences it holds: one per language in the copy.
+_FILES = {"landing/src/copy.ts": 3}
 
 
 def _sentences(text: str, word: str) -> list[str]:

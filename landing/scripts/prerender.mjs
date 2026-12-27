@@ -2,7 +2,7 @@
  * Build-time prerender: after `vite build`, load each built page in headless Chromium
  * and write the rendered HTML back into dist/, so all copy is in view-source and the
  * site is indexable. The client then re-renders the same tree with createRoot
- * (src/main.tsx, src/founding-main.tsx) — NOT hydrateRoot: a captured client-render
+ * (src/main.tsx, src/legal-main.tsx) — NOT hydrateRoot: a captured client-render
  * has no SSR text-delimiter markers to hydrate against.
  *
  * Observability: by default it fails safe (a missing Chromium or a page that will not
@@ -57,9 +57,6 @@ const ROUTES = [
   { path: "/", file: "index.html" },
   { path: "/nl/", file: "nl/index.html" },
   { path: "/de/", file: "de/index.html" },
-  { path: "/founding/", file: "founding/index.html" },
-  { path: "/founding/nl/", file: "founding/nl/index.html" },
-  { path: "/founding/de/", file: "founding/de/index.html" },
   // THE LEGAL PAGES ARE RENDERED WHEN THE BUILD MADE THEM (#487): vite.config.ts adds a page's
   // three entries only while its switch (src/config.ts) is on, so an absent one is the switch, not a
   // failure. Whether they should be there is scripts/check_legal_pages.mjs.

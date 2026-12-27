@@ -543,7 +543,7 @@ run_stage "manifest ships what it advertises" python3 scripts/check_manifest_ass
 # completed the move kept a permanent deletion in `git status` — and a dirty tree is what
 # install.sh refuses to update over and what every apply script checks before it starts.
 run_stage "deploy deletions hold no tracked file" python3 scripts/check_deploy_deletions_untracked.py
-# The install one-liner on the landing and in every doc is ONE command; the landing's INSTALL_CMD
+# The install one-liner on the landing and in every doc is ONE command; the landing's COMMAND
 # is the source and the docs follow it (2026-09-04: the site said wget, five docs still said curl).
 run_stage "docs: the install one-liner is one command" python3 scripts/check_install_oneliner.py
 run_stage_unqueued "operator scripts reachable" python3 scripts/check_scripts_reachable.py
@@ -910,7 +910,7 @@ heavy_stage "heavy: lychee (relative links, offline)" lychee \
 # EACH PAGE IN ITS LANGUAGE'S CURRENCY (#1857, after #1797): check_landing_currency.mjs drives Chromium
 # over this same dist — / opens in $ for every browser language, the switch moves the prices and
 # nothing else (#1877) and keeps nothing, a reload opens in $ again, Dutch and German are in €,
-# nothing leaves the origin, and the price column holds still through the switch.
+# nothing leaves the origin, and nothing moves through the switch.
 heavy_stage "heavy: landing build + STRICT SEO prerender + links keep their locale + no English left behind + legal pages follow their switch + each page in its currency + share cards match their copy" "" bash -c '
   cd landing && { [[ -d node_modules ]] || { echo "landing/node_modules is not installed: run (cd landing && npm ci)"; exit 1; }; } \
     && PRERENDER_STRICT=1 npm run build && cd .. \
@@ -1139,9 +1139,9 @@ run_stage "contract: types.ts types each field as the schema does (kind and null
   # It loads the landing's vite config, so without the landing's packages it cannot run at all.
   if [[ -d landing/node_modules ]]; then
     run_stage "landing: knip dead-code" bash -c 'cd frontend && npm run knip:landing'
-    # The landing's pages rendered in Node from the source, through vite like the build (#1822): the
-    # five stories take their side from their place, and the English pages say no euro, no
-    # -isation, no borrowed slogan and no decimal comma. No dist, no browser.
+    # The landing's pages rendered in Node from the source, through vite like the build (#1822): each
+    # in its own currency, every link on it answering, and the English with no euro, no -isation,
+    # no borrowed slogan and no decimal comma. No dist, no browser.
     run_stage "landing: the pages render what the designer's acceptance says" node scripts/check_landing_render.mjs
   else
     NOT_RUN+=("landing: knip dead-code — landing/node_modules is not installed, and knip loads the landing's vite config; run: (cd landing && npm ci)")

@@ -237,9 +237,6 @@ if [ "$(setting LANDING_PAGE)" = "1" ]; then
     check_landing_route "landing home  /"            "/"             "/"
     check_landing_route "landing nl    /nl/"         "/nl/"          "/nl/"
     check_landing_route "landing de    /de/"         "/de/"          "/de/"
-    check_landing_route "landing fnd   /founding/"    "/founding/"    "/founding/"
-    check_landing_route "landing fnd   /founding/nl/" "/founding/nl/" "/founding/nl/"
-    check_landing_route "landing fnd   /founding/de/" "/founding/de/" "/founding/de/"
     # The two allowlisted public endpoints proxy to the loopback backend end-to-end.
     # An amount out of range fails validation before the handler: no row, no rate budget (#2604).
     # The 422 proves the route reaches the backend, not that the survey is on (FOUNDING_SURVEY).

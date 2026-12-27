@@ -3,26 +3,27 @@
  * check-landing-links — an internal link on a localized landing page must stay in that locale.
  *
  * WHY THIS EXISTS. The landing holds the reader's language in exactly one place: the URL path
- * (`/`, `/nl/`, `/de/`; `/founding/`, `/founding/nl/`, `/founding/de/`). There is no cookie and
+ * (`/`, `/nl/`, `/de/`, and a page family's own paths under them). There is no cookie and
  * no query string; a `localStorage` note is written only when the header switcher is clicked and
  * read only on the English root. So the only thing that carries the language from one page to
  * the next is the href of the link between them — and on 2026-09-04 every cross-page link in
  * `landing/src` was a literal English URL: the "Founding" link on `/nl/` and `/de/` went to
  * `/founding/`, and all four ways back from `/founding/nl/` went to `/` (#818). A reader who chose
- * Dutch was handed English at the first click, on the page that asks for money.
+ * Dutch was handed English at the first click. That page left the site in December 2026; its three
+ * addresses forward to the home page of their language, and this holds that they do (REDIRECTS).
  *
  * WHAT THIS CHECKS. Two halves, because the defect has two shapes:
  *
  *  1. THE BUILT PAGES (`landing/dist`, written by the prerender). For every prerendered page, every
  *     navigation target in the BODY — `href` on any element (`<a>`, `<area>`, SVG `xlink:href`),
  *     `<form action>`, `formaction`, and a `<meta http-equiv=refresh>` URL — is resolved the way a
- *     browser resolves it, relative to the page it stands on: root-relative (`/founding/`),
+ *     browser resolves it, relative to the page it stands on: root-relative (`/nl/`),
  *     relative (`../`), absolute same-site (`https://meetbalance.app/…`, `//meetbalance.app/…`),
  *     `…/index.html`, and the whitespace / backslash forms the URL parser tolerates all come out
  *     as the same page. A target that is another landing page must be that page's variant in the
  *     reader's own locale. The one exception is the language switcher: a link that DECLARES its
  *     target language with `hreflang` — and only within the same page family (home→home,
- *     founding→founding), with a declaration that matches the URL; anything else carrying
+ *     privacy→privacy), with a declaration that matches the URL; anything else carrying
  *     `hreflang` is a drop wearing a badge, and fails. The `<head>` is not read: canonical and
  *     `rel=alternate` links point across locales by design. HTML comments are not read.
  *     Three states that are NOT a pass, because each would let this check be green over nothing:
@@ -31,9 +32,9 @@
  *     missing `dist` on a run that was supposed to read it.
  *  2. THE SOURCE (`landing/src`). A literal path in `href=`/`action=`/`formaction=` — quoted, in
  *     JSX braces, or a template literal without `${}` — a fixed locale key (`HOME_URLS.en`,
- *     `FOUNDING_URLS['nl']`), or a literal path handed to `location.href`/`assign`/`replace`
+ *     `PRIVACY_URLS['nl']`), or a literal path handed to `location.href`/`assign`/`replace`
  *     cannot follow the page's locale, so it is wrong wherever it stands; the target must be an
- *     expression over `locale` (`HOME_URLS[locale]`, `FOUNDING_URLS[locale]` in
+ *     expression over `locale` (`HOME_URLS[locale]`, `PRIVACY_URLS[locale]` in
  *     `landing/src/urls.ts`). This half needs no build and catches the bug at edit time. Code
  *     comments are stripped first.
  *
@@ -77,16 +78,18 @@ const OWN_HOSTS = new Set(["meetbalance.app"]);
 
 /**
  * Every landing page, by family and locale. Mirrors `ROUTES` in landing/scripts/prerender.mjs and
- * HOME_URLS / FOUNDING_URLS in landing/src/urls.ts — a page added there must be added here, or
+ * the maps in landing/src/urls.ts — a page added there must be added here, or
  * links to it (and the built page itself) fail as "unknown" below rather than going unchecked.
  */
 const FAMILIES = {
   home: { en: "/", nl: "/nl/", de: "/de/" },
-  founding: { en: "/founding/", nl: "/founding/nl/", de: "/founding/de/" },
   privacy: { en: "/privacy/", nl: "/nl/privacy/", de: "/de/privacy/" },
   terms: { en: "/terms/", nl: "/nl/terms/", de: "/de/terms/" },
   impressum: { en: "/impressum/", nl: "/nl/impressum/", de: "/de/impressum/" },
 };
+/** Addresses of a page that left the site, each forwarding to the home page of its language: static
+ *  files in landing/public, so an old link or a search result still arrives somewhere. */
+const REDIRECTS = { "/founding/": "/", "/founding/nl/": "/nl/", "/founding/de/": "/de/" };
 /** A legal page is built only while its switch (landing/src/config.ts) is on (#487), so a
  *  dist without them is the switch, not a gap. Whether they SHOULD be there is
  *  scripts/check_legal_pages.mjs; when they are, their links are judged here like any other. */
@@ -221,7 +224,12 @@ if (hasDist) {
   for (const file of walk(DIST, (n) => /^index\.html$/i.test(n))) {
     const rel = relative(DIST, dirname(file)).split("\\").join("/");
     const path = rel === "" ? "/" : `/${rel}/`;
-    if (!PAGE_BY_PATH.has(path)) note(file, `built page ${path} is not registered in FAMILIES, so its links are not judged — register the family and its per-locale URLs`);
+    if (!PAGE_BY_PATH.has(path) && !(path in REDIRECTS)) note(file, `built page ${path} is not registered in FAMILIES, so its links are not judged — register the family and its per-locale URLs`);
+  }
+  for (const [path, home] of Object.entries(REDIRECTS)) {
+    const file = distFile(path);
+    const html = existsSync(file) ? readFileSync(file, "utf8") : "";
+    if (!html.includes(`<meta http-equiv="refresh" content="0; url=${home}" />`)) note(file, `${path} does not forward to ${home}: an old link to the founding page ends there`);
   }
   for (const [path, page] of PAGE_BY_PATH) {
     const file = distFile(path);
@@ -233,7 +241,6 @@ if (hasDist) {
     const html = readFileSync(file, "utf8");
     const bodyStart = html.search(/<body[\s>]/i);
     const body = stripRepeatedly(bodyStart >= 0 ? html.slice(bodyStart) : html, /<!--[\s\S]*?-->/g);
-    let nonSwitcher = 0;
     for (const m of body.matchAll(TAG)) {
       const tag = m[1].toLowerCase();
       const attrs = attrsOf(m[2]);
@@ -258,13 +265,11 @@ if (hasDist) {
             note(file, `${path} → ${href} declares hreflang="${declared}" but the URL is the ${known.locale} page`);
           continue; // a declared same-family cross-locale link: the language switcher
         }
-        nonSwitcher++;
         if (known.locale !== page.locale)
           note(file, `${path} (${page.locale}) → ${href} lands on the ${known.locale} ${known.family} page; the ${page.locale} one is ${FAMILIES[known.family][page.locale]}`);
       }
     }
-    if (nonSwitcher === 0)
-      note(file, `${path} has no internal page link in its body beyond the switcher — was it prerendered? An empty SPA shell must not read as green`);
+    if (!/<h1\b/i.test(body)) note(file, `${path} has no <h1> in its body — was it prerendered? An empty SPA shell must not read as green`);
   }
 }
 
@@ -272,8 +277,8 @@ if (hasDist) {
 /* A literal target: href="/x", href='/x', href={"/x"}, href={'/x'}, href={`/x`} (no ${}),
    and the same for action= / formaction=. */
 const LITERAL_ATTR = /\b(?:href|action|formaction)\s*=\s*(?:"([^"]*)"|'([^']*)'|\{\s*(?:"([^"]*)"|'([^']*)'|`([^`$]*)`)\s*\})/gi;
-/* A fixed locale key: HOME_URLS.en, FOUNDING_URLS['nl'] — an expression, but not over `locale`. */
-const FIXED_KEY = /\b(HOME_URLS|FOUNDING_URLS|PRIVACY_URLS|TERMS_URLS|IMPRESSUM_URLS)\s*(?:\.\s*(en|nl|de)\b|\[\s*["'](en|nl|de)["']\s*\])/g;
+/* A fixed locale key: HOME_URLS.en, PRIVACY_URLS['nl'] — an expression, but not over `locale`. */
+const FIXED_KEY = /\b(HOME_URLS|PRIVACY_URLS|TERMS_URLS|IMPRESSUM_URLS)\s*(?:\.\s*(en|nl|de)\b|\[\s*["'](en|nl|de)["']\s*\])/g;
 /* A literal path handed to JS navigation. */
 const JS_NAV = /\blocation\.(?:href\s*=|assign\s*\(|replace\s*\()\s*(?:"([^"]*)"|'([^']*)'|`([^`$]*)`)/g;
 const stripComments = (s) => stripRepeatedly(s, /\/\*[\s\S]*?\*\//g).replace(/(^|\s)\/\/.*$/gm, "$1");
@@ -290,7 +295,7 @@ for (const file of sourceFiles) {
       const value = m[1] ?? m[2] ?? m[3] ?? m[4] ?? m[5] ?? "";
       const r = resolveInternal(value, "/");
       if (r !== null)
-        note(file, `line ${i + 1}: literal target "${value}" cannot follow the page's locale — use HOME_URLS[locale] / FOUNDING_URLS[locale] from landing/src/urls.ts`);
+        note(file, `line ${i + 1}: literal target "${value}" cannot follow the page's locale — use HOME_URLS[locale] or its siblings from landing/src/urls.ts`);
     }
     for (const m of line.matchAll(FIXED_KEY))
       note(file, `line ${i + 1}: ${m[0]} is a fixed locale key — the page's own locale is \`${m[1]}[locale]\``);

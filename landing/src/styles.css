@@ -1,6 +1,5 @@
 /* Self-hosted brand fonts (SIL OFL 1.1) — no external CDN, nothing phones home.
-   Hanken Grotesk is the variable body/UI face; Instrument Serif the italic
-   display accent. Latin + Latin-Ext subsets cover EN/NL/DE. See public/fonts/OFL.txt. */
+   Hanken Grotesk is the variable face of every page; Newsreader the headings of the legal pages. Latin + Latin-Ext subsets cover EN/NL/DE. See public/fonts/OFL.txt. */
 @font-face {
   font-family: 'Hanken Grotesk';
   font-style: normal;
@@ -30,27 +29,10 @@
   src: url('/fonts/lora-latin-wght-normal.woff2') format('woff2');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212, U+FEFF, U+FFFD;
 }
-/* Newsreader — THE HERO HEADLINE ONLY, and it is the app's serif (`--font-serif` in
-   frontend/src/app/globals.css). Her landing-hero delivery sets the h1 in it, which is the same
-   move as the palette below: the marketing page and the product stop using two faces for the
-   same voice. Instrument Serif stays for the eight section headings under the fold.
-
-   PINNED AT opsz 72, and that is a measured trade rather than a shortcut. Newsreader is an
-   optical-size variable font, and instantiating the axis OUT is exactly the defect
-   the app's serif shipped with until 3 August 2026 (docs/rules/design-system.md) — there
-   it happened by accident, at opsz 16, and cost 2.4% of letter width per unit. Measured here on
-   "All your accounts," against the variable file the app ships:
-
-       74px (her size)   variable auto 556.70   pinned@72 559.70   +0.54%
-       44px              variable auto 322.58   pinned@72 331.58   +2.79%
-       28px              variable auto 193.92   pinned@72 212.92   +9.80%
-
-   Her own page measures 557px on that line, so the pinned pair reproduces the delivered drawing
-   to within 3px at the size she drew it — for 44.6 kB against the variable pair's 278.7 kB, on a
-   page whose LCP element IS this headline. The divergence only opens below display sizes, where
-   she specified nothing. If the headline is ever set below ~40px, take the variable files
-   (frontend/public/fonts/newsreader-latin-opsz-wght-normal.woff2 and the italic from Google's
-   `ital,opsz,wght@1,6..72,300..600`) instead of widening this comment. */
+/* Newsreader — the headings of the legal pages, and the app's serif (`--font-serif` in
+   frontend/src/app/globals.css). Each weight is pinned at the optical size it is set at: 400 at
+   opsz 72 for the title, 500 at opsz 34 for the section heads. Setting 500 at a title's size would
+   get the 34-optical cut. */
 @font-face {
   font-family: 'Newsreader';
   font-style: normal;
@@ -67,15 +49,6 @@
   src: url('/fonts/newsreader-latin-opsz72-400-italic.woff2') format('woff2');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212, U+FEFF, U+FFFD;
 }
-/* THE FIGURE UNDER THE SIGN, and the weight axis doubles as the size selector here. Her hero uses
-   Newsreader at exactly two places: the headline at 74px/400 and the amount at 34px/500. So each
-   weight is pinned at the optical size it is actually used at — 400 at opsz 72, 500 at opsz 34 —
-   and CSS picks the right instance by asking for the right weight. WRITE THAT DOWN BECAUSE IT IS
-   A COUPLING: setting Newsreader 500 at 74px anywhere would get the 34-optical cut.
-
-   NOT PRELOADED, unlike the two above. The headline is this page's LCP element and the amount is
-   not; it sits low in the right column, and 60.7 kB of critical path for seven characters is the
-   wrong trade. It swaps in. */
 @font-face {
   font-family: 'Newsreader';
   font-style: normal;
@@ -83,38 +56,6 @@
   font-weight: 500;
   src: url('/fonts/newsreader-latin-opsz34-500-normal.woff2') format('woff2');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: 'Instrument Serif';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 400;
-  src: url('/fonts/instrument-serif-latin-400-normal.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: 'Instrument Serif';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 400;
-  src: url('/fonts/instrument-serif-latin-ext-400-normal.woff2') format('woff2');
-  unicode-range: U+0100-02BA, U+1E00-1E9F, U+2020, U+2C60-2C7F, U+A720-A7FF;
-}
-@font-face {
-  font-family: 'Instrument Serif';
-  font-style: italic;
-  font-display: swap;
-  font-weight: 400;
-  src: url('/fonts/instrument-serif-latin-400-italic.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: 'Instrument Serif';
-  font-style: italic;
-  font-display: swap;
-  font-weight: 400;
-  src: url('/fonts/instrument-serif-latin-ext-400-italic.woff2') format('woff2');
-  unicode-range: U+0100-02BA, U+1E00-1E9F, U+2020, U+2C60-2C7F, U+A720-A7FF;
 }
 
 @tailwind base;
@@ -143,262 +84,17 @@ a { text-decoration: none; color: inherit; }
 
 /* Smooth scrolling + anchor offset so targets clear the sticky header */
 html { scroll-behavior: smooth; }
-#install, #how, #features, #questions, #founding { scroll-margin-top: 6rem; }
+#install, #features { scroll-margin-top: 6rem; }
 
 * { scrollbar-width: thin; scrollbar-color: rgba(40,36,28,0.18) transparent; }
 ::-webkit-scrollbar { width: 6px; }
 ::-webkit-scrollbar-thumb { background: rgba(40,36,28,0.14); border-radius: 3px; }
 
-/* ─── Hover / interaction (inline styles set colours, so hover uses transform /
-       filter, which aren't set inline and therefore aren't overridden) ─────── */
 .lnk { color: #574e42; cursor: pointer; transition: color .18s ease; }
 .lnk:hover { color: #241e16; }
-/* The links in the foot inside the green band: her light ink at rest (the other language codes and
-   the legal links in the band's muted light), and under the pointer or the keyboard the ochre the
-   band already uses for its headline's italic — her answer of 23 September 2026. No underline, no
-   transition longer than 120ms; keyboard focus keeps the browser's ring as well. */
-.band-lnk { color: #e6e1d5; cursor: pointer; text-decoration: none; transition: color .12s ease; }
-.band-lnk-muted { color: #b9bcae; }
-.band-lnk:hover, .band-lnk:focus-visible { color: #dcc48a; }
-/* The page wrapper is the "window" the closing card measures its 24px of linen against. */
-.lp-page { container-type: inline-size; }
-.cta-card { width: min(100%, calc(100cqw - 48px)); margin-inline: auto; }
 
-.btn { transition: transform .18s ease, filter .18s ease, box-shadow .2s ease; will-change: transform; }
-.btn:hover { transform: translateY(-2px); filter: brightness(1.04); }
-.btn:active { transform: translateY(0); filter: brightness(.98); }
-
-.tile { transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
-.tile:hover { transform: translateY(-3px); box-shadow: 0 12px 30px rgba(40,36,28,.14); border-color: rgba(40,36,28,.12); }
-
-.copybtn { cursor: pointer; transition: color .15s ease; }
-.copybtn:hover { color: #ece4d3; }
-
-/* THE SCROLL HINT'S GOLD LINE (her v3, 7 September). A 1px rule in --c-border-strong with a gold
-   bar that grows down it and fades — it says both "there is more below" and "this is a thing you
-   can click". Keyframes and timing are hers, verbatim.
-
-   THE REDUCED-MOTION GUARD IS NOT HERS, because a static frame cannot draw one. It is the same
-   answer `HeroSign` gives: motion off entirely, not slowed down. NOTE FOR WHOEVER READS THIS
-   NEXT — this and the sign are the only two things on this page that honour that setting;
-   `reveal.ts` animates every section on scroll and asks nobody. That is a real gap and it is
-   wider than the hero, so it is reported rather than repaired here. */
-@keyframes drip {
-  0% { transform: scaleY(0); opacity: 0; }
-  25% { opacity: 1; }
-  100% { transform: scaleY(1); opacity: 0; }
-}
-.hero-drip { animation: drip 2.6s cubic-bezier(.4, 0, .5, 1) infinite; }
-@media (prefers-reduced-motion: reduce) {
-  .hero-drip { animation: none; transform: scaleY(1); opacity: .55; }
-  /* The anchor links in the header scroll the page for the reader; smooth makes that a ride.
-     `auto` is the jump, which is the final state rather than a shorter journey to it. */
-  html { scroll-behavior: auto; }
-}
-
-/* ─── Responsive — the comp is a 1440px desktop layout; collapse it down ───── */
-/* The phone header. Hidden by default so the desktop nav is the only one above 900px. */
+/* The language picker of a phone (components/Shared.tsx): hidden while the codes fit side by side. */
 .nav-compact { display: none; align-items: center; }
-
-/* THE BAND BETWEEN THE TWO HERO LAYOUTS, WHICH WAS MISSING, AND IT MADE THE WHOLE PAGE PAN.
-   Measured 10 September 2026 on the built site at twelve widths: the home page's document is
-   1376px wide at EVERY viewport from 1101 to 1439, against a viewport that is narrower — 1194px
-   (iPad Pro 11" landscape) overflows by 182, 1280 by 96, 1366 by 10. The founding page, at the
-   same widths, does not overflow at all.
-
-   That difference is what a reader actually sees, and it is why this was reported as a header
-   fault on the FOUNDING page. The header is the same component on both, and measured at those
-   widths it is identical down to the pixel — same 66px, same 96px gutters, same nav. What differs
-   is the document under it: on the home page you can pan 182px sideways, so the sticky header
-   sits against content that is wider than the screen and reads as offset and narrow. Click
-   through to Founding, the overflow is gone, and the header appears to move and widen. The page
-   that looked wrong was the one that was right.
-
-   THE CAUSE IS TWO FIXED COLUMNS THAT MAY NOT SHRINK. `.hero-words` is `flex: 0 0 auto` at 660px
-   and `.hero-sign` the same at 620; with the wide row's 96 and 50 gutters that is 1426px of
-   content, and `.lp` is capped at 1440. Above 1425 it fits. At 1100 and below the block underneath
-   stacks the columns and the question does not arise. Between the two there was nothing at all.
-
-   So in this band both columns shrink instead. The sign needs no help — its canvas is already
-   `width: 100%; max-width: 620px; height: auto` and simply draws smaller. The words keep their
-   660 as a CEILING rather than a fixed width, and the headline drops its `nowrap` and takes a
-   clamp, because 74px in a 528px column sets one word per line. */
-@media (min-width: 1101px) and (max-width: 1439px) {
-  .hero-row {
-    padding-left: 56px !important;
-    padding-right: 40px !important;
-    column-gap: 24px;
-  }
-  .hero-words {
-    width: auto !important;
-    flex: 1 1 560px !important;
-    min-width: 0;
-    max-width: 660px;
-  }
-  .hero-sign {
-    width: auto !important;
-    flex: 1 1 480px !important;
-    min-width: 0;
-    max-width: 620px;
-  }
-  .hero-headline {
-    white-space: normal !important;
-    font-size: clamp(54px, 5.2vw, 74px) !important;
-  }
-}
-
-@media (max-width: 1100px) {
-  /* THE HERO'S TWO COLUMNS BECOME ONE, AND THE WORDS GO FIRST — the same rule the feature rows
-     below already follow, and for the same reason: a reader meeting the sign before the sentence
-     has no idea what it is. Her delivery is a fixed 1440x900 frame and says nothing about any
-     narrower screen, so everything in this block is ours, not hers.
-     The headline loses `nowrap` here: at 74px it is 560px wide and the column is not. */
-  .hero-row { flex-direction: column; align-items: center; padding: 56px 22px 64px !important; gap: 44px; }
-  .hero-words { width: 100% !important; max-width: 660px; padding-top: 0 !important; align-items: center !important; text-align: center; }
-  .hero-words .hero-sub { margin-left: auto !important; margin-right: auto !important; }
-  .hero-headline { white-space: normal !important; font-size: 56px !important; }
-  .hero-sign { margin-left: 0 !important; width: 100% !important; max-width: 620px; }
-  /* Out of its corner and into the flow, under the sign: her frame positions it against the
-     canvas's bottom edge, and there is no such edge to hang off once the columns stack. */
-  .hero-scroll { position: static !important; align-items: center !important; margin-top: 8px; }
-  .feature-grid { grid-template-columns: repeat(2, 1fr) !important; }
-  /* The grid's own gap is `0 40px` — no row gap, which is right for one row of four and wrong for
-     every stacked arrangement: the next group's heading landed directly against the last feature
-     above it. */
-  .feature-grid { gap: 34px 40px !important; }
-  /* THE SAME SUBTRACTION AS THE WIDE LAYOUT, AT THIS WIDTH'S OWN FIGURE. The description keeps its
-     fixed reserve here but wraps a line further into it, so the air left at the section's end is
-     no longer 87px but 53 — measured, and flat across this whole band the way 87 is flat above it.
-     Compensating with the wide number would leave the prices sitting 32px too close. */
-  .feature-sec { padding-bottom: 43px !important; }
-  /* THE CURRENCY SWITCH LEAVES ITS CORNER (#1797). Her place for it is the right end of the price
-     head, level with the subline, on a 1440 frame; below about 1000px the centred subline reaches
-     that corner, so from this width down it stands under the subline, centred with the head. */
-  .price-currency { position: static !important; margin-top: 20px; }
-}
-/* A WIDE, SHORT SCREEN KEEPS THE HERO'S TWO COLUMNS. Under the block above, a landscape screen of
-   820-1100px (a foldable's inner display open flat, ~890x626; a 1024x768 tablet) stacked the sign
-   under the words, so the sign started below the fold, under "See what's left". Measured at
-   890x626: words 660px wide, sign from y=554. There is room for both side by side, as in the band
-   above 1100: the words keep 660 as a ceiling, the sign draws smaller (its canvas scales), the
-   headline takes a clamp. Portrait screens keep the stacked layout. The scroll hint is anchored to
-   the row's bottom rather than to the full-size sign's height, which a smaller sign never reaches;
-   the row's 128px bottom padding holds it (72px tall, 24px up) clear of the stacked buttons.
-   THE ROW KEEPS THE HEADER'S GUTTERS: the words start on the wordmark's edge and the sign ends on
-   the language switch's, 96px in from either side as every section below (22px at 900 and under,
-   where `.lp > div` sets the narrow gutter). With 32px here the hero ran 64px past the header on
-   both sides — measured on a foldable's inner display held sideways (951x585): wordmark at 96,
-   headline at 32, sign to 919 against the switch's 855. */
-@media (min-width: 820px) and (max-width: 1100px) and (orientation: landscape) {
-  .hero-row { flex-direction: row; align-items: flex-start; padding: 40px 96px 128px !important; gap: 0; column-gap: 28px; }
-  .hero-words { width: auto !important; flex: 1 1 440px !important; min-width: 0; max-width: 660px; padding-top: 24px !important; align-items: flex-start !important; text-align: left; }
-  .hero-words .hero-sub { margin-left: 0 !important; margin-right: 0 !important; }
-  .hero-headline { font-size: clamp(40px, 5.4vw, 56px) !important; }
-  /* Inside the gutters the words take the larger share (about 445px at 951 against the sign's 285),
-     so the two buttons (434 side by side) stay on one row and above the fold of a short screen
-     (951x538 with Safari's tab bar). Narrower still, the second goes under the first, each on one
-     line, instead of both breaking. */
-  .hero-words .cta-row { flex-wrap: wrap; }
-  .hero-words .cta-row .btn { white-space: nowrap; }
-  .hero-sign { width: auto !important; flex: 1 1 280px !important; min-width: 0; max-width: 620px; margin-left: auto !important; }
-  .hero-scroll { position: absolute !important; top: auto !important; bottom: 24px; left: 96px !important; align-items: flex-start !important; margin-top: 0; }
-}
-@media (min-width: 820px) and (max-width: 900px) and (orientation: landscape) {
-  .hero-scroll { left: 22px !important; }
-}
-/* THE HEADER'S SECTION LINKS NEED 1100PX. With five of them (the three questions and How it works
-   came back on 24 September 2026) they wrapped onto two lines and ran into the wordmark below that —
-   measured in en/nl/de: 35-71px to spare at 1100, none at 1024. So the compact nav takes over from
-   here, not from 900: founding, GitHub and the language codes. The section links stay reachable in
-   the footer and through the hero's hint. */
-@media (max-width: 1099px) {
-  .nav-links { display: none !important; }
-  .nav-compact { display: inline-flex !important; }
-}
-/* THE FOUNDING LETTER GOES UNDER ITS HEAD (the designer, 5 October 2026, #2129). Beside the 640px
-   head column, the rule and its own 72px padding, the letter keeps the viewport less 905px of text:
-   535 at 1440, 119 at 1024, which is not a column. Below 1185px, where that falls under 280, it
-   stands under the head at the section's full width, without the rule and the padding, 34px down as
-   in the narrow layout; the head keeps its 640px, so the subline keeps its lines. This section only:
-   the two honesty pieces still have 290px of text each at 1024. */
-@media (min-width: 901px) and (max-width: 1184px) {
-  .fnd-first { grid-template-columns: minmax(0, 1fr) !important; row-gap: 34px; }
-  .fnd-first > .fnd-head { max-width: 640px; }
-  .fnd-first > .fnd-rule { display: none; }
-  .fnd-first > .fnd-letter { padding-left: 0 !important; }
-}
-@media (max-width: 900px) {
-  .lp > div, .lp > header, .lp > section { padding-left: 22px !important; padding-right: 22px !important; }
-  /* THE FOUNDING PAGE'S COLUMNS, AND THIS IS A FLOOR RATHER THAN A DESIGN. Her 8 September
-     delivery says outright that it describes 1440 only, that 390px gets its own source, and that
-     this page must not be measured there — so nothing here is drawn from her numbers. What it does
-     is stop the wide layout from arriving on a phone: every grid becomes one column, the gutters
-     that held the columns apart go to zero, and the 1px spacer columns leave rather than sit as a
-     stray hairline between two stacked blocks. */
-  .fnd { grid-template-columns: 1fr !important; gap: 34px !important; }
-  .fnd-gut { padding-left: 0 !important; padding-right: 0 !important; }
-  .fnd-rule { display: none !important; }
-  .two-col { grid-template-columns: 1fr !important; gap: 40px !important; }
-  /* ALWAYS TEXT FIRST WHEN THE TWO COLUMNS BECOME ONE. `Section` renders `reverse` by swapping the
-     DOM order, which is how the cards alternate sides on a wide screen — and on a phone that same
-     swap put the picture above the heading it belongs to, on every other section. A reader met a
-     card with no idea what it was, then the words for it. */
-  .feature-row .feat-text { order: 1; }
-  .feature-row .feat-viz { order: 2; }
-  /* HER BOTTOM-OF-PAGE SECTIONS, COLLAPSED. Everything in this group is ours: her delivery is a
-     1440-wide frame and says nothing about a narrower one, the same as the hero's. */
-  /* THE FEATURE BANDS. Her frame is 1440 and says nothing narrower; the 340px description column
-     and the three name columns cannot both hold, so the description moves above its band and the
-     names drop to two columns, then one. The min-height that steadies the description on a wide
-     screen becomes dead weight once it is not beside anything, so it goes. */
-  .feature-top { grid-template-columns: 1fr !important; gap: 28px !important; align-items: start !important; }
-  .feature-band { grid-template-columns: 1fr !important; gap: 24px !important; }
-  .feature-band > div:first-child > div:last-child { min-height: 0 !important; }
-  /* THE THREE JOINS AT THE BOTTOM OF THE PAGE, PUT IN THE RHYTHM THE STACK ALREADY HAS. Measured
-     at 390px, the nine feature rows above hand the next heading 114-133px of visible air: they
-     carry `padding-top: 80` and no bottom, so what a reader sees is 80 plus whatever the section
-     above happens to leave ragged (34-53px of it). Her two sections carry a bottom as well, and
-     that extra 96 landed on top of the 80 — the prices sat at 228 and the comparison at 178
-     against a page that reads 128.
-     So they lose the bottom the way the older sections have none: the features section leaves 52px
-     of its own raggedness, which is the contribution the rhythm expects, and the prices end flush
-     enough (2px) that they need 48 to reach the same. Result 132 and 130 against a rhythm of
-     114-133. The wide layout is untouched — it subtracts FEATURE_TAIL_SLACK instead, and that
-     reserve is switched off down here. */
-  .feature-sec { padding-bottom: 0 !important; }
-  #pricing { padding-bottom: 48px !important; }
-  .feature-names { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
-  /* THE TWO PRICE COLUMNS STACK. Her frame is 1440 and says nothing narrower; one under the other
-     each keeps its name, price and six rows whole, the hairline between them goes, and so does the
-     inner padding that kept each clear of it. */
-  .price-cols { grid-template-columns: minmax(0, 1fr) !important; gap: 48px; }
-  .price-hair { display: none; }
-  .price-col { padding-left: 0 !important; padding-right: 0 !important; }
-  .price-notes { grid-template-columns: 1fr !important; gap: 28px !important; }
-  /* THE THREE QUESTIONS STACK: one column, the rules between them turned from vertical to
-     horizontal. */
-  .q-grid { grid-template-columns: 1fr !important; }
-  .q-grid > * { border-right: none !important; border-bottom: 1px solid rgba(40,36,28,.07); }
-  .cta-band { flex-direction: column; align-items: flex-start !important; gap: 32px !important; padding: 48px 22px !important; }
-  .band-foot { padding: 0 22px 34px !important; }
-  .band-foot-links { gap: 14px 22px !important; }
-  .sec { padding-top: 80px !important; }
-  .dh { font-size: 34px !important; line-height: 1.12 !important; }
-  .cta-row { flex-wrap: wrap; }
-}
-@media (max-width: 680px) {
-  .feature-grid { grid-template-columns: 1fr !important; }
-  .dh { font-size: 29px !important; }
-  .hero-headline { font-size: 40px !important; }
-  .sec-head { font-size: 34px !important; }
-  .feature-names { grid-template-columns: 1fr !important; }
-  .cta-band h2 { font-size: 32px !important; }
-  .cta-band-words { flex-direction: column; align-items: flex-start; gap: 20px; }
-  /* The two buttons stack. They keep their own width rather than stretching: `align-items` is
-     set inline on that row, so a stylesheet `stretch` here loses to it silently — measured, and
-     the rule is written the way it actually behaves instead of the way it read. */
-  .hero-words .cta-row { flex-direction: column; }
-}
 
 /* THE LEGAL PAGES (#487). Her delivery is the 1440 frame and asks one thing narrower: the contents
    rail goes above the text rather than squeezing the 760px column. The rest is a floor, not a
@@ -410,6 +106,10 @@ html { scroll-behavior: smooth; }
   .legal-toc { position: static !important; }
 }
 @media (max-width: 900px) {
+  .legal-bar, .legal-head, .legal-grid { padding-inline: 22px !important; }
+  .legal-foot { margin-inline: 22px !important; }
+  .nav-links { display: none !important; }
+  .nav-compact { display: inline-flex; }
   .legal-head { padding-top: 48px !important; }
   .legal-grid { padding-top: 36px !important; padding-bottom: 64px !important; }
   .legal-h1 { font-size: 42px !important; }
@@ -418,67 +118,4 @@ html { scroll-behavior: smooth; }
   .legal-cards, .legal-row, .legal-party { grid-template-columns: minmax(0, 1fr) !important; gap: 4px !important; }
   .legal-thead { display: none !important; }
   .legal-row > [data-label]::before { content: attr(data-label) ' · '; font-weight: 600; color: #6e6355; }
-}
-
-/* ─── "Your statement, untangled" (components/Untangle.tsx) ──────────────────────────────────────
-   Two forms of one story, and CSS picks which one shows, so the prerendered page already carries
-   the right one and nothing moves when the script arrives. With motion: the stage, a sticky frame
-   the scroll drives, ~5.4 screens long (~4.2 on a phone) so the story reads in about twenty seconds; the still story
-   stays in the page for a screen reader, out of sight. Under reduced motion: the still story —
-   before, after, the number — and no stage at all. */
-.ut-stage { position: relative; height: 640vh; height: 640svh; }
-.ut-sticky { position: sticky; top: 66px; height: calc(100vh - 66px); height: calc(100svh - 66px); display: flex; flex-direction: column; }
-.ut-wrap { position: relative; flex: 1; margin: 20px 0 16px; overflow: hidden; }
-/* On the stage every row keeps the height the choreography counts on; the still story shows it whole. */
-.ut-clamp { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
-.ut-still-grid { display: grid; grid-template-columns: minmax(0, 500px) minmax(0, 1fr); gap: 60px; align-items: start; margin-top: 44px; }
-@media (prefers-reduced-motion: reduce) and (min-width: 901px) { .ut-still-grid > div:first-child { position: sticky; top: 90px; } }
-.ut-still-chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.ut-still-bills { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 260px); gap: 20px; align-items: start; }
-@media (prefers-reduced-motion: no-preference) {
-  .ut-static { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .ut-stage { display: none; }
-}
-@media (max-width: 900px) {
-  .ut-still-grid { grid-template-columns: minmax(0, 1fr); gap: 36px; }
-}
-@media (max-width: 680px) {
-  /* Shorter on the phone, where a screen is shorter: the same twenty seconds in fewer screens. */
-  .ut-stage { height: 520vh; height: 520svh; }
-  .ut-still-chips, .ut-still-bills { grid-template-columns: minmax(0, 1fr); }
-  .ut-wrap { margin: 14px 0 10px; }
-}
-
-/* THE PRICE SPLIT, THE QUESTIONS UNDER THE BOARD, THE FEATURE NAMES AND THE FOUNDING LINE (the owner,
-   11 October 2026). On a phone the split's halves stack WHOLE: the self-hosted half on the linen, its
-   name, price, four rows and the install line, then the Cloud half on its green, then the shared row.
-   Row by row they made a stripe of linen and green in which no value stood under its plan. The rows
-   and the list step aside (`display: contents`) so `order` can regroup the cells; each cell carries
-   its row's label (`data-label`) in the pill the seam holds on a wide screen, and the seam, the coin
-   and the thread go. */
-@media (max-width: 1100px) {
-  .feature-cols { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
-  .ps-price { font-size: 64px !important; }
-}
-@media (max-width: 900px) {
-  .q-row { grid-template-columns: minmax(0, 1fr) !important; gap: 28px !important; }
-  .price-split { display: flex; flex-direction: column; }
-  .price-split .ps-row, .price-split > [role="list"] { display: contents !important; }
-  .price-split .ps-coin, .price-split .ps-mid, .price-split .ps-thread { display: none !important; }
-  .price-split .ps-self { order: 1; align-items: flex-start !important; justify-content: flex-start !important; text-align: left !important; padding-left: 22px !important; padding-right: 22px !important; }
-  .price-split .ps-cloud { order: 2; padding-left: 22px !important; padding-right: 22px !important; }
-  .price-split [data-label] { flex-direction: column !important; align-items: flex-start !important; justify-content: center !important; }
-  .price-split [data-label]::before { content: attr(data-label); margin-bottom: 10px; font-size: 10.5px; font-weight: 600; letter-spacing: .13em; text-transform: uppercase; color: #574e42; background: #f3f0ec; border: 1px solid #cfcbc1; border-radius: 999px; padding: 6px 13px; white-space: nowrap; }
-  .price-split .ps-same { order: 3; background: #fbfaf7 !important; justify-content: flex-start !important; padding: 24px 22px !important; }
-  .founding-strip { grid-template-columns: minmax(0, 1fr) !important; gap: 28px !important; }
-  .founding-amounts { justify-content: flex-start !important; }
-}
-@media (max-width: 680px) {
-  .feature-cols { grid-template-columns: minmax(0, 1fr) !important; }
-  .ps-price { font-size: 52px !important; }
-  /* "Open source  Yes, AGPL-3.0" needs 273px and a 360px phone leaves its row 270; 18px a side
-     rather than 22 keeps it on one line. */
-  .price-split .ps-same > span { padding-left: 18px !important; padding-right: 18px !important; }
 }

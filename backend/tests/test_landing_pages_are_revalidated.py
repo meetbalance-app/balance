@@ -21,13 +21,13 @@ def _client(tmp_path: Path) -> AsyncClient:
     (dist / "assets").mkdir()
     (dist / "index.html").write_text("<!doctype html><title>Balance</title>", encoding="utf-8")
     (dist / "nl" / "index.html").write_text("<!doctype html><title>Balance</title>", encoding="utf-8")
-    (dist / "og-founding-en.png").write_bytes(b"\x89PNG")
+    (dist / "og-image.png").write_bytes(b"\x89PNG")
     (dist / "assets" / "main-abc123.js").write_text("export {};", encoding="utf-8")
     app = landing_static._build_app(str(dist))
     return AsyncClient(transport=ASGITransport(app=app), base_url="http://landing")
 
 
-@pytest.mark.parametrize("path", ["/", "/nl/", "/nl/not-a-page", "/og-founding-en.png"])
+@pytest.mark.parametrize("path", ["/", "/nl/", "/nl/not-a-page", "/og-image.png"])
 async def test_a_page_is_asked_for_again(tmp_path: Path, path: str) -> None:
     async with _client(tmp_path) as http:
         resp = await http.get(path)

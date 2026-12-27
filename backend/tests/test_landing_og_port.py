@@ -3,8 +3,8 @@
 `landing/scripts/gen-og-image.mjs --check` used the fixed port 41741 and reused whatever answered
 there, so a second clone's check compared its cards against the first clone's landing. Without PORT
 it now asks the OS for a free port and starts its own server; a running server is reused only when
-PORT names it. The module is imported through node, the way `test_landing_board_capture.py` drives
-`capture-board.mjs`; importing it must not start a render.
+PORT names it. The module is imported through node, the way `test_landing_build_id.py` drives
+`build-id.mjs`; importing it must not start a render.
 """
 
 from __future__ import annotations

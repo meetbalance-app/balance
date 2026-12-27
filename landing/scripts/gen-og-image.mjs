@@ -1,11 +1,11 @@
 /**
  * Regenerate the Open Graph share image: landing/public/og-image.png (1200x630).
  *
- * The card is a screenshot of the landing hero. Run it from the landing package:
+ * The card is the hero's mobile with its headline (`OgCard` in src/App.tsx), one per language. Run it from the landing package:
  *
  *     npm run og:gen
  *
- * It boots a throwaway Vite dev server on a free port the OS hands out, shoots the hero at
+ * It boots a throwaway Vite dev server on a free port the OS hands out, shoots the cards at
  * the exact declared OG size, then tears the server down again.
  *
  * Env overrides: PORT (reuse the server already serving that port, for example PORT=3100 for
@@ -22,7 +22,7 @@ import { basename, dirname, resolve, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 /* `--check` renders every card into a throwaway directory and compares it with the committed one
-   instead of overwriting it. It exists because a card can go stale silently: the NL founding card
+   instead of overwriting it. It exists because a card can go stale silently: a Dutch card
    read "Privacy-first budgetteren" for a day after #828 retired that word, and the word-list gate
    only reads text files — nothing compared a generated image with the copy it came from.
    The render was measured as byte-deterministic across consecutive runs before this was written;
@@ -116,7 +116,6 @@ async function main() {
   const { chromium } = await import(pathToFileURL(playwrightEntry).href);
 
   // Each card renders at its route under `?og` and is shot at the exact OG size.
-  // The founding NL/DE routes only exist once their copy lands — skipped if absent.
   const CHECK_DIR = CHECK ? mkdtempSync(join(tmpdir(), "og-check-")) : null;
   /* In check mode every card is written beside its committed twin, never over it. */
   const target = (out) => (CHECK_DIR ? join(CHECK_DIR, basename(out)) : out);
@@ -125,9 +124,6 @@ async function main() {
     { route: "/?og", out: OUT },
     { route: "/nl/?og", out: resolve(landingRoot, "public/og-image-nl.png") },
     { route: "/de/?og", out: resolve(landingRoot, "public/og-image-de.png") },
-    { route: "/founding/?og", out: resolve(landingRoot, "public/og-founding-en.png") },
-    { route: "/founding/nl/?og", out: resolve(landingRoot, "public/og-founding-nl.png") },
-    { route: "/founding/de/?og", out: resolve(landingRoot, "public/og-founding-de.png") },
   ];
 
   /* Which cards actually produced a file. A card that was skipped is NOT a pass in check mode: the
@@ -140,7 +136,8 @@ async function main() {
     ORIGIN = `http://localhost:${port}`;
     await ensureServer(port, reuse);
     browser = await chromium.launch();
-    const page = await browser.newPage();
+    // A reader who asked for less motion gets the mobile hanging still: the same picture every time.
+    const page = await browser.newPage({ reducedMotion: "reduce" });
     await page.setViewportSize({ width: WIDTH, height: HEIGHT });
     for (const { route, out } of CARDS) {
       try {

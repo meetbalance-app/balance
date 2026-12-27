@@ -16,12 +16,11 @@
  * in the English page of the same family. Such a shared segment is legitimate only when
  *   - it has no lowercase letter (numbers, amounts, acronyms such as PWA, TOTP, IBAN codes,
  *     locale labels) — nothing to translate; or
- *   - the locale's own copy in `landing/src/copy.ts` contains it — a translator kept the word
+ *   - the locale's own copy (`landing/src/copy.ts`, `landing/src/story.ts`) contains it — a translator kept the word
  *     ("Self-hosted", "Tool", "Cloud") and that is a copy decision, not a leak; or
  *   - it is a month or weekday name the locale's own calendar spells the same way (German
  *     "September" is German); or
- *   - it is a proper noun the mockups show identically in every language (the merchants, the
- *     compared tools, GitHub, the shell) — listed in PROPER_NOUNS below, each with its reason.
+ *   - it is a proper noun the page shows identically in every language — listed in PROPER_NOUNS below, each with its reason.
  * Everything else shared is English that survived into a translated page, and fails.
  *
  * Three states that are NOT a pass: a page with too few text segments (not prerendered), a copy
@@ -37,7 +36,7 @@
  *  - Text the prerender never captures (client-only states).
  *  - Whether dist is CURRENT, and what the box SERVES — run it right after the build.
  *
- * Usage: node scripts/check_landing_untranslated.mjs [--dist=DIR] [--copy=FILE]
+ * Usage: node scripts/check_landing_untranslated.mjs [--dist=DIR]
  * Exit 1 on findings, 0 on pass. stdlib only, no deps.
  */
 import { existsSync, readFileSync } from "node:fs";
@@ -52,37 +51,26 @@ const argValue = (flag) => {
   return a ? resolve(a.slice(flag.length + 1)) : null;
 };
 const DIST = argValue("--dist") ?? resolve(LANDING, "dist");
-const COPY = argValue("--copy") ?? resolve(LANDING, "src/copy.ts");
+/** The two files that hold the page's words, and the type each locale's block is declared with. */
+const COPY = [["Copy", resolve(LANDING, "src/copy.ts")], ["Story", resolve(LANDING, "src/story.ts")]];
 
 /** Page families and their per-locale files; mirrors landing/scripts/prerender.mjs ROUTES. The legal
  *  pages are not among them: their text is English on every locale until it is translated (the
  *  owner's decision, #487), and a Dutch or German one says so in its own language. */
 const FAMILIES = {
   home: { en: "index.html", nl: "nl/index.html", de: "de/index.html" },
-  founding: { en: "founding/index.html", nl: "founding/nl/index.html", de: "founding/de/index.html" },
 };
-/** Fewer segments than this and the body was not prerendered. Measured 2026-09-04: home ≈ 330, founding ≈ 60. */
-const MIN_SEGMENTS = { home: 150, founding: 30 };
+/** Fewer segments than this and the body was not prerendered. Measured 2026-12-27: home ≈ 150. */
+const MIN_SEGMENTS = { home: 100 };
 const INTL_TAG = { en: "en-GB", nl: "nl-NL", de: "de-DE" };
 
 /**
- * Text that is the same in every language BY ITS NATURE, hard-coded in App.tsx. Each entry says
- * why. Anything not listed here, not in the locale's copy and not a date name fails — so a new
- * English label cannot hide behind this list without being written into it, with a reason.
+ * Text that is the same in every language BY ITS NATURE. Each entry says why. Anything not listed
+ * here, not in the locale's copy and not a date name fails — so a new English label cannot hide
+ * behind this list without being written into it, with a reason.
  */
 const PROPER_NOUNS = new Map([
-  ["Albert Heijn", "merchant shown in the transactions mockup"],
-  ["Spotify", "merchant shown in the mockups"],
-  ["Netflix", "merchant shown in the subscriptions mockup"],
-  ["Amazon.com", "merchant shown in the transactions mockup"],
-  ["Bol.com", "merchant shown in the mockups"],
-  ["Ziggo Internet", "merchant shown in the subscriptions mockup"],
-  ["HelloFresh", "merchant shown in the ML mockup"],
-  ["Q-Park", "merchant shown in the ML mockup"],
-  ["Adobe Creative Cloud", "merchant shown in the subscriptions mockup"],
   ["GitHub", "the code host, named in the header"],
-  ["bash", "the shell named on the terminal block"],
-  ["meetbalance.app", "the site's own host"],
   ["balance", "the wordmark (Brand.tsx), lowercase by design"],
 ]);
 /** An amount or a percentage: digits with a sign, a currency and a k/% suffix — a format, not a word. */
@@ -112,9 +100,9 @@ function segmentsOf(html) {
 }
 const hasLower = (s) => /\p{Ll}/u.test(s);
 
-/** Every string literal in the `const <locale>: Copy = { … };` block of copy.ts. */
-function copyStrings(source, locale) {
-  const start = source.indexOf(`const ${locale}: Copy = {`);
+/** Every string literal in the `const <locale>: <type> = { … };` block of one of the two files. */
+function copyStrings(source, type, locale) {
+  const start = source.indexOf(`const ${locale}: ${type} = {`);
   if (start < 0) return null;
   const end = source.indexOf("\n};", start);
   const block = source.slice(start, end < 0 ? undefined : end);
@@ -152,10 +140,8 @@ let segmentsJudged = 0;
 
 if (!existsSync(DIST)) {
   note(DIST, "dist does not exist — build first (cd landing && npm run build)");
-} else if (!existsSync(COPY)) {
-  note(COPY, "copy.ts not found — nothing to judge deliberate words against");
 } else {
-  const copySource = readFileSync(COPY, "utf8");
+  const sources = COPY.map(([type, file]) => [type, file, readFileSync(file, "utf8")]);
   for (const [family, files] of Object.entries(FAMILIES)) {
     const enFile = join(DIST, files.en);
     if (!existsSync(enFile)) {
@@ -172,10 +158,11 @@ if (!existsSync(DIST)) {
         note(file, `page ${rel} is missing from dist — not built, so not checked`);
         continue;
       }
-      const strings = copyStrings(copySource, locale);
-      if (!strings || strings.length < 50) {
-        note(COPY, `could not read the \`${locale}\` copy block (${strings ? strings.length : 0} string(s)) — the deliberate-word exemption would be empty`);
-        continue;
+      const strings = [];
+      for (const [type, source, text] of sources) {
+        const found = copyStrings(text, type, locale) ?? [];
+        if (found.length < 50) note(source, `could not read the \`${locale}\` block (${found.length} string(s)) — the deliberate-word exemption would miss it`);
+        strings.push(...found);
       }
       const names = dateNames(INTL_TAG[locale]);
       const segments = segmentsOf(readFileSync(file, "utf8"));
@@ -202,7 +189,7 @@ if (findings.length) {
   for (const f of findings) console.error(`  - ${f.file}\n      ${f.what}`);
   console.error(
     "\nA translated page that shows an English label is a promise broken in the one place the\n" +
-      "reader can see it. Move the string into landing/src/copy.ts for every locale, or — for a\n" +
+      "reader can see it. Move the string into landing/src/story.ts for every locale, or — for a\n" +
       "name that is the same in every language by its nature — add it to PROPER_NOUNS with a reason.",
   );
   process.exit(1);

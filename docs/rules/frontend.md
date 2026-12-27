@@ -919,14 +919,8 @@
   (#1858).** What Balance is, for whom, and its main benefit are said on the landing, in its three
   heads, in the README, the PWA manifest, the three package descriptions, the help's map
   (`what-balance-does.md`) and the GitHub description; each place is that key word for word. The
-  tagline (what kind of app, and where its bank sync reaches) is the founding subline after the
-  benefit, and opens the founding page's meta, og and twitter descriptions; only the German
-  subline may drop its hosting clause, and only when it cannot stay within two lines (the
-  designer, 1 October 2026). English and Dutch take two lines at 1440 and 1024; the German short
-  form takes three, which the owner accepted on 2 October 2026 (#1858), and the Dutch fits two
-  only because the founding head column's right margin is 58px, not her 72. That column keeps its
-  640px at 1024 as well: below 1185px the letter beside it would have under 280px of text, so it
-  stands under the head at the section's full width instead (the designer, #2129). The app's own `<meta
+  tagline and `forWhom` stand on no page since the founding page left the site (December 2026).
+  The app's own `<meta
   name="description">` reads `about.whatItIs` (`layout.tsx`); every other place is held to it by
   `scripts/check_core_sentences.py` (preflight + CI; `--github` runs in `public-smoke.yml`). `nl` is
   hand-written here too and is the Dutch landing's own hero; for German the landing's hero is the

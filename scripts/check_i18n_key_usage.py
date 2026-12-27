@@ -154,11 +154,10 @@ KEPT: dict[str, str] = {
     "categoryTrend.subtitleWindow": "i18n.test.tsx: the interpolation fixture",
     "common.settings": "i18n.test.tsx: the plain-key fixture",
     # The core sentences' one source (#1821, the tagline #1858). No app screen shows these three; the
-    # landing, the README and the founding page do, and scripts/check_core_sentences.py holds them to
-    # these keys. Their sibling `about.whatItIs` is rendered by the app's own metadata (layout.tsx).
+    # landing and the README show the first, and no page says the other two since the founding page went. Their sibling `about.whatItIs` is rendered by the app's own metadata (layout.tsx).
     "about.benefit": "the landing and the README, held by scripts/check_core_sentences.py",
-    "about.forWhom": "the founding page, held by scripts/check_core_sentences.py",
-    "about.tagline": "the founding page and its head, held by scripts/check_core_sentences.py",
+    "about.forWhom": "a core sentence no page says for now, kept by scripts/check_core_sentences.py",
+    "about.tagline": "a core sentence no page says for now, kept by scripts/check_core_sentences.py",
 }
 
 # i18next's own suffixes. A count-dependent variant is not a key of its own to a reader.
