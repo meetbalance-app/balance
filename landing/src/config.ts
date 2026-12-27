@@ -55,3 +55,10 @@ export const CLOUD_LEGAL_ENABLED: boolean = false;
     in any page's head (source or built) while it is `false`.
     @public */
 export const REPO_PUBLIC: boolean = true;
+
+/** WHETHER THE PAGE LINKS THE LIVE DEMO. Off since the launch of 27 December 2026 (the owner): the
+    demo keeps running on its own server, and nothing here points at it. On, the hero and the feature
+    list show their demo button again and the founding page its demo column. The texts beside them
+    name no demo either way. scripts/check_landing_render.mjs reads it too.
+    @public */
+export const DEMO_LINKED: boolean = false;

@@ -589,7 +589,7 @@ try {
      amount of the reader's own; and every link on the page leads somewhere that answers — a page of
      the landing that the build publishes, in the page's language, with an anchor that page renders,
      or one of the outside addresses the landing already links. The section that held the amounts
-     holds exactly two doors, the live demo and the install. */
+     holds exactly the install and, while `DEMO_LINKED` is on, the live demo. */
   const FOUNDING_HEAD = { en: "founding/index.html", nl: "founding/nl/index.html", de: "founding/de/index.html" };
   const FOR_EUROPE = { en: /\bfor Europe\b/i, nl: /\bvoor Europa\b/i, de: /\bfür Europa\b/i };
   /* The words a pledge is made of, in each language. "Steun" and "Unterstützung" stay: the page asks
@@ -606,8 +606,8 @@ try {
   const urls = await server.ssrLoadModule("/src/urls.ts");
   const config = await server.ssrLoadModule("/src/config.ts");
   const PUBLISHED = { home: true, founding: true, privacy: config.PRIVACY_ENABLED, terms: config.CLOUD_LEGAL_ENABLED, impressum: config.CLOUD_LEGAL_ENABLED };
-  // The outside addresses the landing links: the live demo of each language and the repository.
-  const OUTSIDE = new Set([...Object.values(urls.DEMO_URLS), "https://github.com/meetbalance-app/balance"]);
+  // The outside addresses the landing links: the repository and, while linked, the live demo of each language.
+  const OUTSIDE = new Set([...(config.DEMO_LINKED ? Object.values(urls.DEMO_URLS) : []), "https://github.com/meetbalance-app/balance"]);
   const idsIn = (html) => new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((m) => decode(m[1])));
   const hrefsIn = (html) => [...html.matchAll(/<a\b[^>]*>/g)].map((m) => m[0]).map((tag) => {
     const href = /\shref="([^"]*)"/.exec(tag);
@@ -656,12 +656,14 @@ try {
         fail("founding", `${locale}: a link to ${href}, and that page renders no #${hash}`);
     }
     if (/<(form|input|select|textarea)\b/i.test(markup)) fail("founding", `${locale}: the page carries a form control, and it takes nothing from the reader (#2604)`);
-    // The section that held the amounts: exactly the live demo and the install.
+    // The section that held the amounts: exactly the install and, while linked, the live demo.
     const today = /<div class="fnd fnd-today"[\s\S]*?<\/section>/.exec(markup)?.[0];
     const doors = today ? hrefsIn(today) : [];
-    const wantDoors = [urls.DEMO_URLS[locale], `${urls.HOME_URLS[locale]}#install`];
+    const wantDoors = [...(config.DEMO_LINKED ? [urls.DEMO_URLS[locale]] : []), `${urls.HOME_URLS[locale]}#install`];
+    if (!config.DEMO_LINKED && [...hrefsIn(home[locale]), ...hrefsIn(markup)].some((href) => href?.includes("demo.")))
+      fail("founding", `${locale}: a page links the live demo while DEMO_LINKED is off`);
     if (JSON.stringify(doors) !== JSON.stringify(wantDoors))
-      fail("founding", `${locale}: the section after the honesty pieces links ${JSON.stringify(doors)}, not the live demo and the install ${JSON.stringify(wantDoors)}`);
+      fail("founding", `${locale}: the section after the honesty pieces links ${JSON.stringify(doors)}, not ${JSON.stringify(wantDoors)}`);
     // The claims.
     for (const text of said) {
       for (const sentence of text.split(/(?<=[.!?])\s+/)) {

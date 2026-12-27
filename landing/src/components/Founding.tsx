@@ -1,6 +1,7 @@
 import type { Copy, FoundingCopy, Locale } from '../copy';
 import { Arrow, Mark } from '../Brand';
 import { ClosingBand, Header, Pill, rememberLocale } from './Shared';
+import { DEMO_LINKED } from '../config';
 import { DEMO_URLS, HOME_URLS } from '../urls';
 import {
   BAND, BORDER, BORDER_STRONG, GOLD, INK, INK2, INK_BODY, BG, SERIF_DISPLAY, SURFACE,
@@ -42,7 +43,7 @@ import {
  * NO AMOUNTS AND NO SPONSORSHIP SINCE #2604 (the owner's choice A, 27 October 2026). The founding
  * checkout went, and with it the one-time amounts, the thank-you and the closed checkout row: a page
  * that names a figure nobody can pay is a promise it cannot keep. Section 4 now offers what a reader
- * can do today, the live demo and the install, each a link that works now; a founders scheme on
+ * can do today, the install and, while `DEMO_LINKED` is on, the live demo, each a link that works now; a founders scheme on
  * Stripe is for later and is not built here.
  */
 
@@ -137,7 +138,8 @@ export function Founding({ locale, copy }: { locale: Locale; copy: Copy }) {
             <Pill>{t.today?.head ?? ''}</Pill>
             <p style={{ margin: 0, maxWidth: 720, textAlign: 'center', fontSize: 17, lineHeight: 1.6, color: INK2, textWrap: 'balance' }}>{t.today?.intro}</p>
           </div>
-          <div className="fnd fnd-today" style={{ ...SECTION, marginTop: 56, gridTemplateColumns: '1fr 1px 1fr' }}>
+          <div className="fnd fnd-today" style={{ ...SECTION, marginTop: 56, ...(DEMO_LINKED ? { gridTemplateColumns: '1fr 1px 1fr' } : { gridTemplateColumns: 'minmax(0, 560px)', justifyContent: 'center' }) }}>
+            {DEMO_LINKED && (<>
             <div className="fnd-gut" style={{ paddingRight: 64, display: 'flex', flexDirection: 'column', gap: 16, alignItems: 'flex-start' }}>
               <Piece head={t.today?.demo.head ?? ''} body={t.today?.demo.body ?? ''} />
               <a className="btn" href={DEMO_URLS[locale]} target="_blank" rel="noopener noreferrer" data-umami-event="demo"
@@ -146,7 +148,8 @@ export function Founding({ locale, copy }: { locale: Locale; copy: Copy }) {
               </a>
             </div>
             <div className="fnd-rule" aria-hidden="true" style={{ alignSelf: 'stretch', background: BORDER }} />
-            <div className="fnd-gut" style={{ paddingLeft: 64, display: 'flex', flexDirection: 'column', gap: 16, alignItems: 'flex-start' }}>
+            </>)}
+            <div className="fnd-gut" style={{ paddingLeft: DEMO_LINKED ? 64 : 0, display: 'flex', flexDirection: 'column', gap: 16, alignItems: 'flex-start' }}>
               <Piece head={t.today?.install.head ?? ''} body={t.today?.install.body ?? ''} />
               <a className="btn" href={`${HOME_URLS[locale]}#install`}
                 style={{ marginTop: 8, display: 'inline-flex', alignItems: 'center', height: 50, padding: '0 26px', borderRadius: 999, border: `1px solid ${BORDER_STRONG}`, color: INK, fontSize: 15.5, fontWeight: 500 }}>
