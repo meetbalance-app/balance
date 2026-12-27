@@ -726,11 +726,9 @@ function YearsChart({ data, category }: { data: InsightsMonth; category: Insight
         {Array.from({ length: 12 }, (_, m) => (
           <span
             key={m}
-            // Twelve names do not fit a phone's width: every other one, counted from the shown month.
             className={cn(
               "absolute bottom-0 -translate-x-1/2 text-[11.5px]",
               m === shownMonth ? "font-semibold text-insight-mark" : "text-text-muted",
-              Math.abs(m - shownMonth) % 2 === 1 && "max-sm:hidden",
             )}
             style={{ left: toPercent(xOf(m), W) }}
           >

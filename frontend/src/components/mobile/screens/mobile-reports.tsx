@@ -1041,7 +1041,8 @@ function MonthlyChart({
           fontSize="13"
           fontWeight="600"
         >
-          {labels(m.month).slice(0, 3)}
+          {/* Twelve names touch at this width: past eight months every other one, back from the last. */}
+          {n > 8 && (n - 1 - i) % 2 === 1 ? "" : labels(m.month).slice(0, 3)}
         </text>
       ))}
     </svg>

@@ -52,6 +52,8 @@ jobs:
           npx playwright install --with-deps chromium
 
       - name: Build (tsc + vite + strict prerender)
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
         run: cd landing && PRERENDER_STRICT=1 npm run build
 
       - name: The built pages keep their promises and their links
