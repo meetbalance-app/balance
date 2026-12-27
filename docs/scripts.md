@@ -134,6 +134,7 @@ references — and anything that can be made automatic should be.
 | `landing_bank_routes.mjs` | contributor/CI | A module, not a check: whether a landing sentence that ties the bank sync to Europe names the other route too — SimpleFIN by name, or one list of countries that opens with Europe and holds both the US and Canada (#1858). `check_landing_render.mjs` imports it; `backend/tests/test_landing_bank_routes.py` holds it. |
 | `check_landing_untranslated.mjs` | contributor/CI | A built non-English landing page carries no English text. |
 | `check_legal_pages.mjs` | contributor/CI | The privacy, terms and imprint pages are built, linked and shipped exactly when the landing's two legal switches (`landing/src/config.ts`: privacy, and the terms and imprint) say so. |
+| `landing_page_csp.py` | CI | Writes the content security policy into the built landing pages, which GitHub Pages serves without headers of ours. |
 | `check_manifest_assets.py` | contributor/CI | Every file the web app manifest advertises is a file this repo ships. |
 | `check_no_ai_attribution.py` | contributor/CI | No text that leaves this repository credits the tool that helped write it (the tree, commits, PR bodies; one pattern list for the hook, the preflight and CI). A commit's author and committer are read too, and a scan that cannot run (a `git grep` without PCRE, a pull request `gh` cannot read) fails rather than reporting nothing (#1995). |
 | `check_node_floor.py` | contributor/CI | CI runs the Node the installer demands — one floor, declared once, read by everything else. |

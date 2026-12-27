@@ -357,8 +357,10 @@ jobs:
       # secret the checker says "R2 NOT CHECKED" and fails (#1734) — except on a pull request from
       # a fork and a Dependabot run, which never receive the secret and pass with a warning. Such a
       # run leaves no `r2-checked` marker, so the push to main runs R2 in `r2-on-main` (#1996).
+      # Both steps run whatever failed above them: a red style check must not hide this one.
       - name: R2 wordlist from the repository secret (#1571)
         id: r2
+        if: ${{ !cancelled() }}
         env:
           WORDLIST_TEXT: ${{ secrets.PUBLIC_TREE_WORDLIST }}
         run: |
@@ -371,6 +373,7 @@ jobs:
           echo "checked=true" >> "$GITHUB_OUTPUT"
 
       - name: Tree is safe to publish (private paths / internal names / LICENSE)
+        if: ${{ !cancelled() }}
         run: python3 scripts/check_public_tree.py
 
       # R2 PASSED WITH THE WORDLIST, for the push to main after the merge; counted there only when

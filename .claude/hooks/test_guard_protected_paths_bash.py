@@ -4922,9 +4922,9 @@ def test_the_guard_judges_alike_on_the_oldest_python() -> None:
         print("guard hook: no python3.10 here (GUARD_OLDEST_PYTHON); the oldest-Python check did not run")
         return
     for command in ("git status", "echo hi > install.sh", "time -p for f in a; do cd \"$f\"; done; rm install.sh"):
-        here = subprocess.run([sys.executable, str(HOOK)], capture_output=True, text=True, timeout=30,  # noqa: S603
+        here = subprocess.run([sys.executable, str(HOOK)], capture_output=True, text=True, timeout=30,  # noqa: S603 — list-form, no shell
                               input=json.dumps({"tool_name": "Bash", "tool_input": {"command": command}}))
-        there = subprocess.run([oldest, str(HOOK)], capture_output=True, text=True, timeout=30,  # noqa: S603
+        there = subprocess.run([oldest, str(HOOK)], capture_output=True, text=True, timeout=30,  # noqa: S603 — list-form, no shell
                                input=json.dumps({"tool_name": "Bash", "tool_input": {"command": command}}))
         assert there.returncode == here.returncode == 0, f"{command!r}: {there.stderr[-300:]}"
         assert there.stdout == here.stdout, command

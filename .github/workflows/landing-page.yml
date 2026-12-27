@@ -1,0 +1,95 @@
+# The public landing page (https://meetbalance.app), built from main and published on GitHub Pages.
+# The demo is not here: it is the app itself, and runs on a server.
+name: Landing page
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "landing/**"
+      - "install.sh"
+      - "scripts/landing_page_csp.py"
+      - ".github/workflows/landing-page.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: landing-page
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    name: build the pages
+    steps:
+      - name: Harden the runner (audit egress)
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: |
+            landing/package-lock.json
+            frontend/package-lock.json
+
+      - name: Install the landing's dependencies
+        run: cd landing && npm ci
+
+      # The prerender borrows the frontend's Playwright.
+      - name: Install Chromium for the prerender
+        run: |
+          cd frontend
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: Build (tsc + vite + strict prerender)
+        run: cd landing && PRERENDER_STRICT=1 npm run build
+
+      - name: The built pages keep their promises and their links
+        run: |
+          node scripts/check_landing_claims.mjs
+          node scripts/check_landing_links.mjs
+          node scripts/check_legal_pages.mjs
+
+      # An unknown address answers 404 with the home page, as the page's own server does it.
+      - name: Write the policy into the pages, and the page for an unknown address
+        run: |
+          cp landing/dist/index.html landing/dist/404.html
+          python3 scripts/landing_page_csp.py landing/dist
+
+      # `.well-known/security.txt` is a hidden path, which this action leaves out unless asked.
+      - name: Hand the pages to the publish job
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: landing/dist
+          include-hidden-files: true
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    name: publish on GitHub Pages
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Harden the runner (audit egress)
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+
+      - name: Publish
+        id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

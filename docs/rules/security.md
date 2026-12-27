@@ -1214,15 +1214,19 @@ the data levels and the list of log destinations.
   the file the landing publishes as `.well-known/security.txt` and goes red 60 days before its
   `Expires` (it skips in a tree without the file): move the line on, at most a year ahead, and
   publish the landing.
-- **While the repository is private, the security contact is the mail address (#1991).** GitHub's
-  private vulnerability reporting form and the `SECURITY.md` on GitHub answer 404 until the
-  repository is public and the form is switched on, and `security.txt` named the form first. So it
-  names the mail address alone, with no `Policy` line, and `SECURITY.md` names the mail address
-  first. The landing's repository-public switch (`landing/src/config.ts`) says which state holds;
-  `scripts/check_landing_claims.mjs` refuses a GitHub address in `security.txt`, source or built,
-  and a `SECURITY.md` that names the form first while it is off. The day the repository goes public:
-  switch the form on, flip the switch, put the form back first in both files with the `Policy`
-  line, and publish the landing.
+- **The security contact names GitHub's private form first, then the mail address (#1991).** Both
+  stand in `SECURITY.md` and in the landing's `security.txt`, which also names the policy. They
+  answer only while the repository is public and its private vulnerability reporting is on. Should it
+  go private again, turn the repository-public switch off (`landing/src/config.ts`):
+  `scripts/check_landing_claims.mjs` then refuses a GitHub address in `security.txt`, source or
+  built, and a `SECURITY.md` that names the form first.
+- **meetbalance.app is files on GitHub Pages, so its pages carry their own policy.** GitHub sends no
+  header of ours. `.github/workflows/landing-page.yml` builds the landing on every push to `main`
+  that changes it, and `scripts/landing_page_csp.py` writes the policy of `landing_static.py` into
+  each page as a `<meta>`, with the hash of each inline script. A `<meta>` cannot carry
+  `frame-ancestors`, and `X-Frame-Options`, `nosniff` and HSTS are headers too, so that site does
+  without them: it has no sign-in, no form and no backend, and browsers reach every `.app` domain
+  over https only. `landing_static.py` still serves the page where `LANDING_PAGE=true`.
 - **Forwarded headers are believed only from a trusted proxy — one list, three readers (#1116).**
   `X-Forwarded-Host` and `X-Forwarded-Proto` decide the passkey RP ID and origin
   (`auth.py::_request_rp_id`, `_request_origin` — of the origin only the port since #2020, below)
