@@ -260,8 +260,8 @@ async def _proxy(request: Request) -> Response:
     # THE PREFIX IS A STRING MATCH ON A PATH NOBODY NORMALISED (#1705). The server has already
     # decoded `%2e%2e` into `..` and `%2f` into `/`, and httpx folds the dots only when it builds the
     # outgoing URL: `/api/v1/waitlist/../../../health` reached `/health` from the public origin. A
-    # `..` segment is never forwarded.
-    if ".." in request.url.path.replace("\\", "/").split("/"):
+    # `..` segment is never forwarded. Read from the scope: `request.url` writes a `\` as `%5C`.
+    if ".." in request.scope["path"].replace("\\", "/").split("/"):
         return PlainTextResponse("Bad Request", status_code=400)
     url = f"{_BACKEND_ORIGIN}{request.url.path}"
     if request.url.query:

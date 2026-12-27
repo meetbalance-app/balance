@@ -33,7 +33,7 @@ from fastapi.dependencies.utils import (
     _is_gen_callable,
     get_typed_return_annotation,
 )
-from fastapi.routing import APIRoute, APIRouter
+from fastapi.routing import APIRoute, APIRouter, _validate_form_limits
 from starlette.responses import Response
 from starlette.routing import compile_path, get_name
 
@@ -73,6 +73,7 @@ _AS_DECLARED = (
     "openapi_extra",
     "generate_unique_id_function",
     "strict_content_type",
+    "max_body_size",
 )
 
 _SIGNATURE = inspect.signature(APIRoute.__init__)
@@ -97,6 +98,7 @@ class DeclaredRoute(APIRoute):
         self.stream_item_type = None
         for field in _AS_DECLARED:
             setattr(self, field, given[field])
+        self.form_limits = _validate_form_limits(given["form_limits"])
         self.tags = given["tags"] or []
         self.responses = given["responses"] or {}
         self.name = get_name(endpoint) if given["name"] is None else given["name"]
