@@ -1,0 +1,427 @@
+{
+  "config": {
+    "layout": [
+      {
+        "widgetId": "w1",
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 4
+      },
+      {
+        "widgetId": "w2",
+        "x": 0,
+        "y": 4,
+        "w": 6,
+        "h": 4
+      },
+      {
+        "widgetId": "w3",
+        "x": 6,
+        "y": 4,
+        "w": 6,
+        "h": 4
+      },
+      {
+        "widgetId": "w4",
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 5
+      }
+    ],
+    "widgets": [
+      {
+        "id": "w1",
+        "type": "bar",
+        "datasource": {
+          "key": "cashflow_by_category",
+          "dimensions": ["month"],
+          "metrics": ["income", "expense"],
+          "filters": {}
+        },
+        "style": {
+          "title": "Income and spending"
+        }
+      },
+      {
+        "id": "w2",
+        "type": "pie",
+        "datasource": {
+          "key": "cashflow_by_category",
+          "dimensions": ["category"],
+          "metrics": ["expense"],
+          "filters": {}
+        },
+        "style": {
+          "title": "Where it went"
+        }
+      },
+      {
+        "id": "w3",
+        "type": "line",
+        "datasource": {
+          "key": "cashflow_by_category",
+          "dimensions": ["month"],
+          "metrics": ["net"],
+          "filters": {}
+        },
+        "style": {
+          "title": "Net per month"
+        }
+      },
+      {
+        "id": "w4",
+        "type": "table",
+        "datasource": {
+          "key": "cashflow_by_category",
+          "dimensions": ["category"],
+          "metrics": ["income", "expense", "net"],
+          "filters": {}
+        },
+        "style": {
+          "title": "By category"
+        }
+      }
+    ],
+    "cover": true
+  },
+  "resolved_widgets": [
+    {
+      "widget_id": "w1",
+      "widget_type": "bar",
+      "datasource_key": "cashflow_by_category",
+      "dataset": [
+        {
+          "month": "2026-01",
+          "income": 3200.0,
+          "expense": 1054.0
+        },
+        {
+          "month": "2026-02",
+          "income": 3200.0,
+          "expense": 1054.0
+        },
+        {
+          "month": "2026-03",
+          "income": 3200.0,
+          "expense": 1054.0
+        },
+        {
+          "month": "2026-04",
+          "income": 3200.0,
+          "expense": 1054.0
+        },
+        {
+          "month": "2026-05",
+          "income": 3200.0,
+          "expense": 1054.0
+        },
+        {
+          "month": "2026-06",
+          "income": 3200.0,
+          "expense": 1054.0
+        }
+      ],
+      "total_rows": 6,
+      "empty_reason": null,
+      "question": {
+        "datasource_key": "cashflow_by_category",
+        "dimensions": ["month"],
+        "metrics": ["income", "expense"],
+        "filters": {},
+        "applied_limit": 500,
+        "from_date": "2026-01-01",
+        "to_date": "2026-06-30",
+        "read_from_date": null,
+        "read_to_date": null,
+        "scope": {
+          "name": "cashflow",
+          "excludes_internal_transfers": true,
+          "excludes_duplicates": true,
+          "excludes_own_counterparties": true,
+          "excludes_cashflow_excluded_categories": true,
+          "restricts_accounts": true,
+          "account_ids": ["acc_zz"],
+          "account_names": ["Report account"],
+          "unscoped_fields": [],
+          "excluded_account_ids": [],
+          "excluded_category_ids": []
+        },
+        "left_out": {
+          "categories": false,
+          "single_bookings": false
+        },
+        "data_from": "2026-01-10",
+        "totals": {
+          "income": 19200.0,
+          "expense": 6324.0
+        },
+        "unsummed": {},
+        "extremes": {
+          "income": {
+            "month": "2026-01",
+            "value": 3200.0
+          },
+          "expense": {
+            "month": "2026-01",
+            "value": 1054.0
+          }
+        }
+      }
+    },
+    {
+      "widget_id": "w2",
+      "widget_type": "pie",
+      "datasource_key": "cashflow_by_category",
+      "dataset": [
+        {
+          "category": "Eten & Drinken",
+          "category_id": "cat_dining",
+          "expense": 1281.0
+        },
+        {
+          "category": "Geldopname",
+          "category_id": "cat_cash",
+          "expense": 681.0
+        },
+        {
+          "category": "Onderwijs",
+          "category_id": "cat_education",
+          "expense": 1881.0
+        },
+        {
+          "category": "Ontspanning",
+          "category_id": "cat_entertainment",
+          "expense": 2481.0
+        },
+        {
+          "category": "Uncategorized",
+          "category_id": "cat_uncategorized",
+          "expense": 0.0
+        }
+      ],
+      "total_rows": 5,
+      "empty_reason": null,
+      "question": {
+        "datasource_key": "cashflow_by_category",
+        "dimensions": ["category"],
+        "metrics": ["expense"],
+        "filters": {},
+        "applied_limit": 500,
+        "from_date": "2026-01-01",
+        "to_date": "2026-06-30",
+        "read_from_date": null,
+        "read_to_date": null,
+        "scope": {
+          "name": "cashflow",
+          "excludes_internal_transfers": true,
+          "excludes_duplicates": true,
+          "excludes_own_counterparties": true,
+          "excludes_cashflow_excluded_categories": true,
+          "restricts_accounts": true,
+          "account_ids": ["acc_zz"],
+          "account_names": ["Report account"],
+          "unscoped_fields": [],
+          "excluded_account_ids": [],
+          "excluded_category_ids": []
+        },
+        "left_out": {
+          "categories": false,
+          "single_bookings": false
+        },
+        "data_from": "2026-01-10",
+        "totals": {
+          "expense": 6324.0
+        },
+        "unsummed": {},
+        "extremes": {
+          "expense": {
+            "category": "Ontspanning",
+            "value": 2481.0
+          }
+        }
+      }
+    },
+    {
+      "widget_id": "w3",
+      "widget_type": "line",
+      "datasource_key": "cashflow_by_category",
+      "dataset": [
+        {
+          "month": "2026-01",
+          "net": 2146.0
+        },
+        {
+          "month": "2026-02",
+          "net": 2146.0
+        },
+        {
+          "month": "2026-03",
+          "net": 2146.0
+        },
+        {
+          "month": "2026-04",
+          "net": 2146.0
+        },
+        {
+          "month": "2026-05",
+          "net": 2146.0
+        },
+        {
+          "month": "2026-06",
+          "net": 2146.0
+        }
+      ],
+      "total_rows": 6,
+      "empty_reason": null,
+      "question": {
+        "datasource_key": "cashflow_by_category",
+        "dimensions": ["month"],
+        "metrics": ["net"],
+        "filters": {},
+        "applied_limit": 500,
+        "from_date": "2026-01-01",
+        "to_date": "2026-06-30",
+        "read_from_date": null,
+        "read_to_date": null,
+        "scope": {
+          "name": "cashflow",
+          "excludes_internal_transfers": true,
+          "excludes_duplicates": true,
+          "excludes_own_counterparties": true,
+          "excludes_cashflow_excluded_categories": true,
+          "restricts_accounts": true,
+          "account_ids": ["acc_zz"],
+          "account_names": ["Report account"],
+          "unscoped_fields": [],
+          "excluded_account_ids": [],
+          "excluded_category_ids": []
+        },
+        "left_out": {
+          "categories": false,
+          "single_bookings": false
+        },
+        "data_from": "2026-01-10",
+        "totals": {
+          "net": 12876.0
+        },
+        "unsummed": {},
+        "extremes": {
+          "net": {
+            "month": "2026-01",
+            "value": 2146.0
+          }
+        }
+      }
+    },
+    {
+      "widget_id": "w4",
+      "widget_type": "table",
+      "datasource_key": "cashflow_by_category",
+      "dataset": [
+        {
+          "category": "Eten & Drinken",
+          "category_id": "cat_dining",
+          "income": 0.0,
+          "expense": 1281.0,
+          "net": -1281.0
+        },
+        {
+          "category": "Geldopname",
+          "category_id": "cat_cash",
+          "income": 0.0,
+          "expense": 681.0,
+          "net": -681.0
+        },
+        {
+          "category": "Onderwijs",
+          "category_id": "cat_education",
+          "income": 0.0,
+          "expense": 1881.0,
+          "net": -1881.0
+        },
+        {
+          "category": "Ontspanning",
+          "category_id": "cat_entertainment",
+          "income": 0.0,
+          "expense": 2481.0,
+          "net": -2481.0
+        },
+        {
+          "category": "Uncategorized",
+          "category_id": "cat_uncategorized",
+          "income": 19200.0,
+          "expense": 0.0,
+          "net": 19200.0
+        }
+      ],
+      "total_rows": 5,
+      "empty_reason": null,
+      "question": {
+        "datasource_key": "cashflow_by_category",
+        "dimensions": ["category"],
+        "metrics": ["income", "expense", "net"],
+        "filters": {},
+        "applied_limit": 500,
+        "from_date": "2026-01-01",
+        "to_date": "2026-06-30",
+        "read_from_date": null,
+        "read_to_date": null,
+        "scope": {
+          "name": "cashflow",
+          "excludes_internal_transfers": true,
+          "excludes_duplicates": true,
+          "excludes_own_counterparties": true,
+          "excludes_cashflow_excluded_categories": true,
+          "restricts_accounts": true,
+          "account_ids": ["acc_zz"],
+          "account_names": ["Report account"],
+          "unscoped_fields": [],
+          "excluded_account_ids": [],
+          "excluded_category_ids": []
+        },
+        "left_out": {
+          "categories": false,
+          "single_bookings": false
+        },
+        "data_from": "2026-01-10",
+        "totals": {
+          "income": 19200.0,
+          "expense": 6324.0,
+          "net": 12876.0
+        },
+        "unsummed": {},
+        "extremes": {
+          "income": {
+            "category": "Uncategorized",
+            "value": 19200.0
+          },
+          "expense": {
+            "category": "Ontspanning",
+            "value": 2481.0
+          },
+          "net": {
+            "category": "Uncategorized",
+            "value": 19200.0
+          }
+        }
+      }
+    }
+  ],
+  "template_name": "Half year",
+  "template_description": "January to June",
+  "from_date": "2026-01-01",
+  "to_date": "2026-06-30",
+  "generated_at": "2026-07-01T06:12:00",
+  "time_zone": "Europe/Amsterdam",
+  "country": "NL",
+  "country_chosen": false,
+  "base_currency": "EUR",
+  "locale": "nl",
+  "fx_estimate_currencies": [],
+  "fx_stale_currencies": [],
+  "warnings": [],
+  "filtered": false,
+  "excluded_names": []
+}

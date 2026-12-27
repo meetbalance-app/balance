@@ -1,0 +1,39 @@
+# dependencies
+node_modules/
+
+# next.js
+.next/
+.next-preflight/
+.next-shots/
+.next-dev/
+harness/design/local.config.json
+harness-out/
+out/
+
+# local env
+.env.local
+.env.production
+
+# logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# tests
+coverage/
+tsconfig.tsbuildinfo
+
+# playwright e2e: generated session state (contains a session cookie + TOTP secret) and reports
+e2e/.auth/
+test-results/
+playwright-report/
+
+# debug output
+debug-pdf/
+next-env.d.ts
+.vitest-tmp/
+.vitest/
+
+# The hosted print template (#2250): `npm run build:print-template`
+/print-template/

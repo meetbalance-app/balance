@@ -1,0 +1,144 @@
+# Dependabot — automated dependency-update PRs.
+# Surfaces newly-disclosed CVEs without waiting for a manual audit. Covers all four
+# ecosystems in the repo: the uv-managed backend, both npm apps, and the GitHub Actions
+# referenced in .github/workflows/. Weekly and grouped to keep PR volume low for a solo
+# maintainer (minor/patch bundled into one PR per ecosystem; majors open individually).
+version: 2
+updates:
+  # ── Backend (Python, uv) ────────────────────────────────────────────────────
+  - package-ecosystem: "uv"
+    directory: "/backend"
+    schedule:
+      interval: "weekly"
+    # SEVEN DAYS BETWEEN A RELEASE AND THE PR THAT BRINGS IT (#1039). A green PR is
+    # one click from the merge queue (no workflow merges it since 15 October 2026), so without this a
+    # release that was poisoned last night could be in main tomorrow. A week is the window in
+    # which ecosystems pull a compromised release; Dependabot only proposes a version older than
+    # that. Majors open by hand and wait anyway; the cooldown applies to them all the same.
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "chore(deps)"
+    # A HELD UPGRADE IS IGNORED HERE THE SAME DAY (#2296). A Dependabot PR that sits unmerged is
+    # rebased on every `uv.lock` change, each rebase a full CI run: the held pair #1940/#1941
+    # rebased about twenty times and used 2,833 of a week's 4,721 Dependabot minutes (5–12 October
+    # 2026). So an upgrade that will not merge within a day is closed and ignored here, with its
+    # reason beside the rule and an entry in docs/rules/deferred-issues.md. None is held here now:
+    # apprise 2.x, the last one, was upgraded on purpose in #2350.
+    groups:
+      backend-python:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
+
+  # ── Frontend (npm) ──────────────────────────────────────────────────────────
+  - package-ecosystem: "npm"
+    directory: "/frontend"
+    schedule:
+      interval: "weekly"
+    # SEVEN DAYS BETWEEN A RELEASE AND THE PR THAT BRINGS IT (#1039). A green PR is
+    # one click from the merge queue (no workflow merges it since 15 October 2026), so without this a
+    # release that was poisoned last night could be in main tomorrow. A week is the window in
+    # which ecosystems pull a compromised release; Dependabot only proposes a version older than
+    # that. Majors open by hand and wait anyway; the cooldown applies to them all the same.
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "chore(deps)"
+    # TAILWIND STAYS ON 3.x — the owner's decision of 20 September 2026 (B): no migration until
+    # there is a concrete reason for one, with no pain now and no end-of-life pressure. The ignore
+    # lives HERE rather than in a `@dependabot ignore` comment so the reason stands beside the
+    # rule and is reviewable. v4 is not a bump: it needs a new `@tailwindcss/postcss` dependency,
+    # rewritten PostCSS configs, the `@tailwind` directives replaced, an explicit `@config` to keep
+    # the 324-line config alive, and a sweep of renamed utilities across the design system's own
+    # vocabulary. #238 and #2 each changed one version string, went red, and sat for a month
+    # proving it.
+    # SCOPED TO MAJORS ON PURPOSE: 3.x patches and minors keep arriving, security ones included.
+    # Deleting this block is the last step of that migration, once a new decision starts it.
+    ignore:
+      - dependency-name: "tailwindcss"
+        update-types: ["version-update:semver-major"]
+      # JSDOM 30.1.0 IS SKIPPED, THAT ONE VERSION ONLY. Under it a Radix select inside a <label>
+      # no longer opens on a user-event click; outside a label it still does. The assign bar's
+      # "What" picker sits in a Field label, so four of its eleven tests went red on the grouped
+      # bump #1509, and all eleven are green with only jsdom put back on 30.0.1 (measured
+      # 25 September 2026). The app in a browser is not affected; the test DOM is. A later
+      # 30.1.x is proposed again, and this entry goes when one passes.
+      - dependency-name: "jsdom"
+        versions: ["30.1.0"]
+      # TYPESCRIPT MAJORS WAIT FOR TYPESCRIPT-ESLINT. A language major is not a bump. #1308
+      # measured it and closed with this entry in place, so the hold is listed in
+      # docs/rules/deferred-issues.md until it goes.
+      # Measured 25 September 2026 on main: `tsc --noEmit` under 7.0.2 gives one error (TS18046 in
+      # a test), but typescript-eslint 8.70.1 requires `typescript <6.1.0`, so the lint gate would
+      # run on a compiler its parser does not support. Majors only: 5.x keeps arriving. This entry
+      # goes when typescript-eslint carries 7.
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
+    groups:
+      frontend-npm:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
+
+  # ── Landing (npm) ───────────────────────────────────────────────────────────
+  - package-ecosystem: "npm"
+    directory: "/landing"
+    schedule:
+      interval: "weekly"
+    # SEVEN DAYS BETWEEN A RELEASE AND THE PR THAT BRINGS IT (#1039). A green PR is
+    # one click from the merge queue (no workflow merges it since 15 October 2026), so without this a
+    # release that was poisoned last night could be in main tomorrow. A week is the window in
+    # which ecosystems pull a compromised release; Dependabot only proposes a version older than
+    # that. Majors open by hand and wait anyway; the cooldown applies to them all the same.
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "chore(deps)"
+    # TAILWIND STAYS ON 3.x — the owner's decision of 20 September 2026 (B): no migration until
+    # there is a concrete reason for one, with no pain now and no end-of-life pressure. The ignore
+    # lives HERE rather than in a `@dependabot ignore` comment so the reason stands beside the
+    # rule and is reviewable. v4 is not a bump: it needs a new `@tailwindcss/postcss` dependency,
+    # rewritten PostCSS configs, the `@tailwind` directives replaced, an explicit `@config` to keep
+    # the 324-line config alive, and a sweep of renamed utilities across the design system's own
+    # vocabulary. #238 and #2 each changed one version string, went red, and sat for a month
+    # proving it.
+    # SCOPED TO MAJORS ON PURPOSE: 3.x patches and minors keep arriving, security ones included.
+    # Deleting this block is the last step of that migration, once a new decision starts it.
+    ignore:
+      - dependency-name: "tailwindcss"
+        update-types: ["version-update:semver-major"]
+    groups:
+      landing-npm:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
+
+  # ── GitHub Actions (keeps `uses:` refs fresh; pairs with SHA-pinning) ───────
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    # SEVEN DAYS BETWEEN A RELEASE AND THE PR THAT BRINGS IT (#1039). A green PR is
+    # one click from the merge queue (no workflow merges it since 15 October 2026), so without this a
+    # release that was poisoned last night could be in main tomorrow. A week is the window in
+    # which ecosystems pull a compromised release; Dependabot only proposes a version older than
+    # that. Majors open by hand and wait anyway; the cooldown applies to them all the same.
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "chore(ci)"
+    groups:
+      github-actions:
+        patterns:
+          - "*"

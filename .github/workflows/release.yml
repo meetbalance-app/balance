@@ -1,0 +1,498 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  # THE DRY RUN (#1990): every job but `publish`, on a test tag made on the runner and never pushed.
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "A test tag that does not exist yet, e.g. v0.3.1-rc.0 (made on the runner only, never pushed)"
+        required: true
+        type: string
+
+# READ BY DEFAULT (#1366). Every job that runs `npm ci`, a build, `npx` or a `pip install` runs
+# code from outside this repository, and it used to do so holding `contents: write`. Only the last
+# job, which runs nothing but two pinned actions over files the others produced, gets the write
+# token and the signing identity.
+permissions:
+  contents: read
+
+# Serialize releases per tag; never cancel an in-flight release mid-way.
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  # The tag being released: the pushed one, or the dry run's test tag (#1990). Read as "$RELEASE_TAG"
+  # in a shell, never pasted into a script.
+  RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+  # WHAT A RELEASE ATTACHES, said once (#1990): `publish` attaches these, and the publication check
+  # reads these, so the two cannot drift. No notes file: the release text holds the notes.
+  # Each bundle named on its own (#2085): a name that matches nothing is a finding of the publication
+  # check, so a release missing one architecture's dashboard, or the landing, does not publish.
+  RELEASE_ASSETS: |
+    sbom-backend.cdx.json
+    sbom-frontend.cdx.json
+    sbom-landing.cdx.json
+    dist-artefacts/balance-frontend-*-linux-x64.tar.gz
+    dist-artefacts/balance-frontend-*-linux-x64.tar.gz.sha256
+    dist-artefacts/balance-frontend-*-linux-arm64.tar.gz
+    dist-artefacts/balance-frontend-*-linux-arm64.tar.gz.sha256
+    dist-artefacts/balance-landing-*.tar.gz
+    dist-artefacts/balance-landing-*.tar.gz.sha256
+
+jobs:
+  # ── The prebuilt frontend, and a proof that it runs where it was not built ──────────────────
+  #
+  # Building the dashboard on the target machine costs 1.1 GB of RAM for `npm ci` and peaks at
+  # 2.4 GB during `next build` (measured 16 September 2026). The production box this project runs
+  # on has 2 GB, so that build is not tight there — it is over the edge, and completes by paging.
+  # The bundle `next build` already produces runs the product on its own, and it is 79 MB.
+  #
+  # ONE RUNNER PER ARCHITECTURE (#2085; the owner's decision of 5 October 2026: arm64 stays
+  # supported, and nothing is built on the box). The bundle carries the native module `npm ci`
+  # picked for the machine that built it, sharp's (the only `.node` file in v0.4.0's bundle). A
+  # GitHub-hosted arm64 runner builds the arm64 bundle natively from the same lockfile, which already
+  # records both architectures' packages. Grafting arm64 packages into an x64 build instead would be
+  # a list of native packages kept by hand, and the bundle's check needs an arm64 machine anyway.
+  bundle:
+    strategy:
+      matrix:
+        include:
+          - arch: x64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    steps:
+      - name: Harden the runner (audit egress)
+        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: audit
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # A RELEASE HAS HAND-WRITTEN NOTES (#2161): `docs/releases/<tag>.md`, or for a pre-release and
+      # the dry run the file of the release it rehearses. Refused here, before anything is built:
+      # v0.4.0 went out as a list of commits because nothing asked for the file.
+      - name: The tag has its hand-written notes
+        run: python3 scripts/cap_release_notes.py --check "docs/releases/${RELEASE_TAG}.md"
+
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
+
+      - name: Extract version from tag
+        id: version
+        run: echo "version=${RELEASE_TAG#v}" >> "$GITHUB_OUTPUT"
+
+      # No download here (#1366): this job PRODUCES `frontend-bundle`. It used to download it before
+      # the upload further down, so the first `v*` tag would have failed on an artefact that did
+      # not exist yet.
+      - name: Build the frontend
+        env:
+          # No telemetry (#1961): `next build` reports usage to Vercel unless this is set.
+          NEXT_TELEMETRY_DISABLED: "1"
+        run: cd frontend && npm ci && npm run build
+
+      - name: Pack the deployment bundle
+        run: bash scripts/pack_release_artefact.sh --version "${{ steps.version.outputs.version }}" --arch "linux-${{ matrix.arch }}"
+
+      - name: Upload the artefact for the verification job
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: frontend-bundle-${{ matrix.arch }}
+          path: dist-artefacts/
+          retention-days: 7
+          if-no-files-found: error
+
+  # ── THE LANDING, ONCE (#2085) ──────────────────────────────────────────────────────────────
+  #
+  # Static pages the backend serves (backend/app/landing_static.py), so one bundle fits every
+  # machine. Built as ci.yml's landing job builds it: a strict prerender in the frontend's Chromium,
+  # every page stamped with its commit. Its analytics are opt-in at build time (landing/src/umami.ts)
+  # and this job sets none, so the release's landing loads no analytics, as a box that sets none
+  # builds it; a box that sets them builds its own (install.sh).
+  landing-bundle:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Harden the runner (audit egress)
+        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: audit
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
+
+      - name: Extract version from tag
+        id: version
+        run: echo "version=${RELEASE_TAG#v}" >> "$GITHUB_OUTPUT"
+
+      - name: Install the landing's packages, and the frontend's (Playwright, for the prerender)
+        run: |
+          (cd landing && npm ci)
+          (cd frontend && npm ci)
+
+      # Chromium from Playwright's CDN; apt only when it lacks a library, as in ci.yml's landing job,
+      # where apt held a job for 27 minutes and fetched nothing but fonts this job never draws.
+      - name: Install Playwright Chromium (for the prerender)
+        timeout-minutes: 8
+        run: |
+          cd frontend
+          npx playwright install chromium
+          shopt -s nullglob
+          bins=( "$HOME"/.cache/ms-playwright/chromium_headless_shell-*/chrome-headless-shell-linux*/chrome-headless-shell )
+          missing=""
+          for bin in "${bins[@]}"; do
+            missing+="$(ldd "$bin" 2>/dev/null | grep 'not found' || true)"
+          done
+          if [ ${#bins[@]} -eq 0 ] || [ -n "$missing" ]; then
+            npx playwright install-deps chromium
+          fi
+
+      - name: Build the landing (tsc + vite + strict prerender)
+        env:
+          # No build in a workflow runs with Next's telemetry on (#1961), whichever bundler it runs.
+          NEXT_TELEMETRY_DISABLED: "1"
+        run: cd landing && PRERENDER_STRICT=1 npm run build
+
+      - name: Every page is prerendered, names its commit, and loads no analytics
+        run: |
+          set -euo pipefail
+          want="$(git rev-parse HEAD)"
+          pages="$(find landing/dist -name index.html | wc -l)"
+          test "$pages" -ge 6 || { echo "::error::$pages built page(s), not the six or more"; exit 1; }
+          if grep -rl --include=index.html '<div id="root"></div>' landing/dist; then
+            echo "::error::the pages above shipped client-rendered only"; exit 1
+          fi
+          unstamped="$(grep -rLF --include=index.html "<meta name=\"balance-build\" content=\"$want\"" landing/dist || true)"
+          test -z "$unstamped" || { echo "::error::pages without the build id $want: $unstamped"; exit 1; }
+          if grep -rl 'data-website-id' landing/dist; then
+            echo "::error::the release's landing carries an analytics tag (the files above)"; exit 1
+          fi
+          echo "✓ $pages pages, prerendered, stamped $want, no analytics"
+
+      - name: Pack the landing bundle
+        run: bash scripts/pack_release_artefact.sh --version "${{ steps.version.outputs.version }}" --landing
+
+      - name: Upload the landing bundle
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: landing-bundle
+          path: dist-artefacts/
+          retention-days: 7
+          if-no-files-found: error
+
+  # ── THE TEST IS A MACHINE THAT DID NOT BUILD IT ────────────────────────────────────────────
+  #
+  # Unpacking the bundle on the box that produced it proves nothing: that box has the repository,
+  # `node_modules`, and every tool the build left behind. This job deliberately has NONE of them —
+  # no checkout, no npm install, nothing but Node and the tarball — because the failure this
+  # guards against is a bundle that works everywhere except where it was not built, and that one
+  # surfaces at the first stranger's install and nowhere before.
+  #
+  # The checks are written out here rather than reused from the repository for the same reason:
+  # a verifier that needs the repository cannot say anything about a machine that has none.
+  #
+  # Each architecture's bundle on a machine of that architecture (#2085): the same two runners.
+  verify-bundle:
+    needs: bundle
+    strategy:
+      matrix:
+        include:
+          - arch: x64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 10
+    steps:
+      - name: Harden the runner (audit egress)
+        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: audit
+
+      - name: Setup Node (the only thing this machine gets)
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
+
+      - name: Download the artefact
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: frontend-bundle-${{ matrix.arch }}
+          path: artefact
+
+      - name: There is no repository and no node_modules on this machine
+        run: |
+          set -euo pipefail
+          test ! -d frontend && test ! -d node_modules && test ! -f package.json
+          echo "clean machine confirmed: $(ls -A | tr '\n' ' ')"
+
+      - name: Verify the checksum and unpack
+        run: |
+          set -euo pipefail
+          cd artefact
+          sha256sum -c ./*.sha256
+          tar -xzf ./*.tar.gz
+          test -f standalone/server.mjs
+          test -f standalone/balance-bundle.json
+          cat standalone/balance-artefact.json
+          # Built for this architecture, on this machine of it, and its native module loads here.
+          grep -q '"arch": "linux-${{ matrix.arch }}"' standalone/balance-artefact.json
+          case "$(uname -m)" in
+            x86_64) test "${{ matrix.arch }}" = x64 ;;
+            aarch64) test "${{ matrix.arch }}" = arm64 ;;
+            *) echo "an unexpected machine: $(uname -m)"; exit 1 ;;
+          esac
+          (cd standalone && node -e 'require("sharp"); console.log("sharp loads on " + process.arch)')
+
+      - name: It serves pages, its own assets, and the API it is pointed at
+        run: |
+          set -euo pipefail
+          # A stub backend: the /api proxy is the half that cannot come from the build, because
+          # next.config.js resolves its rewrite when the build runs — a bundle would otherwise
+          # carry the backend URL of whichever machine built it.
+          node -e 'require("node:http").createServer((q,s)=>{s.writeHead(200,{"content-type":"application/json"});s.end(JSON.stringify({proof:"ci-proxy-proof",path:q.url}))}).listen(8099,"127.0.0.1")' &
+          sleep 1
+
+          cd artefact/standalone
+          NODE_ENV=production DASHBOARD_PORT=3100 EXPOSE_HOST=127.0.0.1 \
+            BACKEND_URL=http://127.0.0.1:8099 node server.mjs &
+          SERVER_PID=$!
+          for _ in $(seq 1 60); do
+            curl -fsS -o /dev/null "http://127.0.0.1:3100/" && break
+            sleep 1
+          done
+
+          echo "— the page"
+          curl -fsS "http://127.0.0.1:3100/" -o page.html
+          test -s page.html
+
+          echo "— the files the page names"
+          # The whole list first, then the first three: `grep | head -3` under pipefail failed the
+          # step whenever head closed the pipe while grep was still writing (v0.3.0-rc.1).
+          mapfile -t assets < <(grep -o '/_next/static/[^"]*\.js' page.html)
+          test "${#assets[@]}" -gt 0
+          for asset in "${assets[@]:0:3}"; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:3100$asset")
+            echo "  $asset -> $code"
+            [ "$code" = "200" ] || exit 1
+          done
+
+          echo "— the API proxy"
+          body=$(curl -fsS "http://127.0.0.1:3100/api/v1/ping")
+          echo "  $body"
+          echo "$body" | grep -q "ci-proxy-proof"
+          echo "$body" | grep -q "/api/v1/ping"
+
+          kill "$SERVER_PID"
+          echo "✓ the bundle runs on a machine that did not build it"
+
+  sbom:
+    needs: [bundle, verify-bundle, landing-bundle]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Harden the runner (audit egress)
+        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: audit
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Extract version from tag
+        id: version
+        run: echo "version=${RELEASE_TAG#v}" >> "$GITHUB_OUTPUT"
+
+      # ── SBOM (CycloneDX) — a signed component inventory of what actually ships, for a
+      #    supply-chain-transparent project. Production
+      #    dependencies only (the deployed attack surface): backend `--no-dev`, npm `--omit dev`.
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
+
+      - name: Install uv
+        run: pip install --require-hashes -r .github/requirements/uv.txt
+
+      - name: Generate backend SBOM (uv → CycloneDX)
+        run: |
+          uv export --frozen --directory backend --format requirements-txt \
+            --no-emit-project --no-dev > backend-requirements.txt
+          uvx --from cyclonedx-bom==7.3.0 cyclonedx-py requirements \
+            backend-requirements.txt -o sbom-backend.cdx.json
+
+      - name: Generate frontend SBOM (npm → CycloneDX)
+        run: |
+          cd frontend
+          npx --yes @cyclonedx/cyclonedx-npm@6.0.0 --omit dev --package-lock-only \
+            --output-file ../sbom-frontend.cdx.json
+
+      - name: Generate landing SBOM (npm → CycloneDX)
+        run: |
+          cd landing
+          npx --yes @cyclonedx/cyclonedx-npm@6.0.0 --omit dev --package-lock-only \
+            --output-file ../sbom-landing.cdx.json
+
+      # A DRY RUN HAS NO PUSHED TAG (#1990): its test tag is made here and never pushed (this job's
+      # token can only read), so git-cliff reads the commits since the last real tag.
+      - name: The dry run's test tag (on the runner only)
+        if: github.event_name == 'workflow_dispatch'
+        run: git tag "$RELEASE_TAG"
+
+      # git-cliff groups the commits since the previous tag by Conventional-Commit type
+      # into the GitHub Release notes. There is no maintained CHANGELOG file.
+      # THE BODY IS ALL THE NOTES A RELEASE CARRIES. GitHub refuses a release text over 125,000
+      # characters (#1366), so the body takes whole lines from the top, where the in-app updater
+      # reads. The full notes were attached beside it until #1990: the first tag's were the whole
+      # history, old trailers included. git-cliff writes outside the workspace, so nothing uploads them.
+      # HAND-WRITTEN NOTES FIRST (#1791): `docs/releases/<tag>.md` opens the body above the generated
+      # list (a pre-release tag falls back to its release's file); without it this step refuses too
+      # (#2161), as the bundle job's first step already did.
+      - name: Generate release notes (git-cliff)
+        id: release_notes
+        run: |
+          pip install --require-hashes -r .github/requirements/git-cliff.txt
+          git-cliff --current --strip header -o "$RUNNER_TEMP/release-notes-generated.md"
+          python3 scripts/cap_release_notes.py "$RUNNER_TEMP/release-notes-generated.md" release-notes.md "docs/releases/${RELEASE_TAG}.md"
+
+      # THE PUBLICATION CHECK READS WHAT THE RELEASE PUBLISHES (#1990): the release text and every
+      # file it attaches, the bundle's files inside the tarball too, with the tree's rules and R2's
+      # wordlist from the secret. Without the secret it refuses, as in CI (#1734).
+      - name: Download the verified frontend bundle for x64
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: frontend-bundle-x64
+          path: dist-artefacts
+
+      - name: Download the verified frontend bundle for arm64
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: frontend-bundle-arm64
+          path: dist-artefacts
+
+      - name: Download the landing bundle
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: landing-bundle
+          path: dist-artefacts
+
+      - name: What the release publishes is safe to publish
+        env:
+          WORDLIST_TEXT: ${{ secrets.PUBLIC_TREE_WORDLIST }}
+        # The list is unquoted on purpose: one name per line, and the bundle's glob expands.
+        run: |
+          printf '%s\n' "$WORDLIST_TEXT" > "$RUNNER_TEMP/public-tree-wordlist.txt"
+          export PUBLIC_TREE_WORDLIST="$RUNNER_TEMP/public-tree-wordlist.txt"
+          python3 scripts/check_public_tree.py --release-files release-notes.md $RELEASE_ASSETS
+
+      - name: Hand the files to the publishing job
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-files
+          path: |
+            sbom-backend.cdx.json
+            sbom-frontend.cdx.json
+            sbom-landing.cdx.json
+            release-notes.md
+          retention-days: 7
+          if-no-files-found: error
+
+  # ── PUBLISH: the only job with a write token, and it runs no package manager ────────────────
+  # A pushed tag only: the dry run stops before it (#1990).
+  publish:
+    needs: [bundle, verify-bundle, landing-bundle, sbom]
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      id-token: write # keyless (Sigstore) signing for build-provenance attestation
+      attestations: write # record the SBOM provenance attestation
+    steps:
+      - name: Harden the runner (audit egress)
+        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: audit
+
+      - name: Extract version from tag
+        id: version
+        run: echo "version=${RELEASE_TAG#v}" >> "$GITHUB_OUTPUT"
+
+      - name: Download the verified frontend bundle for x64
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: frontend-bundle-x64
+          path: dist-artefacts
+
+      - name: Download the verified frontend bundle for arm64
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: frontend-bundle-arm64
+          path: dist-artefacts
+
+      - name: Download the landing bundle
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: landing-bundle
+          path: dist-artefacts
+
+      - name: Download the SBOMs and the release notes
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-files
+          path: .
+
+      - name: Attest the provenance of the SBOMs and every bundle (keyless / Sigstore)
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: "sbom-backend.cdx.json,sbom-frontend.cdx.json,sbom-landing.cdx.json,dist-artefacts/*.tar.gz"
+
+      - name: Release notes
+        id: release_notes
+        run: |
+          {
+            echo "notes<<EOF"
+            cat release-notes.md
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
+        with:
+          name: "Balance v${{ steps.version.outputs.version }}"
+          body: |
+            ${{ steps.release_notes.outputs.notes }}
+
+            ---
+            **Supply chain:** CycloneDX SBOMs for the shipped (production) dependencies of each
+            component are attached below (`sbom-*.cdx.json`), beside the ready-made dashboard for
+            x64 and arm64 (`balance-frontend-*-linux-*.tar.gz`) and the landing page
+            (`balance-landing-*.tar.gz`), each with its `.sha256`, all under a Sigstore
+            build-provenance attestation (verify with `gh attestation verify <file> --repo <owner>/<repo>`).
+
+            **Self-hosted update:** an existing instance updates in place — on the server run
+            `sudo setsid -w runuser -u balance -- bash /opt/balance/scripts/apply_update.sh` (moves to the newest release, migrates, deploys
+            its ready-made dashboard and landing page, and restarts the services; an install from before the hardening, with no `balance` user yet,
+            runs the same script once as root, see docs/self-hosting/updating.md), or use the in-app updater under Settings → System, or re-run `install.sh`.
+            Source: https://github.com/meetbalance-app/balance
+          files: ${{ env.RELEASE_ASSETS }}
+          draft: false
+          prerelease: ${{ contains(github.ref_name, '-') }}

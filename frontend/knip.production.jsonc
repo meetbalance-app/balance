@@ -1,0 +1,38 @@
+// `npm run knip:production` (#1560): code in `src/` that nothing but a test keeps alive.
+//
+// `npm run knip` counts a test as a user, so an export or a file that only a test reaches passes
+// it. This run leaves the tests out. Knip merges this file over the `knip` block of package.json,
+// which stays the whole configuration of the default run.
+//
+// A DELIBERATE TEST SEAM is marked where it is exported: `@internal` in its JSDoc, with the reason
+// on the same line. Knip skips that tag in production mode only, so the default run still reports
+// a seam no test uses any more. `grep -rn "@internal" src` lists them; what cannot carry the tag
+// is listed below with its reason. backend/tests/test_knip_production.py holds these rules.
+{
+  // Files, exports and types are the question; dependencies stay the default run's.
+  "include": ["files", "exports", "types"],
+  // The hosted print template (#2250): its own build's entry, which no Next route imports.
+  "entry": ["src/print-template/main.tsx!"],
+  "project": [
+    "src/**/*.{js,mjs,cjs,jsx,ts,tsx,mts,cts}!",
+    // Test infrastructure: the vitest setup file and the helpers only tests import.
+    "!src/test/**!",
+    // Her `Veld`, ported and mounted nowhere yet: the field question is still with her
+    // (docs/rules/design-system.md, "`invoerveld` stays at 0/8").
+    "!src/components/ui/field.tsx!"
+  ],
+  // GUARDED PATHS (.claude/hooks/guard_protected_paths.py): marking the seam there is an edit the
+  // owner approves first, so the file is exempt instead. File-wide, so nothing else goes here.
+  "ignoreIssues": {
+    // `spanDays`: the day window's own arithmetic, tested alone.
+    "src/components/dashboard/spend-pulse-window.ts": ["exports"],
+    // `WEEKDAY_MIN_TURNS`: the test pins the floor.
+    "src/components/dashboard/spend-pulse-cycle.ts": ["exports"],
+    // `extractChartPayload`: the chart-click reader, tested without drawing a chart;
+    // `formatDisplayLabel`: the column head workbook-labels.ts copies, held to its copy by a test.
+    "src/components/reports/builder/report-print-document.tsx": ["exports"],
+    // `addMinor`, `formatMinor`, `CurrencyMismatchError`: the money core's API beside what the
+    // screens call (#1846, #1850), held to the backend's by money.test.ts.
+    "src/lib/money.ts": ["exports"]
+  }
+}

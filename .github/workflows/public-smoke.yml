@@ -1,0 +1,103 @@
+name: Public smoke
+
+# Uptime monitoring for the PUBLIC origin, run from an external runner.
+#
+# A probe run from inside the origin's own network does not exercise the real public path: it can
+# take a shortcut around public DNS, the reverse proxy and TLS termination, so it passes even when
+# a visitor's request would fail. A GitHub-hosted runner is on the public internet and reaches the
+# site exactly as a visitor does — which is why this lives here and not in
+# install.sh/apply_update.sh (see the revert of #49).
+#
+# NOT a deploy gate and NOT a required status check: a red run means the SITE is down, or serves an
+# older landing than main's (#1282), and neither may ever block pushing the fix. The red run is
+# the alert; check_ci_health also surfaces it at the next preflight (POLICY entry,
+# ancestor_warn → WARN, not FAIL).
+
+on:
+  schedule:
+    # Every 2 hours: an availability probe of the public origin, sized for a self-hosted project
+    # with no uptime commitment. A tighter interval only buys a shorter detection window, which is
+    # worth revisiting once outages actually cost someone something. GitHub schedules are
+    # best-effort anyway (delayed under load, disabled after 60 days of repo inactivity) —
+    # monitoring, not an SLA clock.
+    - cron: "0 */2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  # Never cancel an in-flight probe: for monitoring, a completed check is the point.
+  group: public-smoke
+  cancel-in-progress: false
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    name: Public origin smoke
+    steps:
+      - name: Harden the runner (audit egress)
+        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: audit
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Full history: the smoke compares the commit each served landing page was built from
+          # with HEAD (#1282), and a depth-1 checkout holds HEAD alone.
+          fetch-depth: 0
+
+      # Non-destructive probes only (see the script header): GETs of public content plus one
+      # invalid-email waitlist POST that validation rejects before the handler — no DB write, no
+      # rate-limit budget. Self-bounded to 120s.
+      - name: Public-origin smoke
+        run: bash scripts/smoke_public.sh
+
+      # Issue #176: the "served installer matches canonical" CI gate (ci.yml) only diffs two
+      # files inside the SAME checkout, so it structurally cannot see the served copy drifting
+      # from what main actually has (confirmed live once: meetbalance.app/install.sh was
+      # missing ${SUDO} on the Node.js install step, predating the commit that fixed it).
+      # Network-tolerant, and RED ON A DIFFERENCE (#1746): it was warn-only, and the served copy
+      # stayed 41 lines of code behind for days with every run green. It is not a deploy gate —
+      # the fix for real drift is a redeploy of the landing static asset on the production host,
+      # not something this workflow can or should do — but a red run is what ci-health reads.
+      # A fetch that fails stays a skip: that measures the network.
+      - name: Live installer drift check
+        id: installer_drift
+        # ALSO WHEN THE SMOKE IS RED (#1363). A red smoke is exactly the day the served copy may be
+        # stale, and this step was skipped on it; the two measure different things.
+        if: success() || failure()
+        env:
+          BASE: https://meetbalance.app
+        run: |
+          set +e
+          curl -sS --compressed --connect-timeout 5 --max-time 10 -o /tmp/live-install.sh "$BASE/install.sh"
+          fetch_status=$?
+          set -e
+          if [ "$fetch_status" -ne 0 ] || [ ! -s /tmp/live-install.sh ]; then
+            echo "⚠ could not fetch $BASE/install.sh (network issue or empty response) — skipping this run."
+            echo "drifted=unknown" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if diff -q install.sh /tmp/live-install.sh >/dev/null 2>&1; then
+            echo "✓ served installer matches canonical install.sh"
+            echo "drifted=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "⚠ served installer at $BASE/install.sh has DRIFTED from canonical install.sh:"
+            diff -u install.sh /tmp/live-install.sh || true
+            echo "## ⚠ Public installer drift detected" >> "$GITHUB_STEP_SUMMARY"
+            echo "$BASE/install.sh no longer matches the repo's install.sh. Redeploy the landing static asset from current main." >> "$GITHUB_STEP_SUMMARY"
+            echo "drifted=true" >> "$GITHUB_OUTPUT"
+            exit 1
+          fi
+
+      # The GitHub description is one of the places that say what Balance is (#1821), and the only
+      # one the preflight cannot read offline. Read with this run's own token; a description that
+      # differs from `about.whatItIs`, or one that cannot be read, is red. Like the drift check, it
+      # runs on a red smoke too.
+      - name: The GitHub description says what the source says
+        if: success() || failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/check_core_sentences.py --github

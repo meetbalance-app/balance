@@ -1,0 +1,121 @@
+{
+  "_": "What is left of the float on the money paths, per file and per kind, as scripts/check_money_float.py counts it (#1845, ADR-0045). A count above its line fails the gate; a count below it passes and asks to be written down here with `python3 scripts/check_money_float.py --lower`, which never writes a higher one. It only comes down: a line higher than where the branch left origin/main fails unless a commit says why (`Baseline-raised:`, #1995), and at the contract step (#1852) the files map is empty.",
+  "files": {
+    "backend/app/api/v1/endpoints/_dashboard_helpers.py": {
+      "unconverted": 1
+    },
+    "backend/app/api/v1/endpoints/accounts.py": {
+      "unconverted": 15
+    },
+    "backend/app/api/v1/endpoints/assets.py": {
+      "unconverted": 5
+    },
+    "backend/app/api/v1/endpoints/categories.py": {
+      "unconverted": 1
+    },
+    "backend/app/api/v1/endpoints/investments.py": {
+      "unconverted": 6
+    },
+    "backend/app/api/v1/endpoints/rules.py": {
+      "unconverted": 1
+    },
+    "backend/app/api/v1/endpoints/transactions.py": {
+      "unconverted": 11
+    },
+    "backend/app/core/constants.py": {
+      "annotation": 1
+    },
+    "backend/app/services/alerts.py": {
+      "annotation": 3
+    },
+    "backend/app/services/assistant_agent.py": {
+      "unconverted": 4
+    },
+    "backend/app/services/bank_importers.py": {
+      "epsilon": 1,
+      "float_call": 1
+    },
+    "backend/app/services/bank_statement_import.py": {
+      "annotation": 1,
+      "unconverted": 2
+    },
+    "backend/app/services/budget_envelopes.py": {
+      "annotation": 1,
+      "unconverted": 1
+    },
+    "backend/app/services/buffer.py": {
+      "unconverted": 5
+    },
+    "backend/app/services/card_balance.py": {
+      "annotation": 3,
+      "epsilon": 1
+    },
+    "backend/app/services/cashflow.py": {
+      "unconverted": 7
+    },
+    "backend/app/services/crypto_service.py": {
+      "unconverted": 3
+    },
+    "backend/app/services/exact_figures.py": {
+      "unconverted": 1
+    },
+    "backend/app/services/fx.py": {
+      "annotation": 16,
+      "float_call": 2,
+      "unconverted": 4
+    },
+    "backend/app/services/fx_disclosure.py": {
+      "annotation": 1
+    },
+    "backend/app/services/money_nan.py": {
+      "annotation": 11
+    },
+    "backend/app/services/net_worth.py": {
+      "annotation": 1,
+      "unconverted": 3
+    },
+    "backend/app/services/receipt_ocr.py": {
+      "annotation": 1,
+      "unconverted": 2
+    },
+    "backend/app/services/receipt_parser.py": {
+      "unconverted": 1
+    },
+    "backend/app/services/report_planner.py": {
+      "unconverted": 2
+    },
+    "backend/app/services/safe_to_spend.py": {
+      "unconverted": 5
+    },
+    "backend/app/services/same_booking.py": {
+      "annotation": 1,
+      "float_call": 1
+    },
+    "backend/app/services/simplefin.py": {
+      "annotation": 3,
+      "float_call": 1,
+      "unconverted": 1
+    },
+    "backend/app/services/source_line.py": {
+      "annotation": 2,
+      "float_call": 1,
+      "unconverted": 1
+    },
+    "backend/app/services/statement_formats.py": {
+      "unconverted": 1
+    },
+    "backend/app/services/sync_extractors.py": {
+      "annotation": 7,
+      "unconverted": 1
+    },
+    "backend/app/services/sync_service.py": {
+      "annotation": 4,
+      "float_call": 3,
+      "unconverted": 1
+    },
+    "backend/app/services/transfer_matcher.py": {
+      "annotation": 1,
+      "unconverted": 1
+    }
+  }
+}

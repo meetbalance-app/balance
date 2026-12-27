@@ -1,0 +1,23 @@
+// markdownlint-cli2 configuration.
+// Lints the human-authored Markdown (root + docs + .github); relaxes rules that fight the
+// project's house style rather than catching real problems.
+{
+  "config": {
+    "default": true,
+    "MD013": false, // line length — prose and tables wrap freely
+    "MD033": false, // inline HTML — README/landing use <p>, <img>, <br>
+    "MD060": false, // table-column-style — compact `|---|---|` tables are the intentional house style
+    "MD034": false, // bare URLs — allowed in prose
+    "MD041": false, // first line need not be a top-level heading
+    "MD001": false, // allow a styled `###` subtitle directly under the `#` title (README)
+    "MD026": false, // trailing punctuation in headings (marketing subtitles end with '.')
+    "MD040": false, // fenced blocks may be plain command output with no language
+    "MD024": { "siblings_only": true } // repeated headings OK across sections (ADRs, changelog)
+  },
+  "globs": ["*.md", "docs/**/*.md", ".github/**/*.md"],
+  // CLAUDE.md is the AI-agent operating file (not contributor docs); the audit reports are
+  // point-in-time artifacts. `docs/records/**` is the same kind of thing one step further: letters
+  // that were sent and scripts that were run. Reformatting a record to satisfy a linter turns it
+  // into a paraphrase of itself, which is the one property it may not lose (#685).
+  "ignores": ["**/node_modules/**", "CLAUDE.md", "docs/audit/**", "docs/records/**"]
+}

@@ -1,0 +1,39 @@
+# lychee link-checker configuration.
+# Which paths are checked is passed on the CLI (see .github/workflows/docs.yml). Every run checks
+# with --offline (relative/local links only — deterministic); the weekly scheduled run also checks
+# without --offline to catch external link rot.
+
+# Treat success, redirects, and common anti-bot / rate-limit responses as healthy.
+accept = ["200..=299", "403", "429"]
+max_retries = 3
+retry_wait_time = 2
+no_progress = true
+
+# Don't descend into vendored or generated trees.
+#
+# EVERY ENTRY KEEPS ITS TRAILING SLASH. lychee matches these as a root-relative STRING PREFIX, not
+# as a path component, so a bare directory name also swallows every sibling whose name merely starts
+# with it. `".git"` did exactly that to `.github/`: both `docs.yml` link-check jobs pass `.github`
+# as an input, and every file under it was silently dropped — the argument claimed coverage and
+# delivered none. Measured, with only this list changed: `".git"` and even `".githu"` (not a real
+# path at all) both excluded `.github/copilot-instructions.md`; `".git/"` does not.
+# The slash is load-bearing: keep it when adding an entry, and never write a bare name here.
+exclude_path = [
+  "node_modules/",
+  "frontend/node_modules/",
+  "landing/node_modules/",
+  "backend/.venv/",
+  "backend/.uv-python/",
+  ".git/",
+  "docs/audit/",
+]
+
+# URLs to skip: status badges (many only resolve after the first CI run), local/dev
+# hosts, and mail links.
+exclude = [
+  "^https://img\\.shields\\.io/",
+  "badge\\.svg",
+  "^https?://localhost",
+  "^https?://127\\.0\\.0\\.1",
+  "^mailto:",
+]

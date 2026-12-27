@@ -1,0 +1,343 @@
+/* balance — the orb 'Stand', from `SPEC/studies/Balance - orb Stand.dc.html` (16 August 2026).
+ *
+ * A needle on a lit plate. THE LENGTH OF THE SHADOW IS THE MEASUREMENT — full is a stub, empty
+ * reaches the rim, and the direction is fixed at 24° below the horizon to the right because a
+ * turning shadow would mean time rather than money.
+ *
+ * ONE NUMBER DRIVES THE WHOLE OBJECT. `--orb-n` is the level, 0-100, and her four formulas are
+ * all functions of it:
+ *
+ *     length  = (0,077 + (100-n)/100 x 0,365) x D
+ *     blur    = 1,2 + (100-n)/100 x 1,6 px      <- px, NOT scaled by D: this is optics
+ *     glow    = n/100 x 0,135 x D
+ *     light   = Y 22% + (100-n)/100 x 24%
+ *
+ * They are here rather than in the component for two reasons. One place: the TSX passes `n` and
+ * nothing else, so there is no second expression to drift. And `@property` makes `--orb-n` an
+ * ANIMATABLE number, so a level change interpolates one value and all four derived properties
+ * follow — including the plate's gradient, which cannot be transitioned any other way. Four
+ * hand-synchronised transitions would have been four chances to disagree.
+ *
+ * Checked against her six drawn chips at D=52 (100/82/64/40/18/0): length 4.0/7.4/10.8/15.4/19.6/
+ * 23.0 against her 4/8/11/15/20/23, blur 1.2/1.5/1.8/2.2/2.5/2.8 against her 1.2/1.5/1.8/2.1/2.5/
+ * 2.8, light 22/26/31/36/42/46% against her 22/26/31/36/42/46. The demo block in her own file
+ * carries `weg * 2.4` for the blur where its prose and all twelve of her static chips say 1,6 —
+ * the chips and the prose agree with each other, so 1,6 it is. Reported.
+ *
+ * COLOUR IS NOT FROM THIS FILE. Every value is a token in `globals.css` (G1), and the plate does
+ * not follow the theme — A15, on A13's grounds: this is not a surface of ours but an object with
+ * its own light, and a sundial without a sun is not a sundial. Only `--orb-rim` and `--orb-lift`
+ * have a dark twin.
+ */
+
+/* The level as a registered number, which is what makes it animatable. Without this the whole
+   object still renders correctly — it simply jumps between levels instead of travelling. */
+@property --orb-n {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 100;
+}
+
+.bal-orb {
+  --orb-size: 52px;
+  --orb-n: 64;
+
+  /* Her four, as CSS. `--orb-away` is (100-n)/100, written once because three of them use it. */
+  --orb-away: calc((100 - var(--orb-n)) / 100);
+  --orb-length: calc((0.077 + var(--orb-away) * 0.365) * var(--orb-size));
+  --orb-blur: calc(1.2px + var(--orb-away) * 1.6px);
+  --orb-glow-radius: calc(var(--orb-n) / 100 * 0.135 * var(--orb-size));
+  --orb-light-y: calc(22% + var(--orb-away) * 24%);
+  /* The halo's alpha rides the level with its radius: her chips run .85 .75 .6 .45 and then
+     stop drawing one at all, which this reproduces — by n=18 the radius is ~1px and invisible,
+     so the glow ends by arithmetic rather than by a threshold nobody could see. */
+  --orb-glow-alpha: calc(0.1 + var(--orb-n) / 100 * 0.75);
+  /* The needle keeps its metal down to n=40 and then dims to the rim — her chips change the
+     gradient at 18 and 0 only. `min()` holds it flat above 40 and lerps below, which lands
+     within a shade of both of the pairs she drew. */
+  --orb-needle-lit: min(1, calc(0.92 + var(--orb-n) / 100 * 0.2));
+
+  --orb-needle-w: calc(0.058 * var(--orb-size));
+  /* 0,40 D, not 0,35 — the needle leans, so it needs more length for the same height.
+     Verified on her chips: 21/52, 14/34, 9/22, all 0,40 to two places. */
+  --orb-needle-h: calc(0.4 * var(--orb-size));
+  /* A floor, because 0,077 D under-draws the mark: her 52 chip is 4px (0,077 x 52 = 4,0) and her
+     22 chip is 3px where the formula gives 1,7. Below ~39px the shadow needs a minimum to read
+     as a shadow at all. */
+  --orb-shadow-h: max(3px, calc(0.077 * var(--orb-size)));
+
+  /* 6b · HELLING — the foot, and it is the whole of the correction of 16 August.
+     The needle used to stand in the CENTRE of the plate and straight up, which made it an hour
+     hand at twelve o'clock; the little pivot at its foot finished the impression. Off-centre and
+     leaning is what separates a gnomon from a clock. */
+  --orb-foot-x: 38%;
+  --orb-foot-y: 64%;
+  --orb-tilt: 22deg;
+  --orb-focus: rgb(var(--c3));
+
+  position: relative;
+  display: block;
+  width: var(--orb-size);
+  height: var(--orb-size);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  border-radius: 999px;
+  /* The hit target is the whole plate, "ook waar niets staat". */
+  cursor: pointer;
+  /* Geometry, so `--ease`. The level is data and data does not react: `--t-kamer`, the slowest
+     rung there is. Hover and press get their own faster durations below — touch may be quick. */
+  transition:
+    --orb-n var(--t-kamer) var(--ease),
+    transform var(--t-vinger) ease;
+}
+
+.bal-orb__plate {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  /* The light comes from above and walks down the plate as the level falls — her fourth formula.
+     It is a real light source, not a decoration: at 100 it is high and hard, at 0 it is low and
+     flat, which is why a long shadow also LOOKS like late in the month. */
+  background: radial-gradient(
+    circle at 50% var(--orb-light-y),
+    rgb(var(--orb-plate-lit)),
+    rgb(var(--orb-plate-rim)) 74%
+  );
+  box-shadow: var(--orb-box);
+  transition:
+    box-shadow var(--t-vinger) ease,
+    background var(--t-kamer) var(--ease);
+}
+
+/* --- the shadow: the only thing on this object that measures --------------- */
+.bal-orb__shadow {
+  position: absolute;
+  /* FROM THE FOOT OF THE NEEDLE, not the middle of the plate — a shadow starts at the thing that
+     casts it. The direction is untouched at 24 degrees below the horizon to the right: that is
+     the one thing about this object that may never move, because a turning shadow means time. */
+  left: var(--orb-foot-x);
+  top: var(--orb-foot-y);
+  margin-top: calc(var(--orb-shadow-h) / -2);
+  width: var(--orb-length);
+  height: var(--orb-shadow-h);
+  border-radius: 99px;
+  background: linear-gradient(
+    90deg,
+    rgb(var(--orb-shadow-ink) / 0.56),
+    rgb(var(--orb-shadow-ink) / 0)
+  );
+  filter: blur(var(--orb-blur));
+  /* 24° below the horizon, to the right, and it does not move. The origin is the needle's foot,
+     so the shadow grows FROM the object that casts it. */
+  transform-origin: 0 50%;
+  transform: rotate(24deg);
+}
+
+/* --- the needle: the object, never the reading ---------------------------- */
+.bal-orb__needle {
+  position: absolute;
+  left: var(--orb-foot-x);
+  top: var(--orb-foot-y);
+  width: var(--orb-needle-w);
+  height: var(--orb-needle-h);
+  margin-left: calc(var(--orb-needle-w) / -2);
+  border-radius: 99px;
+  background: linear-gradient(180deg, rgb(var(--orb-needle-top)), rgb(var(--orb-needle-foot)));
+  filter: brightness(var(--orb-needle-lit));
+  /* HOW THE FOOT STAYS PUT WHILE THE NEEDLE LEANS, and it is worth not "simplifying".
+     The box is laid out with its TOP edge on the foot point. `transform-origin: 50% 100%` is its
+     bottom-centre; `translateY(-100%)` then lifts the whole box by its own height so that bottom
+     edge lands exactly on the foot, and the rotation happens about that same point. Net effect:
+     the needle stands ON (38%, 64%) and leans right, at any height, at any size. Rewriting this
+     as a `bottom:36%` would pin the wrong edge and the foot would drift with the height. */
+  transform-origin: 50% 100%;
+  transform: translateY(-100%) rotate(var(--orb-tilt));
+  box-shadow: 0 0 var(--orb-glow-radius) rgb(var(--orb-glow) / var(--orb-glow-alpha));
+  transition:
+    height var(--t-vinger) var(--ease),
+    top var(--t-vinger) var(--ease),
+    box-shadow var(--t-kamer) ease;
+}
+
+/* --- 1 · Normaal ---------------------------------------------------------- */
+/* No selector: still is the resting state. The shadow stands where the amount puts it. */
+
+/* --- 2 · Hover: the light comes closer ------------------------------------ */
+.bal-orb:hover .bal-orb__plate {
+  /* The light comes closer: the rim tightens and the drop deepens, in both themes. The plate
+     itself is NOT brightened — at #FFFDF6 there is no headroom left above it, and the lift is
+     what says "closer" anyway. */
+  box-shadow: var(--orb-box-hover);
+}
+.bal-orb:hover {
+  transform: translateY(-2px);
+}
+.bal-orb:hover .bal-orb__shadow {
+  /* Shorter AND sharper, together: light that has come closer does both. This is the one place
+     the shadow's length moves for a reason other than the amount, and it is her exception —
+     "één uitzondering: aanraking". */
+  width: calc(var(--orb-length) * 0.82);
+  filter: blur(calc(var(--orb-blur) * 0.78));
+}
+/* --- 3 · Indrukken: the needle sinks into the plate ----------------------- */
+.bal-orb:active {
+  transform: scale(0.97);
+  transition-duration: var(--t-tik);
+}
+.bal-orb:active .bal-orb__needle {
+  /* 2px shorter at 52 — the needle goes DOWN into the plate rather than the object getting
+     smaller, and the shadow shrinks with it because a shorter gnomon casts less. */
+  /* Only the HEIGHT changes. The foot is pinned by `top` + `translateY(-100%)`, so a shorter
+     needle sinks into the plate on its own — the second adjustment the old centred version
+     needed would now move the foot, which is the one point that may not move. */
+  height: calc(var(--orb-needle-h) - 2px);
+  box-shadow: none;
+  transition-duration: var(--t-tik);
+}
+.bal-orb:active .bal-orb__shadow {
+  width: calc(var(--orb-length) * 0.64);
+  filter: blur(calc(var(--orb-blur) * 0.61));
+}
+.bal-orb:active .bal-orb__plate {
+  /* Pressed, the object is ON the table: the drop goes and an inset takes its place. */
+  box-shadow: var(--orb-box-press);
+}
+
+.bal-orb:focus-visible {
+  /* Brass, 2px, offset 6 — unchanged, and deliberately not part of the redraw. */
+  outline: 2px solid var(--orb-focus);
+  outline-offset: 6px;
+}
+
+/* --- 4 · Denkt: the sun moves, the money does not ------------------------- */
+.bal-orb[data-state="denkt"] .bal-orb__shadow {
+  animation: bal-orb-veeg var(--loop-veeg) ease-in-out infinite;
+}
+
+/* --- 5 · Inzicht: an ink dot at the end of the shadow --------------------- */
+.bal-orb__dot {
+  position: absolute;
+  /* A FIXED CORNER, not the shadow's computed end — and hers is the better answer, which is
+     why the trigonometry that used to be here is gone. The dot reports a STATE ("there is an
+     insight"); the shadow's end is DATA. Pinning the dot to the end would have made a state
+     indicator travel every time the amount changed, which is the one thing this whole object is
+     built not to do. Her 52px chip puts it at right 7 / bottom 11 with a 6px body; expressed as
+     fractions of D so the three sizes agree. */
+  right: calc(var(--orb-size) * 0.135);
+  bottom: calc(var(--orb-size) * 0.212);
+  width: calc(var(--orb-size) * 0.115);
+  height: calc(var(--orb-size) * 0.115);
+  border-radius: 999px;
+  background: rgb(var(--orb-dot));
+  opacity: 0;
+  transition: opacity var(--t-vlak) ease;
+}
+.bal-orb[data-state="inzicht"] .bal-orb__dot {
+  opacity: 1;
+  animation: bal-orb-puls var(--loop-puls) ease-in-out infinite;
+}
+
+/* --- 6 · Gedimd: no data is not a reading of zero ------------------------- */
+.bal-orb[data-state="gedimd"] {
+  pointer-events: none;
+}
+.bal-orb[data-state="gedimd"] .bal-orb__plate {
+  /* Flat. No gradient, because a gradient is a light source and there is nothing to light. */
+  background: rgb(var(--orb-dim-plate));
+  box-shadow: inset 0 0 0 1px rgba(36, 31, 24, 0.08);
+}
+.bal-orb[data-state="gedimd"] .bal-orb__needle {
+  background: rgb(var(--orb-dim-needle));
+  filter: none;
+  box-shadow: none;
+}
+.bal-orb[data-state="gedimd"] .bal-orb__shadow,
+.bal-orb[data-state="gedimd"] .bal-orb__dot {
+  /* NO SHADOW AT ALL. Zero is a measurement; nothing is an absence, and an absence may not draw
+     a reading. This is the whole reason `gedimd` exists as a state rather than as level 0. */
+  display: none;
+}
+.dark .bal-orb[data-state="gedimd"] {
+  opacity: 0.5;
+}
+.dark .bal-orb[data-state="gedimd"] .bal-orb__plate {
+  /* It is not lying on the table any more; it is off. So the drop goes with the shadow. */
+  box-shadow: 0 0 0 1px rgba(255, 246, 225, 0.1);
+}
+
+/* --- 7 · The three roles, which are three readings ------------------------ */
+/* `merk` — a picture of the meter. Its shadow is FIXED, because a mark that measured would be
+   a second meter (R25), and `toestanden.json` forbids two on screen outright. The component
+   pins `--orb-n` to 65 and ignores whatever it was passed. At 22px it also needs less edge to
+   sit down than the meter does. */
+.bal-orb[data-orb="merk"] .bal-orb__plate {
+  box-shadow: var(--orb-box-merk);
+}
+
+/* `besturing` — the send button. A needle and no shadow: a control has no reading to give. */
+.bal-orb[data-orb="besturing"] .bal-orb__shadow,
+.bal-orb[data-orb="besturing"] .bal-orb__dot {
+  display: none;
+}
+.bal-orb[data-orb="besturing"] .bal-orb__needle {
+  /* No halo either — the glow scales with a level this object does not have. */
+  box-shadow: none;
+}
+
+/* --- Zen: the shadow stays, because the shadow is the answer -------------- */
+/* Rest takes DETAIL away, never the answer, and here the shadow IS the answer. What stops is the
+   sweep, the pulse and one step of glow; the plate pales along with the room over `--t-kamer`
+   after `--d-kamer`, exactly as the cards do. */
+[data-rest="on"] .bal-orb__shadow,
+[data-rest="on"] .bal-orb__dot {
+  animation: none;
+}
+[data-rest="on"] .bal-orb__needle {
+  box-shadow: 0 0 calc(var(--orb-glow-radius) * 0.5) rgb(var(--orb-glow) / 0.3);
+}
+[data-rest="on"] .bal-orb__plate {
+  /* No delay and no duration any more: the room it was pacing itself against now changes at
+     once, so waiting 200ms to fade over 760 would leave the orb the only thing on the board
+     still moving after everything else had settled. */
+  filter: saturate(0.86) brightness(0.98);
+  transition: none;
+}
+
+@keyframes bal-orb-veeg {
+  0%,
+  100% {
+    transform: rotate(16deg);
+  }
+  50% {
+    transform: rotate(32deg);
+  }
+}
+@keyframes bal-orb-puls {
+  0%,
+  100% {
+    opacity: 0.5;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.25);
+  }
+}
+
+/* More than one orb on a page and the loops pile up on the main thread. */
+.bal-orb[data-quiet="true"] .bal-orb__shadow,
+.bal-orb[data-quiet="true"] .bal-orb__dot {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* HER ONE EXCEPTION, AND IT IS SUBSTANTIVE: the orb's STAND survives. Everything else in the
+     app goes to 1ms, and so does the level's travel — but length, blur and direction are not
+     animation, they are the reading, and they are computed rather than played. What stops is the
+     sweep and the pulse, which is exactly what stops in Zen for the same reason. */
+  .bal-orb__shadow,
+  .bal-orb__dot {
+    animation: none !important;
+  }
+}

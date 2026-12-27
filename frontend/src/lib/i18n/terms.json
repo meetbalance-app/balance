@@ -1,0 +1,774 @@
+{
+  "_about": "One word per concept, NL and DE — the designer's decision of 4 September 2026 (her SPEC/ANTWOORD-woordenlijst-NL-DE-4-september.md, answering #826). `word` is the term that stands; `retired` are the words that used to stand for the same concept and must not reappear; `except` names keys (prefix match) or phrases where a retired word is a DIFFERENT concept and stays. scripts/check_i18n_terms.py reads this file against nl.json, de.json and landing/src/copy.ts. Change the word here first, then the strings.",
+  "rules": [
+    "The word the bank itself uses wins over the bookkeeping or English word.",
+    "No English word where an established own word exists; Dashboard and Backup stay in both languages."
+  ],
+  "concepts": {
+    "bank account": {
+      "nl": {
+        "word": "rekening",
+        "retired": ["account"],
+        "except": {
+          "keys": [
+            "header.account",
+            "auth.",
+            "settings.eb.",
+            "header.localAccount"
+          ],
+          "phrases": [
+            "Enable Banking-account",
+            "je account",
+            "jouw account",
+            "inlog",
+            "geen account",
+            "Activate by linking accounts"
+          ]
+        }
+      },
+      "de": {
+        "word": "Konto",
+        "retired": ["Bankkonto", "Zahlungskonto", "Bankkonten"],
+        "except": {
+          "keys": [],
+          "phrases": []
+        }
+      }
+    },
+    "savings account": {
+      "de": {
+        "word": "Sparkonto",
+        "retired": ["Tagesgeld"],
+        "except": {
+          "keys": [],
+          "phrases": [],
+          "landing": ["hero.sub"]
+        }
+      }
+    },
+    "transaction": {
+      "nl": {
+        "word": "transactie",
+        "retired": ["afschrijving"],
+        "except": {
+          "keys": [],
+          "phrases": []
+        }
+      },
+      "de": {
+        "word": "Umsatz",
+        "retired": ["Transaktion"],
+        "except": {
+          "keys": [],
+          "phrases": ["Transaktionscode"]
+        }
+      }
+    },
+    "budget": {
+      "nl": {
+        "word": "begroting",
+        "retired": ["budget", "budgetteren", "gebudgetteerd"],
+        "except": {
+          "keys": [],
+          "phrases": []
+        }
+      },
+      "de": {
+        "word": "Budget",
+        "retired": ["Haushaltsbudget"],
+        "except": {
+          "keys": [],
+          "phrases": []
+        }
+      }
+    },
+    "envelope": {
+      "nl": {
+        "word": "envelop",
+        "retired": ["envelope"],
+        "except": {
+          "keys": [],
+          "phrases": []
+        }
+      },
+      "de": {
+        "word": "Umschlag",
+        "retired": ["Budget-Umschläge", "Envelope"],
+        "except": {
+          "keys": [],
+          "phrases": []
+        }
+      }
+    },
+    "internal transfer": {
+      "nl": {
+        "word": "interne overboeking",
+        "retired": ["interne overplaatsing", "interne boeking", "overschrijving"],
+        "except": {
+          "keys": [],
+          "phrases": []
+        }
+      },
+      "de": {
+        "word": "Umbuchung",
+        "retired": [
+          "Interne Überweisung",
+          "Interner Transfer",
+          "Interne Transfers",
+          "Interne Buchung",
+          "Versetzung"
+        ],
+        "except": {
+          "keys": [],
+          "phrases": []
+        }
+      }
+    },
+    "subscription": {
+      "nl": {
+        "word": "abonnement",
+        "retired": ["periodiek"],
+        "except": {
+          "keys": ["transactions.badgePeriodic"],
+          "phrases": []
+        }
+      },
+      "de": {
+        "word": "Abo",
+        "retired": ["Abonnement", "Dauerauftrag"],
+        "except": {
+          "keys": [
+            "settings.notifMatrix.testPushSent",
+            "settings.notifMatrix.testPushSent_plural",
+            "settings.notifMatrix.testPushNoSubs",
+            "settings.notifMatrix.testPushDeliveryFailed"
+          ],
+          "phrases": ["Report-Abonnement", "Berichts-Abo", "Dauerauftrag  Hausverwaltung Lindenhof GmbH"]
+        }
+      }
+    },
+    "net worth": {
+      "nl": {
+        "word": "vermogen",
+        "retired": ["nettovermogen"],
+        "except": {
+          "keys": [],
+          "phrases": []
+        }
+      },
+      "de": {
+        "word": "Vermögen",
+        "retired": ["Nettovermögen"],
+        "except": {
+          "keys": [],
+          "phrases": ["brutto", "Brutto"]
+        }
+      }
+    },
+    "forecast": {
+      "nl": {
+        "word": "prognose",
+        "retired": ["voorspellen", "voorspelling"],
+        "except": {
+          "keys": [],
+          "phrases": []
+        }
+      },
+      "de": {
+        "word": "Prognose",
+        "retired": ["Projektion", "Monatsendprognose"],
+        "except": {
+          "keys": [],
+          "phrases": []
+        }
+      }
+    },
+    "bank sync": {
+      "nl": {
+        "word": "sync",
+        "retired": ["synchronisatie", "synchroniseren", "gesynchroniseerd"],
+        "except": {
+          "keys": [],
+          "phrases": []
+        }
+      },
+      "de": {
+        "word": "Abgleich",
+        "retired": [
+          "Synchronisierung",
+          "Synchronisation",
+          "synchronisieren",
+          "synchronisiert",
+          "Sync"
+        ],
+        "except": {
+          "keys": [],
+          "phrases": ["/sync/callback"]
+        }
+      }
+    },
+    "bank connection": {
+      "nl": {
+        "word": "bankkoppeling",
+        "retired": ["bankverbinding"],
+        "except": {
+          "keys": [],
+          "phrases": []
+        }
+      },
+      "de": {
+        "word": "Bankverbindung",
+        "retired": [],
+        "except": {
+          "keys": [],
+          "phrases": []
+        }
+      }
+    },
+    "statement": {
+      "nl": {
+        "word": "afschrift",
+        "retired": [],
+        "except": {
+          "keys": [],
+          "phrases": []
+        }
+      },
+      "de": {
+        "word": "Kontoauszug",
+        "retired": [],
+        "except": {
+          "keys": [],
+          "phrases": []
+        }
+      }
+    },
+    "account balance": {
+      "nl": {
+        "word": "saldo",
+        "retired": ["stand", "balans"],
+        "except": {
+          "keys": [
+            "txnDetail.splitBalanced",
+            "reports.builderUi.presetText.balance_sheet_timeline",
+            "reports.builderUi.filter.scopeNote"
+          ],
+          "phrases": [
+            "toestand",
+            "afstand",
+            "standaard",
+            "omstandigheden",
+            "Zen-stand",
+            "instand",
+            "stand van",
+            "In balans",
+            "Balanstijdlijn"
+          ]
+        }
+      },
+      "de": {
+        "word": "Saldo",
+        "retired": ["Kontostand", "Aktueller Stand", "Höchster Stand"],
+        "except": {
+          "keys": [],
+          "phrases": []
+        }
+      }
+    },
+    "savings goal": {
+      "nl": {
+        "word": "spaardoel",
+        "retired": ["doelstelling"],
+        "except": {
+          "keys": [],
+          "phrases": []
+        }
+      },
+      "de": {
+        "word": "Sparziel",
+        "retired": [],
+        "except": {
+          "keys": [],
+          "phrases": []
+        }
+      }
+    },
+    "cashflow": {
+      "nl": {
+        "word": "kasstroom",
+        "retired": ["cashflow"],
+        "except": {
+          "keys": [],
+          "phrases": []
+        }
+      },
+      "de": {
+        "word": "Cashflow",
+        "retired": ["Geldfluss"],
+        "except": {
+          "keys": [
+            "moneyFlow.",
+            "mobile.moneyFlowTitle",
+            "reports.builderUi.datasource.money_flow.",
+            "reports.builderUi.presetText.a_complete_household_story_money_flow_trend_merchant_concent",
+            "reports.builderUi.presetText.three_months_in_one_story_money_flow_result_wealth_and_the_l"
+          ],
+          "phrases": []
+        },
+        "note": "Geldfluss is the money-flow drawing's own name (NL: Geldstroom), a different thing from the cashflow figure — the designer kept the drawing's name."
+      }
+    },
+    "report": {
+      "nl": {
+        "word": "rapport",
+        "retired": ["verslag", "Rapportgenerator"],
+        "except": {
+          "keys": [],
+          "phrases": []
+        }
+      },
+      "de": {
+        "word": "Bericht",
+        "retired": ["Report-Builder", "Report"],
+        "except": {
+          "keys": [],
+          "phrases": []
+        }
+      }
+    },
+    "report builder": {
+      "nl": {
+        "word": "Rapportbouwer",
+        "retired": ["Rapportgenerator"],
+        "except": {
+          "keys": [],
+          "phrases": []
+        }
+      },
+      "de": {
+        "word": "Berichtsgenerator",
+        "retired": ["Report-Builder", "Bericht-Builder"],
+        "except": {
+          "keys": [],
+          "phrases": []
+        }
+      }
+    },
+    "counterparty": {
+      "nl": {
+        "word": "tegenpartij",
+        "retired": ["wederpartij", "begunstigde"],
+        "except": {
+          "keys": [],
+          "phrases": []
+        }
+      },
+      "de": {
+        "word": "Zahlungspartner",
+        "retired": ["Gegenpartner", "Empfänger", "Gegenpartei", "Geschäftspartner"],
+        "except": {
+          "keys": [
+            "reports.builderUi.messagePlaceholder",
+            "reports.builderUi.schedule.versionsKept",
+            "settings.notifications.fieldRecipient"
+          ],
+          "phrases": [
+            "E-Mail des Empfängers",
+            "Empfänger-E-Mail",
+            "E-Mail-Empfänger",
+            "für den Empfänger"
+          ]
+        }
+      }
+    },
+    "merchant": {
+      "nl": {
+        "word": "winkel",
+        "retired": ["winkelier", "handelaar", "handelaars"],
+        "except": {
+          "keys": [],
+          "phrases": []
+        }
+      },
+      "de": {
+        "word": "Händler",
+        "retired": [],
+        "except": {
+          "keys": [],
+          "phrases": []
+        }
+      }
+    },
+    "upcoming payment": {
+      "nl": {
+        "word": "aankomende betalingen",
+        "retired": ["aankomende rekening", "eerstvolgende betalingen"],
+        "except": {
+          "keys": [],
+          "phrases": []
+        }
+      },
+      "de": {
+        "word": "anstehende Zahlungen",
+        "retired": ["Anstehende Rechnung", "anstehende Rechnung"],
+        "except": {
+          "keys": [],
+          "phrases": []
+        }
+      }
+    },
+    "receipt": {
+      "nl": {
+        "word": "bon",
+        "retired": ["bonnetje", "kassabon", "ontvangstbewijs"],
+        "except": {
+          "keys": [],
+          "phrases": []
+        }
+      },
+      "de": {
+        "word": "Beleg",
+        "retired": ["Quittung"],
+        "except": {
+          "keys": [],
+          "phrases": []
+        }
+      }
+    },
+    "duplicate": {
+      "nl": {
+        "word": "dubbele transactie",
+        "retired": ["dubbeling", "dubbelingen", "dubbelen"],
+        "except": {
+          "keys": [],
+          "phrases": ["ontdubbel"]
+        }
+      },
+      "de": {
+        "word": "Duplikat",
+        "retired": ["Dublette", "Dubletten"],
+        "except": {
+          "keys": [],
+          "phrases": []
+        }
+      }
+    },
+    "review queue": {
+      "nl": {
+        "word": "controleren",
+        "retired": ["beoordeling", "beoordelen", "Feedbackwachtrij"],
+        "except": {
+          "keys": [],
+          "phrases": []
+        }
+      },
+      "de": {
+        "word": "Prüfung",
+        "retired": ["Überprüfung", "überprüfen"],
+        "except": {
+          "keys": [],
+          "phrases": []
+        }
+      }
+    },
+    "safe to spend": {
+      "nl": {
+        "word": "vrij te besteden",
+        "retired": ["Veilig om uit te geven", "besteedbaar"],
+        "except": {
+          "keys": [],
+          "phrases": []
+        }
+      },
+      "de": {
+        "word": "frei verfügbar",
+        "retired": ["Sicher ausgeben", "Verfügbarer Puffer"],
+        "except": {
+          "keys": [],
+          "phrases": []
+        }
+      }
+    },
+    "dashboard": {
+      "nl": {
+        "word": "Dashboard",
+        "retired": [],
+        "except": {
+          "keys": [],
+          "phrases": []
+        }
+      },
+      "de": {
+        "word": "Dashboard",
+        "retired": ["Finanzübersicht"],
+        "except": {
+          "keys": [],
+          "phrases": []
+        }
+      }
+    },
+    "assets": {
+      "nl": {
+        "word": "bezittingen",
+        "retired": [],
+        "except": {
+          "keys": [],
+          "phrases": []
+        }
+      }
+    },
+    "investments": {
+      "nl": {
+        "word": "beleggingen",
+        "retired": [],
+        "except": {
+          "keys": [],
+          "phrases": []
+        }
+      },
+      "de": {
+        "word": "Anlagen",
+        "retired": ["Investitionen", "Investition", "Geldanlage"],
+        "except": {
+          "keys": [
+            "reports.builderUi.datasource.cashflow_statement.hint",
+            "reports.builderUi.serverLabel.net_investing_cash_flow"
+          ],
+          "phrases": []
+        }
+      }
+    },
+    "portfolio": {
+      "nl": {
+        "word": "portefeuille",
+        "retired": ["portfolio"],
+        "except": {
+          "keys": [],
+          "phrases": []
+        }
+      },
+      "de": {
+        "word": "Portfolio",
+        "retired": [],
+        "except": {
+          "keys": [],
+          "phrases": []
+        }
+      }
+    },
+    "notification": {
+      "nl": {
+        "word": "melding",
+        "retired": ["notificatie"],
+        "except": {
+          "keys": [],
+          "phrases": []
+        }
+      },
+      "de": {
+        "word": "Benachrichtigung",
+        "retired": [],
+        "except": {
+          "keys": [],
+          "phrases": []
+        }
+      }
+    },
+    "income": {
+      "de": {
+        "word": "Einnahmen",
+        "retired": ["Einkünfte", "Einkommen"],
+        "except": {
+          "keys": [],
+          "phrases": [
+            "Gehalt",
+            "Lohn",
+            "Salär",
+            "Gehaltszyklus",
+            "Gehaltstag",
+            "Gehaltstermin",
+            "Einkommensglättung"
+          ]
+        }
+      }
+    },
+    "backup": {
+      "de": {
+        "word": "Backup",
+        "retired": ["Back-up", "Sicherung"],
+        "except": {
+          "keys": [],
+          "phrases": ["Absicherung", "Versicherung"]
+        }
+      }
+    },
+    "settlement account": {
+      "de": {
+        "word": "Verrechnungskonto",
+        "retired": ["Abrechnungskonto", "Ausgleichskonto"],
+        "except": {
+          "keys": [],
+          "phrases": []
+        }
+      }
+    },
+    "spending pulse": {
+      "de": {
+        "word": "Ausgabenrhythmus",
+        "retired": ["Ausgabenmuster"],
+        "except": {
+          "keys": ["reports.builderUi.presetText.spending_pattern"],
+          "phrases": []
+        }
+      }
+    },
+    "dark mode": {
+      "de": {
+        "word": "Dunkelmodus",
+        "retired": ["dunkles Thema", "dunkler Modus"],
+        "except": {
+          "keys": [],
+          "phrases": []
+        }
+      }
+    },
+    "assistant": {
+      "de": {
+        "word": "Assistent",
+        "retired": ["Copilot"],
+        "except": {
+          "keys": [],
+          "phrases": []
+        }
+      }
+    },
+    "pension": {
+      "de": {
+        "word": "Altersvorsorge",
+        "retired": ["Rente"],
+        "except": {
+          "keys": [],
+          "phrases": []
+        }
+      }
+    },
+    "fair": {
+      "de": {
+        "word": "Mittel",
+        "retired": ["Mäßig", "Akzeptabel"],
+        "except": {
+          "keys": [],
+          "phrases": []
+        }
+      }
+    },
+    "disconnect": {
+      "nl": {
+        "word": "ontkoppelen",
+        "retired": ["verbinding verbreken"],
+        "except": {
+          "keys": [],
+          "phrases": []
+        }
+      }
+    },
+    "reconnect": {
+      "nl": {
+        "word": "opnieuw koppelen",
+        "retired": ["opnieuw verbinden"],
+        "except": {
+          "keys": [],
+          "phrases": []
+        }
+      }
+    },
+    "description": {
+      "nl": {
+        "word": "beschrijving",
+        "retired": ["omschrijving"],
+        "except": {
+          "keys": [],
+          "phrases": ["Omschrijving:"]
+        }
+      }
+    },
+    "save": {
+      "nl": {
+        "word": "opslaan",
+        "retired": ["bewaren"],
+        "except": {
+          "keys": [],
+          "phrases": []
+        }
+      }
+    },
+    "spent": {
+      "nl": {
+        "word": "besteed",
+        "retired": ["uitgegeven"],
+        "except": {
+          "keys": [
+            "insightsPage.",
+            "insights.pill_merchant_spike",
+            "assistant.answer.expense_total",
+            "assistant.answer.spend_at_merchant",
+            "assistant.suggest.spend_by_category",
+            "spendPulse.emptyMechanism",
+            "figures.step.categorized",
+            "figures.step.categorized_plural",
+            "figures.step.uncategorized"
+          ],
+          "phrases": []
+        }
+      }
+    },
+    "uncategorized": {
+      "nl": {
+        "word": "niet-gecategoriseerd",
+        "retired": ["ongecategoriseerd"],
+        "except": {
+          "keys": [],
+          "phrases": []
+        }
+      },
+      "de": {
+        "word": "Unkategorisiert",
+        "retired": ["Ohne Kategorie"],
+        "except": {
+          "keys": [],
+          "phrases": []
+        }
+      }
+    },
+    "total": {
+      "de": {
+        "word": "Gesamt",
+        "retired": ["Insgesamt"],
+        "except": {
+          "keys": [],
+          "phrases": []
+        }
+      }
+    },
+    "label": {
+      "de": {
+        "word": "Bezeichnung",
+        "retired": ["Beschriftung"],
+        "except": {
+          "keys": [],
+          "phrases": []
+        }
+      }
+    },
+    "keyboard shortcuts": {
+      "de": {
+        "word": "Tastenkombinationen",
+        "retired": ["Tastaturkürzel"],
+        "except": {
+          "keys": [],
+          "phrases": []
+        }
+      }
+    }
+  }
+}

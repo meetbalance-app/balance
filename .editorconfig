@@ -1,0 +1,31 @@
+# EditorConfig — baseline editor settings so contributors match the repo style without
+# reformatting existing files. Ruff (backend) and the frontend toolchain remain the source
+# of truth; this just keeps a fresh editor from fighting them.
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+
+# Python: 4-space, matching ruff/PEP 8.
+[*.py]
+indent_size = 4
+
+# Frontend/web + config: 2-space, matching the TS/JS/JSON/YAML house style.
+[*.{ts,tsx,js,jsx,mjs,cjs,json,jsonc,css,scss,html,yml,yaml}]
+indent_size = 2
+
+# Shell scripts: 2-space.
+[*.sh]
+indent_size = 2
+
+# Markdown: don't trim trailing whitespace (two trailing spaces = a hard line break).
+[*.md]
+trim_trailing_whitespace = false
+
+# Makefiles require real tabs.
+[{Makefile,*.mk}]
+indent_style = tab

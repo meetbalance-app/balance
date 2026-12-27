@@ -1,0 +1,35 @@
+# Build output & deps
+.next/
+node_modules/
+out/
+build/
+coverage/
+
+# Downloaded Playwright browsers (gitignored, tool-owned). Chromium ships its own bundled JS —
+# formatting it is meaningless, and `format:check` fails the whole gate on it. Present on every
+# real install: install.sh and the frontend unit's ExecStartPre both run `playwright install`.
+.playwright-browsers/
+
+# Generated / tool-owned
+next-env.d.ts
+*.tsbuildinfo
+package.json
+package-lock.json
+
+# Static assets served as-is — the OAuth callback page (public/connected.html) and the service
+# worker are hand-crafted; don't let the formatter touch them.
+public/
+
+# 22-locale i18n message files are tool/hand-maintained (nl is native Dutch) — not code to reformat.
+src/lib/i18n/messages/
+
+# The generated help corpus. `scripts/gen-help.mjs --check` is its authority and the preflight
+# runs it — two formatters over one file is a fight neither can win, and it was a real one:
+# `JSON.stringify(x, null, 2)` expands `[[], []]` across four lines where prettier collapses it,
+# so a single table in the markdown could make `format:check` and `help:gen --check` disagree
+# with no way to satisfy both.
+src/lib/help/catalogue.json
+src/lib/help/content.json
+src/lib/help/content.*.json
+src/lib/help/figure-definitions.json
+.vitest-tmp/

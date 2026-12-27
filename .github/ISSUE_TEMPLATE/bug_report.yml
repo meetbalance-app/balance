@@ -1,0 +1,91 @@
+name: Bug report
+description: Report a reproducible problem in Balance
+labels: ["type:bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Do **not** share secrets, tokens, IBANs or real
+        transaction data. Use demo mode (or the [live demo](https://demo.meetbalance.app))
+        for screenshots if you need to.
+
+        Optional but very helpful: drag the sanitized diagnostics bundle into this
+        issue. Download it in the app under **Settings → Activity log → Activity log ZIP**
+        (`GET /api/v1/system/logpack`). It is redacted before download — IBANs, e-mail
+        addresses, token-like fields and amounts are stripped.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Describe the problem and what you expected instead.
+      placeholder: While syncing…
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Go to…
+        2. Click…
+        3. See error
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version / commit
+      description: >-
+        **Settings → System → App version**, or the output of `GET /api/v1/system/version`,
+        or the git commit.
+    validations:
+      required: false
+  - type: dropdown
+    id: install
+    attributes:
+      label: How do you run Balance?
+      options:
+        - install.sh on my own machine (Linux, systemd)
+        - Development setup (uvicorn + next dev)
+        - The live demo (demo.meetbalance.app)
+        - Other
+    validations:
+      required: false
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - Dashboard / widgets
+        - Transactions, categorisation, transfers
+        - Bank sync (Enable Banking)
+        - Statement import (CSV, MT940, CAMT.053, OFX)
+        - Budgets, savings goals, forecast
+        - Reports / PDF
+        - Copilot (AI assistant)
+        - Notifications / alerts
+        - Mobile / PWA
+        - Sign-in, 2FA, passkeys
+        - Install / update / systemd
+        - Backend API
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Browser, device and theme
+      description: For anything visual — browser and version, desktop or phone, light or dark theme.
+      placeholder: Firefox 143, desktop, dark
+    validations:
+      required: false
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs
+      description: >-
+        Paste relevant (redacted) log output, and remove any secrets. To attach the
+        full diagnostics bundle instead, see the note at the top of this form.
+      render: shell
+    validations:
+      required: false

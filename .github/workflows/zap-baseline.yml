@@ -1,0 +1,236 @@
+name: ZAP baseline (headers as the LAN sees them)
+
+# OWASP ZAP'S BASELINE SCAN OF THE DASHBOARD (#1753). ZAP spiders the frontend for a minute and then
+# scans PASSIVELY: it reads the answers a browser gets (security headers, CSP, cookie flags,
+# caching, information leaks, known-vulnerable JS libraries) and sends no attack. What it adds to the
+# header tests (backend/tests/test_security_headers.py, frontend/src/lib/security-headers.test.ts) is
+# the combined output of the frontend proxy, Next and the backend, on the port the LAN talks to.
+#
+# THE STACK IS THE E2E JOB'S (ci.yml `e2e-shard`), with the demo data seeded: the backend on loopback
+# :8000 with the host shim first in its PATH, the production build served by server.mjs on :3000
+# (each shifted by the slot's offset on a self-hosted runner, as in the E2E job).
+# OVER HTTPS, AS THE LAN IS SERVED (#1995). The dashboard answers the LAN over TLS and loopback in
+# plain HTTP (frontend/lib/tls-listener.mjs), and the scan read the loopback answer: the headers a
+# reader on the LAN gets, HSTS among them, were never the ones scanned. The job makes a certificate
+# for 127.0.0.1 and starts the frontend with it, as the installer does with its own authority's.
+#
+# THE RULES are in .zap/rules.tsv: a FAIL line turns the run red, a WARN is reported and does not,
+# and a choice docs/rules/security.md records is taken out there, with the place it is recorded.
+# The report (Markdown, JSON and HTML) is the `zap-baseline-report` artifact of every run that
+# got as far as a scan.
+
+# IN THE QUEUE, NOT ON THE PULL REQUEST (the owner, 15 October 2026). The scan runs on a merge
+# group whose combined diff touches what the headers, cookies, proxy or network answer come from
+# (the owner, 16 October 2026: `zap` in scripts/ci_scope.py), every night and by hand; a queue run
+# has no paths filter, and this is no required check, so a finding there reports and does not hold
+# the queue. Its runner is the Docker knob's,
+# `CI_DOCKER_LOCAL` (see install-test.yml): GitHub's until a `balance-docker` runner is ephemeral.
+on:
+  # WEEKLY AND BY HAND ONLY (owner, 6 November 2026): a pull request and the merge queue are checked
+  # by `fast check` (fast.yml) alone.
+  schedule:
+    - cron: "53 4 * * 1" # Mondays 04:53 UTC: main's run
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: zap-baseline-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: true
+
+env:
+  # No telemetry (#1961, #2121): `next build` reports usage to Vercel unless this is set.
+  NEXT_TELEMETRY_DISABLED: "1"
+
+jobs:
+  # WHAT A QUEUE ENTRY CAN CHANGE FOR THE ZAP SCAN: the group's combined diff against main
+  # (MERGE_GROUP_BASE_REF), read by scripts/ci_scope.py (`zap`). A path the scan's answer can
+  # come from (headers, cookies, CSP, proxy, TLS, auth, a manifest, its own rules), a change to
+  # what decides the skips, or a diff it cannot read runs it; it is skipped only when this job
+  # SUCCEEDED and said so. In the queue only: the nightly run (its backstop) and a dispatch run it
+  # whole. On our own runner where it is on, so it costs no billed minute.
+  scope:
+    if: ${{ github.event_name == 'merge_group' }}
+    # GitHub's runner: a ~18 s job that reads the diff with the read-only token and holds
+    # no secret; on the shared slots it waited minutes for one in the queue.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    name: ZAP scope
+    outputs:
+      zap: ${{ steps.scope.outputs.zap }}
+    steps:
+      - name: Harden the runner (audit egress)
+        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: audit
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The queue builds at most five entries, so ten commits reach where HEAD leaves main.
+          fetch-depth: 10
+      - name: Can this group reach it
+        id: scope
+        env:
+          MERGE_GROUP_BASE_REF: ${{ github.event.merge_group.base_ref }}
+        run: python3 -I scripts/ci_scope.py zap
+
+  scan:
+    runs-on: ${{ vars.CI_DOCKER_LOCAL == 'on' && github.event_name != 'merge_group' && ((github.actor == 'dependabot[bot]' || startsWith(github.head_ref, 'dependabot/') || startsWith(github.ref_name, 'dependabot/') || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository)) && 'ubuntu-24.04' || fromJSON('["self-hosted","linux","x64","balance-docker"]')) || 'ubuntu-24.04' }}
+    timeout-minutes: 25
+    name: "ZAP baseline: passive scan of the dashboard"
+    needs: [scope]
+    if: ${{ !cancelled() && (needs.scope.result != 'success' || needs.scope.outputs.zap == 'true') }}
+    steps:
+      - name: Harden the runner (audit egress)
+        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: audit
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # The E2E job's ports (ci.yml `e2e-shard`): a self-hosted slot may bind only its own, and
+      # BALANCE_CI_SLOT is unset on GitHub's runners, which keeps :8000 and :3000 there.
+      - name: Ports for this job
+        run: |
+          off=$(( ${BALANCE_CI_SLOT:-0} * 10 ))
+          {
+            echo "ZAP_BACKEND_PORT=$(( 8000 + off ))"
+            echo "ZAP_FRONTEND_PORT=$(( 3000 + off ))"
+          } >> "$GITHUB_ENV"
+
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install uv
+        run: pip install --require-hashes -r .github/requirements/uv.txt
+
+      - name: Install backend deps
+        run: |
+          cd backend
+          uv sync --frozen --extra dev
+
+      # The E2E job's provisioning, with the demo dataset in place of an empty database: the seed
+      # builds the schema and stamps it at the migration head, and init_db does what the service
+      # does before every start (as scripts/api_fuzz.sh does after the same seed). The seed, run by
+      # hand, puts the demo's file beside the operator's and refuses a DATABASE_URL by the demo's
+      # own name (#2100), so it alone is handed balance.db and fills the balance_demo.db .env names.
+      # LANDING_PAGE: the waitlist's public routes answer 404 without it (#2111); the build path
+      # that does not exist keeps the landing's own static server off.
+      - name: Provision backend (demo data + cert + env)
+        run: |
+          cd backend
+          mkdir -p data/certs
+          openssl genrsa -out data/certs/balance.pem 2048
+          chmod 600 data/certs/balance.pem
+          cat > .env <<EOF
+          ENVIRONMENT=development
+          DEBUG=false
+          SECRET_KEY=$(openssl rand -hex 32)
+          ENABLE_BANKING_APP_ID=ci-zap-dummy
+          DATABASE_URL=sqlite+aiosqlite:///$(pwd)/data/balance_demo.db
+          LANDING_PAGE=true
+          LANDING_DIST_PATH=$(pwd)/data/no-landing-build
+          EOF
+          DATABASE_URL=sqlite+aiosqlite:///$(pwd)/data/balance.db uv run python -m scripts.seed_demo_db
+          uv run python -m scripts.init_db
+
+      # The spider follows links and submits the forms it finds, so the backend gets the E2E job's
+      # host shim: nothing it is asked to do may act on the runner.
+      - name: Host shim in front of the backend
+        run: bash scripts/e2e_host_shim.sh install /tmp/e2e-host-shim /tmp/e2e-host-refusals.log
+
+      - name: Start backend (loopback, the backend port)
+        run: |
+          cd backend
+          PATH="/tmp/e2e-host-shim:$PATH" nohup uv run uvicorn app.main:app --host 127.0.0.1 --port "$ZAP_BACKEND_PORT" > /tmp/backend-zap.log 2>&1 &
+          for i in $(seq 1 30); do
+            curl -sf "http://127.0.0.1:$ZAP_BACKEND_PORT/api/v1/auth/status" >/dev/null && break
+            sleep 2
+          done
+          curl -sf "http://127.0.0.1:$ZAP_BACKEND_PORT/api/v1/auth/status" >/dev/null \
+            || { echo "backend did not become healthy"; tail -30 /tmp/backend-zap.log; exit 1; }
+          pid="$(pgrep -f "uvicorn app.main:app --host 127.0.0.1 --port $ZAP_BACKEND_PORT" | head -1)"
+          path="$(tr '\0' '\n' < "/proc/$pid/environ" | sed -n 's/^PATH=//p')"
+          case "$path" in
+            /tmp/e2e-host-shim:*) echo "host shim first in the backend's PATH (pid $pid)" ;;
+            *) echo "::error::the host shim is not first in the backend's PATH: $path"; exit 1 ;;
+          esac
+
+      - name: Install frontend deps
+        run: |
+          cd frontend
+          npm ci
+
+      - name: Build frontend
+        run: |
+          cd frontend
+          npm run build
+
+      - name: A certificate for the dashboard's HTTPS
+        run: |
+          mkdir -p /tmp/zap-tls
+          openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj "/CN=127.0.0.1" \
+            -addext "subjectAltName=IP:127.0.0.1" \
+            -keyout /tmp/zap-tls/key.pem -out /tmp/zap-tls/cert.pem
+          chmod 600 /tmp/zap-tls/key.pem
+
+      - name: Start frontend (HTTPS, the frontend port → the backend port)
+        run: |
+          cd frontend
+          BACKEND_URL="http://127.0.0.1:$ZAP_BACKEND_PORT" PORT="$ZAP_FRONTEND_PORT" TRUSTED_PROXY_IPS="" \
+            TLS_CERT_FILE=/tmp/zap-tls/cert.pem TLS_KEY_FILE=/tmp/zap-tls/key.pem \
+            nohup node server.mjs > /tmp/frontend-zap.log 2>&1 &
+          for i in $(seq 1 30); do
+            curl -sf -o /dev/null --cacert /tmp/zap-tls/cert.pem "https://127.0.0.1:$ZAP_FRONTEND_PORT/" && exit 0
+            sleep 2
+          done
+          echo "frontend did not become healthy over HTTPS"; tail -30 /tmp/frontend-zap.log; exit 1
+
+      # ZAP's container runs as its own user and reads the rules file from the workspace, which
+      # it mounts at /zap/wrk. A self-hosted slot checks out under umask 077 (nobody else may
+      # enter the workspace); GitHub's runners already have these modes.
+      - name: Let the ZAP container read the rules file
+        run: chmod go+rx "$GITHUB_WORKSPACE" && chmod -R go+rX .zap
+
+      # What the action does, read in its source at this commit (index.js):
+      #   * It runs ZAP's container with `--network="host"`, so 127.0.0.1:$ZAP_FRONTEND_PORT is this
+      #     runner's frontend; the target is https://, which the listener answers with the
+      #     certificate above whoever asks, so ZAP reads what the LAN reads. ZAP does not refuse a
+      #     certificate it cannot verify.
+      #   * zap-baseline.py exits 1 on a FAIL, 2 on a WARN and 3 when it could not scan; with
+      #     fail_action the action fails on 1 or 2, and on 3 always. `-I` makes a WARN exit 0, so
+      #     only a FAIL line of the rules file turns the run red.
+      #   * The rules file goes in through cmd_options, not `rules_file_name`: the action hands that
+      #     input to ZAP (-c) only when the file holds an IGNORE line, and without it every FAIL
+      #     line would be dropped without a word.
+      #   * By default it opens an issue with the findings. Never here: allow_issue_writing is off,
+      #     and the token could not write one anyway (contents: read).
+      #   * It uploads the report itself, as the artifact named below.
+      # The image is pinned by digest: ghcr.io/zaproxy/zaproxy:2.17.0, the `stable` tag on
+      # 30 September 2026. Dependabot moves the action, not this line.
+      - name: ZAP baseline scan (spider + passive, no attacks)
+        uses: zaproxy/action-baseline@de8ad967d3548d44ef623df22cf95c3b0baf8b25 # v0.15.0
+        with:
+          target: "https://127.0.0.1:${{ env.ZAP_FRONTEND_PORT }}"
+          docker_name: "ghcr.io/zaproxy/zaproxy@sha256:781a2bdaea47324e7bab583e2263f21d257b0aee61ed51521a5be45f5f5081ef"
+          cmd_options: "-I -c .zap/rules.tsv"
+          fail_action: true
+          allow_issue_writing: false
+          artifact_name: zap-baseline-report
+
+      - name: Nothing the scan sent asked the stack to act on the runner
+        if: always()
+        run: |
+          sleep 2
+          bash scripts/e2e_host_shim.sh check /tmp/e2e-host-refusals.log

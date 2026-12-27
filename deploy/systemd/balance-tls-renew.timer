@@ -1,0 +1,12 @@
+[Unit]
+Description=Balance: check the dashboard's certificate daily (#1764)
+Documentation=https://github.com/meetbalance-app/balance/blob/main/docs/self-hosting/expose.md
+
+[Timer]
+# Daily, so a box that was off on the day still renews well inside the 30 days the renewal leaves.
+OnCalendar=daily
+RandomizedDelaySec=1h
+Persistent=true
+
+[Install]
+WantedBy=timers.target

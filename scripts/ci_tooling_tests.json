@@ -1,0 +1,41 @@
+{
+ "about": [
+  "The tests of the workflows and of the CI scripts (scripts/backend_test_select.py, CI_TOOLING_TESTS). A pull",
+  "request or merge group that changes none of CI_TOOLING_TRIGGERS and none of these files leaves them out of its",
+  "backend shards; the full run with coverage on `main` and nightly runs them always. Kept here and not in the",
+  "script so that the script does not name these files and the selection's reach stays what it was: it never runs",
+  "or reads them. A test here reads no app code; a name that is not in the suite fails test_ci_scope.py.",
+  "Not here, because they read the whole tree or the tests and so can break on any change:",
+  "test_backend_test_select.py (its real-tree checks), test_mutmut_scope.py (the tests' importers) and",
+  "test_run_changed_tests.py (every frontend test file git lists).",
+  "The list is a protected path (scripts/ci_scope.py), and test_ci_scope.py refuses a name on it that is not",
+  "CI tooling or a test that imports or opens app code."
+ ],
+ "tests": [
+  "tests/test_check_ci_parity.py",
+  "tests/test_check_coverage_floor.py",
+  "tests/test_check_workflow_hardening.py",
+  "tests/test_ci_health_a_cancelled_night_is_red.py",
+  "tests/test_ci_health_code_scanning.py",
+  "tests/test_ci_health_github_host.py",
+  "tests/test_ci_health_policy.py",
+  "tests/test_ci_health_reads_main_runs_only.py",
+  "tests/test_ci_health_required_checks_pinned.py",
+  "tests/test_ci_health_security_settings.py",
+  "tests/test_ci_health_skip_ledger.py",
+  "tests/test_ci_health_squash_only.py",
+  "tests/test_ci_health_transient_api.py",
+  "tests/test_ci_scope.py",
+  "tests/test_mutation_run_weekly.py",
+  "tests/test_mutation_runs_do_not_cancel_each_other.py",
+  "tests/test_mutmut_summary.py",
+  "tests/test_pr_touched_issues.py",
+  "tests/test_preflight_walks_what_ci_walks.py",
+  "tests/test_required_checks_report_in_the_queue.py",
+  "tests/test_scheduled_runs_do_not_cancel_each_other.py",
+  "tests/test_self_hosted_jobs_hold_no_secret.py",
+  "tests/test_shard_tests.py",
+  "tests/test_workflow_heredocs_run_no_words.py",
+  "tests/test_zap_scans_https.py"
+ ]
+}

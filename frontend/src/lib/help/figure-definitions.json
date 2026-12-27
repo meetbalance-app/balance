@@ -1,0 +1,113 @@
+{
+  "generatedBy": "frontend/scripts/gen-help.mjs",
+  "figures": {
+    "buffer.v1": {
+      "term": "Available buffer",
+      "anchor": "g-available-buffer",
+      "definition": "What is in your active payment accounts right now, less payments your bank has not booked yet, each currency converted to the base currency. Savings, card, broker and loan accounts are not in it.",
+      "page": "safe-to-spend"
+    },
+    "cashflow.v1": {
+      "term": "Cash flow",
+      "anchor": "g-cashflow",
+      "definition": "Income minus expenses over the period you chose, counted only on active bank-linked accounts you have not left out, never a manual one. Internal transfers, payments to an IBAN you own, merged duplicates and excluded categories are all left out.",
+      "page": "what-balance-does"
+    },
+    "per_day.v1": {
+      "term": "Daily allowance",
+      "anchor": "g-daily-allowance",
+      "definition": "Safe to spend divided by the days left in this month, today counted. It never goes below zero, and it is withheld rather than shown as zero when it cannot be measured.",
+      "page": "safe-to-spend"
+    },
+    "expenses.v1": {
+      "term": "Expenses",
+      "anchor": "g-expenses",
+      "definition": "Every amount below zero in the period, added up, counted only on active bank-linked accounts you have not left out and never a manual one. Transfers between your own accounts are left out, so moving money to savings is not spending. Another currency is converted at the latest ECB rate first; with a rate missing, the figure is withheld, never estimated.",
+      "page": "glossary"
+    },
+    "financial_health.v2": {
+      "term": "Financial well-being",
+      "anchor": "g-financial-well-being",
+      "definition": "A score out of 100 from four equal parts: savings goals on track, budgets kept, net-worth growth, fixed costs against income. A part that cannot be measured is dropped and the rest rescaled — and below three measurable parts there is no score, only a dash: two parts cannot carry a reading of everything.",
+      "page": "glossary"
+    },
+    "income.v1": {
+      "term": "Income",
+      "anchor": "g-income",
+      "definition": "Every amount above zero in the period, added up, counted only on active bank-linked accounts you have not left out and never a manual one. Transfers between your own accounts are left out, so money arriving from your own savings is not income. Another currency is converted at the latest ECB rate first; with a rate missing, the figure is withheld, never estimated.",
+      "page": "glossary"
+    },
+    "net_worth.v1": {
+      "term": "Net worth",
+      "anchor": "g-net-worth",
+      "definition": "Everything you hold minus everything you owe: your active accounts, investments, crypto and the possessions you entered, less the debts you entered. Crypto counts at its last wallet sync, not today's price.",
+      "page": "property-and-debt"
+    },
+    "monthly_burn.v1": {
+      "term": "Monthly burn",
+      "anchor": "g-monthly-burn",
+      "definition": "What you usually spend in a month, taken as a trimmed mean of the last six: with five or more months of spending the highest and the lowest are dropped, so one exceptional month does not set the figure.",
+      "page": "safe-to-spend"
+    },
+    "runway.v1": {
+      "term": "Runway",
+      "anchor": "g-runway",
+      "definition": "How many months your available buffer lasts at your usual monthly spending — the buffer divided by the monthly burn. It is a division and not a sum, so it is withheld rather than estimated when either half is missing.",
+      "page": "safe-to-spend"
+    },
+    "confidence.v2": {
+      "term": "Reliability",
+      "anchor": "g-reliability-forecast",
+      "definition": "A 0–100 score for how much weight this month's forecast can carry — history, month elapsed, income arrived, steadiness of past months. The cone around the line is that score, not a range of outcomes.",
+      "page": "forecast-and-subscriptions"
+    },
+    "safe_to_spend.v2": {
+      "term": "Safe to spend",
+      "anchor": "g-safe-to-spend",
+      "definition": "What is in your payment accounts right now, minus recurring bills due before month end and what is open on your cards. Savings, broker and loan accounts are not in it, and only bills it has seen recur count.",
+      "page": "safe-to-spend"
+    },
+    "category_spend.v1": {
+      "term": "Total spending",
+      "anchor": "g-total-spending",
+      "definition": "Everything that went out over the period shown, split into what a category holds and what none does. The two halves reconcile to the Expenses figure, so the donut and the bar chart above it count the same money once — except a split with a part in a category left out of the totals, which they count per part.",
+      "page": "money-in-and-out"
+    },
+    "budget_board.v1": {
+      "term": "Available",
+      "anchor": "g-available-envelope",
+      "definition": "What an envelope has left: what it opened with, plus what you budgeted, minus what it has spent. Negative means overspent. It is worked out fresh every time, in every month — a month that has been reads the same way as this one, so correcting something back there works through to today.",
+      "page": "budgets-and-envelopes"
+    },
+    "budget_close.v1": {
+      "term": "Pre-close",
+      "anchor": "g-pre-close",
+      "definition": "What an envelope holds at the end of a month: what it opened with, plus what you budgeted, minus what was spent. A term in Balance's own bookkeeping, which no screen shows — on the board that same figure is simply the envelope's Available.",
+      "page": "budgets-and-envelopes"
+    },
+    "ready_to_assign.v3": {
+      "term": "Ready to assign",
+      "anchor": "g-ready-to-assign",
+      "definition": "The money on your accounts that is not in an envelope yet. It is a balance rather than a monthly total, so it has a date: now on the month you are in, and the last day of any other month. An envelope standing in the red is not counted as money you can assign: what it is short has already left your account, so it is set aside from this figure and the card says how much. Money is in exactly one place — in an envelope, here, or overspent — never in two of them and never nowhere.",
+      "page": "budgets-and-envelopes"
+    },
+    "budget_rollover.v1": {
+      "term": "Rollover",
+      "anchor": "g-rollover",
+      "definition": "What an envelope carries into next month: what is left in it, whole, in every category — there is no switch for it. It used to be capped at any target you had set, with anything above going back to Ready to assign; that cap is gone, because how full an envelope is meant to be says nothing about what it may hold.",
+      "page": "budgets-and-envelopes"
+    },
+    "budget_spent.v1": {
+      "term": "Spent (envelopes)",
+      "anchor": "g-spent-envelopes",
+      "definition": "Every envelope's Spent this month added up — each one net of what came back and counting its whole branch — the foot of the envelope board and the figure the dashboard's Budgets card prints. How it is calculated is one line per envelope.",
+      "page": "budgets-and-envelopes"
+    },
+    "investments_total.v1": {
+      "term": "Value of investments",
+      "anchor": "g-value-of-investments",
+      "definition": "What your active investments are worth, one step per currency and each converted to the base currency. Crypto wallets are counted apart from this.",
+      "page": "brokers-and-investments"
+    }
+  }
+}

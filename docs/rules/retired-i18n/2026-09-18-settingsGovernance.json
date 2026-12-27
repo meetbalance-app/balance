@@ -1,0 +1,299 @@
+{
+  "retired": "2026-09-18",
+  "why": "Her answer 74 of 17 September 2026. These belong to the stage order and the statistics tab, which her redesign took off the screen; the namespace is held live for the key-usage gate by one template literal, so nothing would have reported them. English and Dutch are kept here — the other twenty locales were machine-filled and can be refilled from these two if the order ever comes back.",
+  "namespace": "settingsGovernance",
+  "keys": {
+    "activated": {
+      "en": "Activated",
+      "nl": "Geactiveerd"
+    },
+    "activePolicy": {
+      "en": "Policy",
+      "nl": "Beleid"
+    },
+    "advancedHint": {
+      "en": "Settings, stage order and analysis for power users",
+      "nl": "Instellingen, fasevolgorde en analyse voor gevorderden"
+    },
+    "analysisWindow": {
+      "en": "Analysis window",
+      "nl": "Analysevenster"
+    },
+    "attention": {
+      "en": "Attention required",
+      "nl": "Aandacht vereist"
+    },
+    "availableStages": {
+      "en": "Add",
+      "nl": "Toevoegen"
+    },
+    "bootstrapButton": {
+      "en": "Smart recategorise",
+      "nl": "Slim hercategoriseren"
+    },
+    "bootstrapRunning": {
+      "en": "Running…",
+      "nl": "Bezig…"
+    },
+    "bootstrapTooltip": {
+      "en": "Seed memory from history, retrain ML, recategorise uncategorised transactions.",
+      "nl": "Geheugen vullen uit historie, ML opnieuw trainen, niet-gecategoriseerde transacties hercategoriseren."
+    },
+    "bulkReviewError": {
+      "en": "Bulk review failed. Please retry.",
+      "nl": "Het batchproces is mislukt. Probeer het opnieuw."
+    },
+    "coverageByStage": {
+      "en": "Coverage by stage",
+      "nl": "Overzicht per fase"
+    },
+    "coverageDriftTop": {
+      "en": "Largest coverage drift",
+      "nl": "Grootste afwijking in de dekking"
+    },
+    "daysShort": {
+      "en": "{days}d",
+      "nl": "{days}d"
+    },
+    "decisionsShort": {
+      "en": "decisions",
+      "nl": "beslissingen"
+    },
+    "descDictionary": {
+      "en": "Looks up known merchants and aliases from the central knowledge base.",
+      "nl": "Zoekt bekende handelaren en aliassen op in de centrale kennisbank."
+    },
+    "descInternalTransfer": {
+      "en": "Identifies transfers between your own accounts to exclude them from budget metrics.",
+      "nl": "Geeft interne overboekingen tussen je eigen rekeningen weer, zodat deze niet worden meegeteld in de begrotingscijfers."
+    },
+    "descMcc": {
+      "en": "Matches standard Merchant Category Codes provided directly by the bank.",
+      "nl": "Komt overeen met de standaard Merchant Category Codes die rechtstreeks door de bank worden verstrekt."
+    },
+    "descMemory": {
+      "en": "Recalls your past manual categorization choices for specific IBANs or counterparties.",
+      "nl": "Haal je eerdere handmatige categorisatiekeuzes voor specifieke IBAN’s of tegenpartijen op."
+    },
+    "descMl": {
+      "en": "Uses our statistical model to predict categories based on amounts, dates, and text.",
+      "nl": "Gebruikt ons statistisch model om categorieën af te leiden op basis van bedragen, datums en tekst."
+    },
+    "descObHint": {
+      "en": "Uses purpose codes and transaction hints embedded in the raw PSD2 payload.",
+      "nl": "Maakt gebruik van doelcodes en transactietips die in de onbewerkte PSD2-payload zijn opgenomen."
+    },
+    "descRule": {
+      "en": "Evaluates your custom, user-defined rules and patterns.",
+      "nl": "Evalueert je aangepaste, door de gebruiker gedefinieerde regels en patronen."
+    },
+    "descTxnCode": {
+      "en": "Maps proprietary bank transaction codes to logical categories.",
+      "nl": "Koppelt eigen banktransactiecodes aan logische categorieën."
+    },
+    "driftScore": {
+      "en": "Coverage drift score",
+      "nl": "Score voor afwijking van de dekking"
+    },
+    "fixedLast": {
+      "en": "Always last",
+      "nl": "Altijd als laatste"
+    },
+    "hideAdvanced": {
+      "en": "Hide advanced settings",
+      "nl": "Geavanceerde instellingen verbergen"
+    },
+    "last": {
+      "en": "last",
+      "nl": "afgelopen"
+    },
+    "lastRetrain": {
+      "en": "Last retrain",
+      "nl": "Laatste bijscholing"
+    },
+    "loadMetricsError": {
+      "en": "Could not load categorization metrics.",
+      "nl": "Kon categorisatiestatistieken niet laden."
+    },
+    "metricFeedbackItems": {
+      "en": "Feedback items",
+      "nl": "Feedbackpunten"
+    },
+    "metricPendingFeedback": {
+      "en": "Pending feedback",
+      "nl": "In afwachting van feedback"
+    },
+    "metricPrecision": {
+      "en": "Precision indicator",
+      "nl": "Nauwkeurigheidsindicator"
+    },
+    "metricRecall": {
+      "en": "Recall indicator",
+      "nl": "Recall-indicator"
+    },
+    "metricRegressions": {
+      "en": "Timing regressions",
+      "nl": "Tijdsregressies"
+    },
+    "metricTotalDecisions": {
+      "en": "Total decisions",
+      "nl": "Totaal aantal beslissingen"
+    },
+    "moveStageDown": {
+      "en": "Move {stage} down",
+      "nl": "{stage} omlaag verplaatsen"
+    },
+    "moveStageUp": {
+      "en": "Move {stage} up",
+      "nl": "{stage} omhoog verplaatsen"
+    },
+    "noRegressionsDetected": {
+      "en": "No regressions detected in this window.",
+      "nl": "Er zijn geen regressies gedetecteerd in dit venster."
+    },
+    "noStageCoverageInWindow": {
+      "en": "No stage coverage available in this window.",
+      "nl": "Er is in dit venster geen dekking per fase beschikbaar."
+    },
+    "noStageDescription": {
+      "en": "No stage description available.",
+      "nl": "Er is geen beschrijving van de fase beschikbaar."
+    },
+    "performanceStable": {
+      "en": "Performance is stable",
+      "nl": "Prestaties zijn stabiel"
+    },
+    "pipelineHideHow": {
+      "en": "Hide explanation",
+      "nl": "Uitleg verbergen"
+    },
+    "pipelineHowBody": {
+      "en": "Every transaction runs through a pipeline of stages in order. Each stage tries to assign a category — if it succeeds, the pipeline stops. If not, the next stage takes over.",
+      "nl": "Elke transactie doorloopt achtereenvolgens een reeks fasen. Elke fase probeert een categorie toe te wijzen — als dat lukt, stopt de reeks fasen. Zo niet, dan neemt de volgende fase het over."
+    },
+    "pipelineHowTitle": {
+      "en": "How does categorisation work?",
+      "nl": "Hoe werkt het indelen in categorieën?"
+    },
+    "pipelineMemoryTip": {
+      "en": "Category Memory learns from every manual correction you make. It is smart but not perfect — a rule is more reliable.",
+      "nl": "Category Memory leert van elke handmatige correctie die je aanbrengt. Het is slim, maar niet perfect — een regel is betrouwbaarder."
+    },
+    "pipelineRulesTip": {
+      "en": "Categorisation rules (step 1) always win. Use the suggestions on the Rules page to convert your manual choices into permanent rules.",
+      "nl": "Categorisatieregels (stap 1) hebben altijd voorrang. Gebruik de suggesties op de pagina ‘Regels’ om je handmatige keuzes om te zetten in vaste regels."
+    },
+    "pipelineShowHow": {
+      "en": "How does categorisation work?",
+      "nl": "Hoe werkt het indelen in categorieën?"
+    },
+    "regressionScore": {
+      "en": "Regression score",
+      "nl": "Regressiescore"
+    },
+    "regressionWatch": {
+      "en": "Regression dashboard",
+      "nl": "Regressiedashboard"
+    },
+    "removeStage": {
+      "en": "Remove {stage}",
+      "nl": "{stage} verwijderen"
+    },
+    "showAdvanced": {
+      "en": "Advanced settings",
+      "nl": "Geavanceerde instellingen"
+    },
+    "simpleHowTitle": {
+      "en": "How your money is categorised",
+      "nl": "Zo is je geld ingedeeld"
+    },
+    "stable": {
+      "en": "Performance stable",
+      "nl": "Prestaties stabiel"
+    },
+    "stageDictionary": {
+      "en": "Dictionary",
+      "nl": "Woordenboek"
+    },
+    "stageFallback": {
+      "en": "Fallback",
+      "nl": "Reserveoptie"
+    },
+    "stageInternalTransfer": {
+      "en": "Internal Transfer",
+      "nl": "Interne overboeking"
+    },
+    "stageMcc": {
+      "en": "MCC",
+      "nl": "MCC"
+    },
+    "stageMemory": {
+      "en": "Category Memory",
+      "nl": "Categorie Geheugen"
+    },
+    "stageMetrics": {
+      "en": "Stage metrics",
+      "nl": "Fasestatistieken"
+    },
+    "stageMl": {
+      "en": "Machine Learning",
+      "nl": "Machine learning"
+    },
+    "stageObHint": {
+      "en": "Open Banking Hint",
+      "nl": "Tip over Open Banking"
+    },
+    "stageOrder": {
+      "en": "Stage order",
+      "nl": "Volgorde van de etappes"
+    },
+    "stageRule": {
+      "en": "Rules",
+      "nl": "Regels"
+    },
+    "stageTiming": {
+      "en": "Stage timing (average and p95)",
+      "nl": "Tijdsduur per fase (gemiddelde en p95)"
+    },
+    "stageTxnCode": {
+      "en": "Transaction Code",
+      "nl": "Transactiecode"
+    },
+    "stagesCount": {
+      "en": "{count} stage",
+      "nl": "{count} fase"
+    },
+    "stagesCount_plural": {
+      "en": "{count} stages",
+      "nl": "{count} fasen"
+    },
+    "tabAnalytics": {
+      "en": "Analytics & performance",
+      "nl": "Analyse & prestaties"
+    },
+    "tabAnalyticsShort": {
+      "en": "Analytics",
+      "nl": "Analyse"
+    },
+    "tabConfig": {
+      "en": "Configuration & order",
+      "nl": "Configuratie & volgorde"
+    },
+    "tabConfigShort": {
+      "en": "Configuration",
+      "nl": "Configuratie"
+    },
+    "total": {
+      "en": "total",
+      "nl": "totaal"
+    },
+    "versionLabelOptional": {
+      "en": "Version label (optional)",
+      "nl": "Versielabel (optioneel)"
+    },
+    "versionLabelPlaceholder": {
+      "en": "e.g. A9-policy-tune",
+      "nl": "bijv. A9-policy-tune"
+    }
+  }
+}

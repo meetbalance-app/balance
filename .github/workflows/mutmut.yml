@@ -1,0 +1,199 @@
+name: Mutation run (money modules)
+
+# THE MONEY-SCOPED MUTATION RUN, ON A SCHEDULE (#1369). It lived behind a checkbox in the PR
+# template, and of the 11 pull requests that touched money_agg / fx / transfer_matcher since
+# 24 July none ticked it; there was no evidence of a run in two months. Too slow for a push gate
+# (every mutant runs the focused money selection in backend/pyproject.toml [tool.mutmut]), so it
+# runs once a week on main and by hand, and publishes its counts in the run summary. It ran every
+# night from 28 September to 4 October 2026; weekly again on the owner's decision (#1946).
+#
+# TWO CRONS (#1946): the money run weekly, the other two jobs nightly. Each job's `if:` names its
+# own cron and workflow_dispatch, so a run by hand runs all three. The week is Sunday morning, after
+# mutmut-envelopes.yml's run could have ended, and has a concurrency group of its own, so a night
+# GitHub delayed by hours cannot cancel it. So has a run by hand (#1363): a dispatch has no
+# `github.event.schedule`, the group read it as a night's, and the next night cancelled it.
+# scripts/check_ci_health.py judges the two jobs apart.
+#
+# ON THE RUNNER (#2377): all three jobs take ci.yml's one runs-on expression, so they run on a
+# self-hosted slot when the repository variable CI_SELF_HOSTED is `on`, and on GitHub's
+# `ubuntu-24.04` when it is unset, `off` or anything else: the fallback, for a runner that is down.
+# mutmut-envelopes.yml's jobs do the same.
+#
+# THE SECOND JOB runs every test file that imports Hypothesis under the `nightly` profile
+# (backend/tests/conftest.py): ten times the examples, drawn afresh each night, so the night tries
+# what the gate's fixed draw has not. A counterexample it finds is printed with its blob to replay.
+#
+# THE THIRD JOB runs the whole backend suite with the clock a year ahead (`--travel-to`, #1745):
+# nothing ran the suite on any day but the one it happened to run on, and #770's fixtures went red
+# on the days they named, months after they were written.
+# Each night travels to the same day next year, so over a year every calendar day is tried a year
+# before it arrives — 1 January and 29 February included — which no fixed date does. Not in the
+# push gate: it is a second full suite on every push, for a finding that is a year early here.
+#
+# A SURVIVOR IS NOT RED, A COUNT ABOVE THE CEILING IS: one survivor is a question for a person
+# (kill-test it, skip it with a reason, or file an issue). The run is red when it leaves more
+# mutants alive (survived plus no tests) than scripts/mutmut_survivor_ceiling.json allows, which
+# only comes down; when it crashes; when it killed every mutant it checked, or none; and when it
+# left a mutant unchecked, a run that stopped part way (#1363). The first
+# run killed every one because the harness failed every mutant, not because the tests killed them
+# (scripts/mutmut_summary.py says how that was read). A run cut off at its time limit ends
+# `cancelled`, and scripts/check_ci_health.py counts a cancelled scheduled run as red unless a run
+# created while it ran replaced it (#1929).
+
+on:
+  schedule:
+    # Both weekly since 6 November 2026: the clock-ahead and property jobs on Wednesdays.
+    - cron: "17 2 * * 3"
+    - cron: "17 8 * * 0"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mutmut-${{ github.ref }}-${{ github.event_name == 'workflow_dispatch' && 'by-hand' || github.event.schedule == '17 8 * * 0' && 'weekly' || 'nightly' }}
+  cancel-in-progress: true
+
+jobs:
+  mutmut:
+    # On a runner slot when CI_SELF_HOSTED is on (schedule and dispatch only; no secret, read token),
+    # on GitHub's runner otherwise (#2377).
+    runs-on: ${{ vars.CI_SELF_HOSTED == 'on' && github.event_name != 'merge_group' && ((github.actor == 'dependabot[bot]' || startsWith(github.head_ref, 'dependabot/') || startsWith(github.ref_name, 'dependabot/') || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository)) && 'ubuntu-24.04' || fromJSON('["self-hosted","linux","x64","balance"]')) || 'ubuntu-24.04' }}
+    # 180 MINUTES (#1929). 2,204 mutants took 38 minutes on 30 September 2026. The exact money of
+    # #1846-#1849 grew money_agg, fx, transfer_matcher and forecast and added the money core: 3,669
+    # mutants, and the 90-minute limit cut the run off on 1, 2 and 3 October, 3,243 done on the 3rd.
+    # mutmut runs the mutants whose tests take least first; by its own stats (collected on the box,
+    # 3,439 mutants once the float faces went) the last 12 % hold a third of the test time, so the
+    # whole run is some 130 minutes and five of setup. One job, not a matrix of parts: each part
+    # repeats the setup and the stats run, more minutes for a shorter wait. About 135 runner-minutes
+    # a week, some 600 a month.
+    timeout-minutes: 180
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '17 8 * * 0'
+    name: Mutation run on the money modules
+    steps:
+      - name: Harden the runner (audit egress)
+        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: audit
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+
+      - name: Install uv
+        run: pip install --require-hashes -r .github/requirements/uv.txt
+
+      - name: Install backend deps
+        run: |
+          cd backend
+          uv sync --frozen --extra dev
+
+      - name: mutmut run
+        run: |
+          cd backend
+          # On a slot nproc is the whole VM, shared by the other slots: the slot's own worker cap there.
+          uv run mutmut run --max-children "${PYTEST_XDIST_AUTO_NUM_WORKERS:-$(nproc)}"
+        env:
+          # mutmut runs pytest: its temp dirs under the job's own temp, as the slots share /tmp.
+          TMPDIR: ${{ runner.temp }}
+
+      - name: Counts, in the run summary
+        run: |
+          cd backend
+          # `--all true`, so the killed mutants are listed too: without them there is no total, and
+          # killed against total is what tells a working harness from a broken one (#1369). In
+          # mutmut 3.8.0 `--all` takes a value; a bare `--all` is a usage error.
+          uv run mutmut results --all true > mutmut-results.txt
+          # Every mutant not killed, in the log as well: the run summary cannot be read from the
+          # command line, so a run's survivors could not be set beside a run by hand (#1745).
+          grep -v ': killed$' mutmut-results.txt || true
+          # Red above the survivor ceiling, a file that only comes down (#1369).
+          python3 ../scripts/mutmut_summary.py mutmut-results.txt "$GITHUB_STEP_SUMMARY" \
+            ../scripts/mutmut_survivor_ceiling.json
+
+  properties:
+    # On a runner slot when CI_SELF_HOSTED is on (schedule and dispatch only; no secret, read token).
+    runs-on: ${{ vars.CI_SELF_HOSTED == 'on' && github.event_name != 'merge_group' && ((github.actor == 'dependabot[bot]' || startsWith(github.head_ref, 'dependabot/') || startsWith(github.ref_name, 'dependabot/') || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository)) && 'ubuntu-24.04' || fromJSON('["self-hosted","linux","x64","balance"]')) || 'ubuntu-24.04' }}
+    timeout-minutes: 60
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '17 2 * * 3'
+    name: Property and fuzz tests with ten times the examples
+    steps:
+      - name: Harden the runner (audit egress)
+        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: audit
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+
+      - name: Install uv
+        run: pip install --require-hashes -r .github/requirements/uv.txt
+
+      - name: Install backend deps
+        run: |
+          cd backend
+          uv sync --frozen --extra dev
+
+      - name: Every Hypothesis test, on the nightly profile
+        env:
+          # pytest's numbered temp dirs under the job's own temp: the slots share /tmp and one user.
+          TMPDIR: ${{ runner.temp }}
+        run: |
+          cd backend
+          files=$(grep -l -E '^from hypothesis import|^import hypothesis' tests/test_*.py)
+          echo "$files"
+          uv run pytest -q -p no:cacheprovider --hypothesis-profile=nightly $files
+
+  a-year-ahead:
+    # On a runner slot when CI_SELF_HOSTED is on (schedule and dispatch only; no secret, read token).
+    runs-on: ${{ vars.CI_SELF_HOSTED == 'on' && github.event_name != 'merge_group' && ((github.actor == 'dependabot[bot]' || startsWith(github.head_ref, 'dependabot/') || startsWith(github.ref_name, 'dependabot/') || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository)) && 'ubuntu-24.04' || fromJSON('["self-hosted","linux","x64","balance"]')) || 'ubuntu-24.04' }}
+    timeout-minutes: 40
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '17 2 * * 3'
+    name: The backend suite with the clock a year ahead
+    steps:
+      - name: Harden the runner (audit egress)
+        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: audit
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Full history, as the gate's shards check out: some tests read old commits (#705).
+          fetch-depth: 0
+
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+
+      - name: Install uv
+        run: pip install --require-hashes -r .github/requirements/uv.txt
+
+      - name: Install backend deps
+        run: |
+          cd backend
+          uv sync --frozen --extra dev
+
+      # Noon on this day next year, Europe/Amsterdam, ticking (backend/tests/conftest.py). A test
+      # whose subject is a clock the travel does not move (SQLite's own `func.now()`, a file's mtime)
+      # is marked `wall_clock` and skipped, and `-rs` lists each with its reason (#1929). A red test
+      # here is a date a fixture or the code will reach: docs/rules/config-and-conventions.md, §9.
+      - name: Every backend test, a year ahead
+        env:
+          # pytest's numbered temp dirs under the job's own temp: the slots share /tmp and one user.
+          TMPDIR: ${{ runner.temp }}
+        run: |
+          cd backend
+          ahead=$(date -u -d '+1 year' +%F)
+          echo "clock travelled to $ahead"
+          uv run pytest -q -rs -p no:cacheprovider --travel-to "$ahead"

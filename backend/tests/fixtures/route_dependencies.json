@@ -1,0 +1,1928 @@
+{
+ "DELETE /api/v1/accounts/{account_id}": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.get_overlay_db",
+  "app.api.v1.endpoints.accounts.delete_account"
+ ],
+ "DELETE /api/v1/apikeys/{key_id}": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.require_api_token",
+  "app.api.v1.endpoints.api_keys.delete_key"
+ ],
+ "DELETE /api/v1/assets/{asset_id}": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.assets.delete_asset"
+ ],
+ "DELETE /api/v1/assets/{asset_id}/valuations/{valuation_id}": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.assets.delete_valuation"
+ ],
+ "DELETE /api/v1/assistant/conversations/{conversation_id}": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.assistant.delete_conversation"
+ ],
+ "DELETE /api/v1/assistant/memory/{memory_id}": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.assistant.delete_memory"
+ ],
+ "DELETE /api/v1/auth/sessions/{session_id}": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.require_user",
+  "app.api.v1.endpoints.auth._refuse_in_demo",
+  "app.api.v1.endpoints.auth.revoke_one_session"
+ ],
+ "DELETE /api/v1/auth/webauthn/credentials": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.require_user",
+  "app.api.v1.endpoints.auth.webauthn_reset_credentials"
+ ],
+ "DELETE /api/v1/auth/webauthn/credentials/{credential_row_id}": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.require_user",
+  "app.api.v1.endpoints.auth.webauthn_delete_credential"
+ ],
+ "DELETE /api/v1/categories/{category_id}": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.get_overlay_db",
+  "app.api.v1.endpoints.categories.delete_category"
+ ],
+ "DELETE /api/v1/crypto/wallets/{wallet_id}": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.crypto.delete_wallet"
+ ],
+ "DELETE /api/v1/dashboard/recurring/overrides/{key_kind}/{key_value}": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.get_overlay_db",
+  "app.api.v1.endpoints.dashboard.delete_recurring_tab_override"
+ ],
+ "DELETE /api/v1/dashboard/subscriptions/profiles/{key_kind}/{key_value}": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.get_overlay_db",
+  "app.api.v1.endpoints.dashboard.delete_subscription_profile"
+ ],
+ "DELETE /api/v1/investments/{investment_id}": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.investments.delete_investment"
+ ],
+ "DELETE /api/v1/investments/{investment_id}/snapshots/{snapshot_id}": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.investments.delete_snapshot"
+ ],
+ "DELETE /api/v1/milestones/{milestone_id}": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.milestones.delete_milestone"
+ ],
+ "DELETE /api/v1/notifications/channels/{channel_id}": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.notifications.delete_channel"
+ ],
+ "DELETE /api/v1/notifications/subscribe": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.notifications.unsubscribe"
+ ],
+ "DELETE /api/v1/preferences/{key}": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.preferences.clear_preference"
+ ],
+ "DELETE /api/v1/questions/{question_id}/close": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.questions.reopen_question"
+ ],
+ "DELETE /api/v1/reports/archive/{archive_id}": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.reports.delete_report_archive"
+ ],
+ "DELETE /api/v1/reports/subscriptions/{subscription_id}": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.reports.delete_report_subscription"
+ ],
+ "DELETE /api/v1/reports/templates/{template_id}": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.reports.delete_template"
+ ],
+ "DELETE /api/v1/rules/{rule_id}": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.rules.delete_rule"
+ ],
+ "DELETE /api/v1/simplefin": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.simplefin._block_in_demo",
+  "app.api.v1.endpoints.simplefin.disconnect"
+ ],
+ "DELETE /api/v1/sync/disconnect/{session_id}": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.sync._block_in_demo",
+  "app.api.v1.endpoints.sync.disconnect"
+ ],
+ "DELETE /api/v1/system/merchants/aliases/{alias_id}": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.require_api_token",
+  "app.api.v1.endpoints.system._block_in_demo",
+  "app.api.v1.endpoints.system_merchants.delete_merchant_alias"
+ ],
+ "DELETE /api/v1/system/waitlist/{signup_id}": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.require_api_token",
+  "app.api.v1.endpoints.waitlist._landing_on",
+  "app.api.v1.endpoints.waitlist_admin._block_in_cloud",
+  "app.api.v1.endpoints.waitlist_admin.erase_signup"
+ ],
+ "DELETE /api/v1/transactions/attachments/{attachment_id}": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.attachments.delete_attachment_by_id"
+ ],
+ "DELETE /api/v1/transactions/{transaction_id}": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.get_overlay_db",
+  "app.api.v1.endpoints.transactions.delete_manual_transaction"
+ ],
+ "DELETE /api/v1/transactions/{transaction_id}/attachments/{attachment_id}": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.attachments.delete_attachment"
+ ],
+ "DELETE /api/v1/transactions/{transaction_id}/subscription-profile": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.get_overlay_db",
+  "app.api.v1.endpoints.transactions.delete_transaction_subscription_profile"
+ ],
+ "GET /api/cloud/background": [
+  "app.api.v1.endpoints.cloud_status._status_token_only",
+  "app.api.v1.endpoints.cloud_status.background_status"
+ ],
+ "GET /api/scalar": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.main.scalar_docs"
+ ],
+ "GET /api/scalar.js": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.main.scalar_bundle"
+ ],
+ "GET /api/v1/accounts": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.get_overlay_db",
+  "app.api.v1.endpoints.accounts.list_accounts"
+ ],
+ "GET /api/v1/accounts/summary": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.get_overlay_db",
+  "app.api.v1.endpoints.accounts.accounts_summary"
+ ],
+ "GET /api/v1/accounts/{account_id}": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.get_overlay_db",
+  "app.api.v1.endpoints.accounts.get_account"
+ ],
+ "GET /api/v1/accounts/{account_id}/balance-adjustments": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.get_overlay_db",
+  "app.api.v1.endpoints.accounts.list_balance_adjustments"
+ ],
+ "GET /api/v1/accounts/{account_id}/balance-trend": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.get_overlay_db",
+  "app.api.v1.endpoints.accounts.balance_trend"
+ ],
+ "GET /api/v1/accounts/{account_id}/flows": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.get_overlay_db",
+  "app.api.v1.endpoints.accounts.account_flows"
+ ],
+ "GET /api/v1/accounts/{account_id}/movements": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.get_overlay_db",
+  "app.api.v1.endpoints.accounts.list_movements"
+ ],
+ "GET /api/v1/accounts/{account_id}/reconcile": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.get_overlay_db",
+  "app.api.v1.endpoints.accounts.reconcile_account"
+ ],
+ "GET /api/v1/accounts/{account_id}/settlement-candidates": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.get_overlay_db",
+  "app.api.v1.endpoints.accounts.settlement_candidates"
+ ],
+ "GET /api/v1/activity": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.activity.list_activity"
+ ],
+ "GET /api/v1/activity/recent": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.activity.recent_activity"
+ ],
+ "GET /api/v1/apikeys": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.require_api_token",
+  "app.api.v1.endpoints.api_keys.list_keys"
+ ],
+ "GET /api/v1/assets": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.get_overlay_db",
+  "app.api.v1.endpoints.assets.list_assets"
+ ],
+ "GET /api/v1/assets/summary": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.get_overlay_db",
+  "app.api.v1.endpoints.assets.assets_summary"
+ ],
+ "GET /api/v1/assets/{asset_id}/incoming-candidates": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.assets.incoming_candidates"
+ ],
+ "GET /api/v1/assets/{asset_id}/valuations": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.assets.list_valuations"
+ ],
+ "GET /api/v1/assistant/conversations": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.get_overlay_db",
+  "app.api.v1.endpoints.assistant.list_conversations"
+ ],
+ "GET /api/v1/assistant/conversations/{conversation_id}": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.get_overlay_db",
+  "app.api.v1.endpoints.assistant.get_conversation"
+ ],
+ "GET /api/v1/assistant/digest": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.get_overlay_db",
+  "app.api.v1.endpoints.assistant.digest"
+ ],
+ "GET /api/v1/assistant/memory": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.get_overlay_db",
+  "app.api.v1.endpoints.assistant.list_memory"
+ ],
+ "GET /api/v1/assistant/status": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.assistant.status"
+ ],
+ "GET /api/v1/assistant/suggestions": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.get_overlay_db",
+  "app.api.v1.endpoints.assistant.suggestions"
+ ],
+ "GET /api/v1/auth/me": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.require_user",
+  "app.api.v1.endpoints.auth.me"
+ ],
+ "GET /api/v1/auth/recovery-codes": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.require_user",
+  "app.api.v1.endpoints.auth.recovery_codes_status"
+ ],
+ "GET /api/v1/auth/sessions": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.require_user",
+  "app.api.v1.endpoints.auth.list_sessions"
+ ],
+ "GET /api/v1/auth/status": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.auth.auth_status"
+ ],
+ "GET /api/v1/auth/webauthn/credentials": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.require_user",
+  "app.api.v1.endpoints.auth.webauthn_list_credentials"
+ ],
+ "GET /api/v1/budgets/envelopes": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.budgets.get_envelopes"
+ ],
+ "GET /api/v1/budgets/envelopes/auto-assign": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.budgets.envelope_auto_assign_preview"
+ ],
+ "GET /api/v1/budgets/envelopes/close-preview": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.budgets.envelope_close_preview"
+ ],
+ "GET /api/v1/budgets/envelopes/movements": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.budgets.envelope_movements"
+ ],
+ "GET /api/v1/budgets/envelopes/trend": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.budgets.get_envelope_trend"
+ ],
+ "GET /api/v1/budgets/envelopes/unclosed-months": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.budgets.envelope_unclosed_months"
+ ],
+ "GET /api/v1/budgets/plan-suggestions": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.budgets.get_plan_suggestions"
+ ],
+ "GET /api/v1/categories": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.get_overlay_db",
+  "app.api.v1.endpoints.categories.list_categories"
+ ],
+ "GET /api/v1/categories/income-active": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.get_overlay_db",
+  "app.api.v1.endpoints.categories.list_income_active_categories"
+ ],
+ "GET /api/v1/categories/suggest": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.get_overlay_db",
+  "app.api.v1.endpoints.categories.suggest_category"
+ ],
+ "GET /api/v1/categories/usage": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.get_overlay_db",
+  "app.api.v1.endpoints.categories.category_usage"
+ ],
+ "GET /api/v1/categorization/metrics": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.categorization.get_categorization_metrics"
+ ],
+ "GET /api/v1/cloud/erase-request": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.require_api_token",
+  "app.api.v1.endpoints.cloud._cloud_only",
+  "app.api.v1.endpoints.cloud.get_erase_request"
+ ],
+ "GET /api/v1/counterparties/{name:path}": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.counterparties.counterparty_overview"
+ ],
+ "GET /api/v1/crypto/wallets": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.crypto.list_wallets"
+ ],
+ "GET /api/v1/dashboard/alerts": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.get_overlay_db",
+  "app.api.v1.endpoints.dashboard.get_alerts"
+ ],
+ "GET /api/v1/dashboard/annual": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.get_overlay_db",
+  "app.api.v1.endpoints.dashboard_reports.get_annual_report"
+ ],
+ "GET /api/v1/dashboard/cashflow": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.get_overlay_db",
+  "app.api.v1.endpoints.dashboard.get_cashflow"
+ ],
+ "GET /api/v1/dashboard/categories": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.get_overlay_db",
+  "app.api.v1.endpoints.dashboard.get_categories"
+ ],
+ "GET /api/v1/dashboard/category-trend": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.get_overlay_db",
+  "app.api.v1.endpoints.dashboard_trends.get_category_trend"
+ ],
+ "GET /api/v1/dashboard/currency-exposure": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.get_overlay_db",
+  "app.api.v1.endpoints.dashboard_reports.get_currency_exposure"
+ ],
+ "GET /api/v1/dashboard/daily-spend": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.get_overlay_db",
+  "app.api.v1.endpoints.dashboard.get_daily_spend"
+ ],
+ "GET /api/v1/dashboard/export/csv": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.get_overlay_db",
+  "app.api.v1.endpoints.dashboard_reports.export_transactions_csv"
+ ],
+ "GET /api/v1/dashboard/financial-health": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.get_overlay_db",
+  "app.api.v1.endpoints.dashboard.get_financial_health"
+ ],
+ "GET /api/v1/dashboard/first-whole-month": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.get_overlay_db",
+  "app.api.v1.endpoints.dashboard.get_first_whole_month"
+ ],
+ "GET /api/v1/dashboard/forecast": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.get_overlay_db",
+  "app.api.v1.endpoints.dashboard.get_forecast"
+ ],
+ "GET /api/v1/dashboard/income-sources": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.get_overlay_db",
+  "app.api.v1.endpoints.dashboard_trends.income_sources_in_base"
+ ],
+ "GET /api/v1/dashboard/insights": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.get_overlay_db",
+  "app.api.v1.endpoints.dashboard_trends.get_insights"
+ ],
+ "GET /api/v1/dashboard/internal-transfer-reconciliation": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.get_overlay_db",
+  "app.api.v1.endpoints.dashboard.get_internal_transfer_reconciliation"
+ ],
+ "GET /api/v1/dashboard/multi-category-trend": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.get_overlay_db",
+  "app.api.v1.endpoints.dashboard_trends.get_multi_category_trend"
+ ],
+ "GET /api/v1/dashboard/net-worth-entries": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.get_overlay_db",
+  "app.api.v1.endpoints.dashboard_trends.get_net_worth_entries"
+ ],
+ "GET /api/v1/dashboard/net-worth-history": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.get_overlay_db",
+  "app.api.v1.endpoints.dashboard_trends.get_net_worth_history"
+ ],
+ "GET /api/v1/dashboard/networth": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.get_overlay_db",
+  "app.api.v1.endpoints.dashboard.get_networth"
+ ],
+ "GET /api/v1/dashboard/recurring": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.get_overlay_db",
+  "app.api.v1.endpoints.dashboard.get_recurring_expenses"
+ ],
+ "GET /api/v1/dashboard/recurring-income": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.get_overlay_db",
+  "app.api.v1.endpoints.dashboard.get_recurring_income"
+ ],
+ "GET /api/v1/dashboard/safe-to-spend": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.get_overlay_db",
+  "app.api.v1.endpoints.dashboard.get_safe_to_spend"
+ ],
+ "GET /api/v1/dashboard/salary-detection": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.get_overlay_db",
+  "app.api.v1.endpoints.dashboard.get_salary_detection"
+ ],
+ "GET /api/v1/dashboard/salary-periods": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.get_overlay_db",
+  "app.api.v1.endpoints.dashboard.get_salary_periods"
+ ],
+ "GET /api/v1/dashboard/savings-goals": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.get_overlay_db",
+  "app.api.v1.endpoints.dashboard_trends.get_savings_goals"
+ ],
+ "GET /api/v1/dashboard/subscriptions/profiles": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.get_overlay_db",
+  "app.api.v1.endpoints.dashboard.list_subscription_profiles"
+ ],
+ "GET /api/v1/dashboard/subscriptions/profiles/{key_kind}/{key_value}": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.get_overlay_db",
+  "app.api.v1.endpoints.dashboard.get_subscription_profile"
+ ],
+ "GET /api/v1/dashboard/summary": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.get_overlay_db",
+  "app.api.v1.endpoints.dashboard.get_summary"
+ ],
+ "GET /api/v1/duplicate-import": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.duplicate_import.double_import_status"
+ ],
+ "GET /api/v1/first-screen": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.require_user",
+  "app.api.v1.endpoints.first_screen.first_screen"
+ ],
+ "GET /api/v1/insights/month": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.insights_page.read_month"
+ ],
+ "GET /api/v1/insights/slope": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.insights_page.read_slope"
+ ],
+ "GET /api/v1/insights/years": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.insights_page.read_years"
+ ],
+ "GET /api/v1/investments": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.get_overlay_db",
+  "app.api.v1.endpoints.investments.list_investments"
+ ],
+ "GET /api/v1/investments/summary": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.get_overlay_db",
+  "app.api.v1.endpoints.investments.investments_summary"
+ ],
+ "GET /api/v1/investments/{investment_id}/snapshots": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.investments.list_snapshots"
+ ],
+ "GET /api/v1/milestones": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.milestones.list_milestones"
+ ],
+ "GET /api/v1/notifications/channels": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.notifications.list_channels"
+ ],
+ "GET /api/v1/notifications/presets": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.notifications.list_notification_presets"
+ ],
+ "GET /api/v1/notifications/subscriptions": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.notifications.list_subscriptions"
+ ],
+ "GET /api/v1/notifications/vapid-key": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.notifications.get_vapid_key"
+ ],
+ "GET /api/v1/preferences": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.preferences.read_preferences"
+ ],
+ "GET /api/v1/questions": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.questions.read_questions"
+ ],
+ "GET /api/v1/questions/proposals/preview": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.questions.proposals_preview"
+ ],
+ "GET /api/v1/questions/strip": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.questions.read_strip"
+ ],
+ "GET /api/v1/region": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.require_api_token",
+  "app.api.v1.endpoints.region.read_region"
+ ],
+ "GET /api/v1/region/options": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.require_api_token",
+  "app.api.v1.endpoints.region.read_region_options"
+ ],
+ "GET /api/v1/reports/archive": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.reports.list_report_archives"
+ ],
+ "GET /api/v1/reports/archive/{archive_id}/download": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.reports.download_report_archive"
+ ],
+ "GET /api/v1/reports/render-sessions/{session_id}": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.require_api_token",
+  "app.api.v1.endpoints.reports.get_report_render_session"
+ ],
+ "GET /api/v1/reports/subscriptions": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.reports.list_report_subscriptions"
+ ],
+ "GET /api/v1/reports/subscriptions/{subscription_id}/dispatches": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.reports.list_report_subscription_dispatches"
+ ],
+ "GET /api/v1/reports/templates": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.reports.list_templates"
+ ],
+ "GET /api/v1/reports/templates/{template_id}": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.reports.get_template"
+ ],
+ "GET /api/v1/reports/templates/{template_id}/versions": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.reports.list_template_versions"
+ ],
+ "GET /api/v1/rules": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.rules.list_rules"
+ ],
+ "GET /api/v1/simplefin/status": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.simplefin._block_in_demo",
+  "app.api.v1.endpoints.simplefin.get_status"
+ ],
+ "GET /api/v1/sync/callback": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.sync._block_in_demo",
+  "app.api.v1.endpoints.sync.callback"
+ ],
+ "GET /api/v1/sync/connect": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.sync._block_in_demo",
+  "app.api.v1.endpoints.sync._private_key_readable",
+  "app.api.v1.endpoints.sync.connect"
+ ],
+ "GET /api/v1/sync/list-aspsps": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.sync._block_in_demo",
+  "app.api.v1.endpoints.sync._private_key_readable",
+  "app.api.v1.endpoints.sync.list_aspsps"
+ ],
+ "GET /api/v1/sync/list-sessions": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.sync._block_in_demo",
+  "app.api.v1.endpoints.sync.list_sessions"
+ ],
+ "GET /api/v1/sync/status": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.sync._block_in_demo",
+  "app.api.v1.endpoints.sync.get_status"
+ ],
+ "GET /api/v1/system/backup/recovery-key": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.require_api_token",
+  "app.api.v1.endpoints.system._block_in_demo",
+  "app.api.v1.endpoints.system.recovery_key_status"
+ ],
+ "GET /api/v1/system/config": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.require_api_token",
+  "app.api.v1.endpoints.system._block_in_demo",
+  "app.api.v1.endpoints.system.get_system_config"
+ ],
+ "GET /api/v1/system/connection": [
+  "app.api.demo.block_in_demo",
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.require_api_token",
+  "app.api.v1.endpoints.system_connection.get_connection"
+ ],
+ "GET /api/v1/system/export/data": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.require_api_token",
+  "app.api.v1.endpoints.system._block_in_demo",
+  "app.api.v1.endpoints.system.export_data"
+ ],
+ "GET /api/v1/system/fx/rates": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.require_api_token",
+  "app.api.v1.endpoints.system._block_in_demo",
+  "app.api.v1.endpoints.system.get_fx_rates"
+ ],
+ "GET /api/v1/system/health": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.require_api_token",
+  "app.api.v1.endpoints.system._block_in_demo",
+  "app.api.v1.endpoints.system.get_system_health"
+ ],
+ "GET /api/v1/system/integrations": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.require_api_token",
+  "app.api.v1.endpoints.system._block_in_demo",
+  "app.api.v1.endpoints.system.list_integrations"
+ ],
+ "GET /api/v1/system/logpack": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.require_api_token",
+  "app.api.v1.endpoints.system._block_in_demo",
+  "app.api.v1.endpoints.system._operator_actions_only",
+  "app.api.v1.endpoints.system.download_logpack"
+ ],
+ "GET /api/v1/system/logs": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.require_api_token",
+  "app.api.v1.endpoints.system._block_in_demo",
+  "app.api.v1.endpoints.system._operator_actions_only",
+  "app.api.v1.endpoints.system.get_system_logs"
+ ],
+ "GET /api/v1/system/merchants/search": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.require_api_token",
+  "app.api.v1.endpoints.system._block_in_demo",
+  "app.api.v1.endpoints.system_merchants.search_merchants"
+ ],
+ "GET /api/v1/system/merchants/stats": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.require_api_token",
+  "app.api.v1.endpoints.system._block_in_demo",
+  "app.api.v1.endpoints.system_merchants.get_merchant_stats"
+ ],
+ "GET /api/v1/system/ocr/health": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.require_api_token",
+  "app.api.v1.endpoints.system._block_in_demo",
+  "app.api.v1.endpoints.system.get_ocr_health"
+ ],
+ "GET /api/v1/system/update/check": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.require_api_token",
+  "app.api.v1.endpoints.system._block_in_demo",
+  "app.api.v1.endpoints.system._operator_actions_only",
+  "app.api.v1.endpoints.system.check_for_update"
+ ],
+ "GET /api/v1/system/update/status": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.require_api_token",
+  "app.api.v1.endpoints.system._block_in_demo",
+  "app.api.v1.endpoints.system._operator_actions_only",
+  "app.api.v1.endpoints.system.get_update_status"
+ ],
+ "GET /api/v1/system/version": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.require_api_token",
+  "app.api.v1.endpoints.system._block_in_demo",
+  "app.api.v1.endpoints.system.get_version"
+ ],
+ "GET /api/v1/system/waitlist": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.require_api_token",
+  "app.api.v1.endpoints.waitlist._landing_on",
+  "app.api.v1.endpoints.waitlist_admin._block_in_cloud",
+  "app.api.v1.endpoints.waitlist_admin.list_waitlist"
+ ],
+ "GET /api/v1/system/waitlist/export.csv": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.require_api_token",
+  "app.api.v1.endpoints.waitlist._landing_on",
+  "app.api.v1.endpoints.waitlist_admin._block_in_cloud",
+  "app.api.v1.endpoints.waitlist_admin.export_waitlist"
+ ],
+ "GET /api/v1/system/waitlist/unsubscribes": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.require_api_token",
+  "app.api.v1.endpoints.waitlist._landing_on",
+  "app.api.v1.endpoints.waitlist_admin._block_in_cloud",
+  "app.api.v1.endpoints.waitlist_admin.waitlist_unsubscribes"
+ ],
+ "GET /api/v1/tasks": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.tasks.list_tasks"
+ ],
+ "GET /api/v1/tester/export.csv": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.tester.export_file"
+ ],
+ "GET /api/v1/tester/labels.csv": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.tester.labels_file"
+ ],
+ "GET /api/v1/tester/sample": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.tester.read_sample"
+ ],
+ "GET /api/v1/transactions": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.get_overlay_db",
+  "app.api.v1.endpoints.transactions._list_filter_params",
+  "app.api.v1.endpoints.transactions.list_transactions"
+ ],
+ "GET /api/v1/transactions/attachments/inbox": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.attachments.list_unmatched_receipts"
+ ],
+ "GET /api/v1/transactions/attachments/{attachment_id}/file": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.attachments.stream_attachment_file"
+ ],
+ "GET /api/v1/transactions/balance-corrections": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.get_overlay_db",
+  "app.api.v1.endpoints.transaction_list_extras.list_balance_corrections"
+ ],
+ "GET /api/v1/transactions/city-coordinates": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.get_overlay_db",
+  "app.api.v1.endpoints.transactions.city_coordinates"
+ ],
+ "GET /api/v1/transactions/date-range": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.get_overlay_db",
+  "app.api.v1.endpoints.transactions.transactions_date_range"
+ ],
+ "GET /api/v1/transactions/duplicate-suspects": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.get_overlay_db",
+  "app.api.v1.endpoints.transactions.list_duplicate_suspects"
+ ],
+ "GET /api/v1/transactions/export": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.get_overlay_db",
+  "app.api.v1.endpoints.transactions._list_filter_params",
+  "app.api.v1.endpoints.transactions.export_transactions"
+ ],
+ "GET /api/v1/transactions/import/runs": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.get_overlay_db",
+  "app.api.v1.endpoints.import_runs.list_import_runs"
+ ],
+ "GET /api/v1/transactions/suggest": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.get_overlay_db",
+  "app.api.v1.endpoints.transactions.suggest_transactions"
+ ],
+ "GET /api/v1/transactions/summary": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.get_overlay_db",
+  "app.api.v1.endpoints.transactions._list_filter_params",
+  "app.api.v1.endpoints.transactions.transactions_summary"
+ ],
+ "GET /api/v1/transactions/tags": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.get_overlay_db",
+  "app.api.v1.endpoints.transaction_list_extras.list_transaction_tags"
+ ],
+ "GET /api/v1/transactions/{transaction_id}/attachments": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.attachments.list_attachments"
+ ],
+ "GET /api/v1/transactions/{transaction_id}/attachments/{attachment_id}": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.attachments.download_attachment"
+ ],
+ "GET /api/v1/transactions/{transaction_id}/categorization-explain": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.get_overlay_db",
+  "app.api.v1.endpoints.transactions.get_transaction_categorization_explain"
+ ],
+ "GET /api/v1/transactions/{transaction_id}/subscription-profile": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.get_overlay_db",
+  "app.api.v1.endpoints.transactions.get_transaction_subscription_profile"
+ ],
+ "GET /api/v1/transactions/{transaction_id}/transfer-candidates": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.get_overlay_db",
+  "app.api.v1.endpoints.transfer_candidates.list_transfer_candidates"
+ ],
+ "GET /api/v1/waitlist/confirm": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.waitlist._landing_on",
+  "app.api.v1.endpoints.waitlist.confirm_page"
+ ],
+ "GET /api/v1/waitlist/unsubscribe": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.waitlist._landing_on",
+  "app.api.v1.endpoints.waitlist.unsubscribe_page"
+ ],
+ "GET /api/version": [
+  "app.main.build_version"
+ ],
+ "GET /health": [
+  "app.api.deps.get_db",
+  "app.main.health_check"
+ ],
+ "GET /metrics": [
+  "app.api.deps.get_db",
+  "app.main._refresh_bank_sync_freshness",
+  "prometheus_fastapi_instrumentator.instrumentation.PrometheusFastApiInstrumentator.expose.<locals>.metrics"
+ ],
+ "PATCH /api/v1/accounts/{account_id}": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.get_overlay_db",
+  "app.api.v1.endpoints.accounts.update_account"
+ ],
+ "PATCH /api/v1/assets/{asset_id}": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.assets.update_asset"
+ ],
+ "PATCH /api/v1/assets/{asset_id}/valuations/{valuation_id}": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.assets.update_valuation"
+ ],
+ "PATCH /api/v1/assistant/memory/{memory_id}": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.assistant.edit_memory"
+ ],
+ "PATCH /api/v1/categories/{category_id}": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.get_overlay_db",
+  "app.api.v1.endpoints.categories.update_category"
+ ],
+ "PATCH /api/v1/crypto/wallets/{wallet_id}": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.crypto.update_wallet"
+ ],
+ "PATCH /api/v1/investments/{investment_id}": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.investments.update_investment"
+ ],
+ "PATCH /api/v1/investments/{investment_id}/snapshots/{snapshot_id}": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.investments.update_snapshot"
+ ],
+ "PATCH /api/v1/notifications/channels/{channel_id}": [
+  "app.api.demo.block_in_demo",
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.notifications.update_channel"
+ ],
+ "PATCH /api/v1/notifications/subscriptions/{sub_id}": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.notifications.update_subscription"
+ ],
+ "PATCH /api/v1/reports/subscriptions/{subscription_id}": [
+  "app.api.demo.block_in_demo",
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.reports.update_report_subscription"
+ ],
+ "PATCH /api/v1/reports/templates/{template_id}": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.reports.update_template"
+ ],
+ "PATCH /api/v1/rules/{rule_id}": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.rules.update_rule"
+ ],
+ "PATCH /api/v1/system/merchants/aliases/{alias_id}": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.require_api_token",
+  "app.api.v1.endpoints.system._block_in_demo",
+  "app.api.v1.endpoints.system_merchants.patch_merchant_alias"
+ ],
+ "PATCH /api/v1/transactions/{transaction_id}": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.get_overlay_db",
+  "app.api.v1.endpoints.transactions.patch_transaction"
+ ],
+ "POST /api/v1/accounts": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.get_overlay_db",
+  "app.api.v1.endpoints.accounts.create_manual_account"
+ ],
+ "POST /api/v1/accounts/reorder": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.get_overlay_db",
+  "app.api.v1.endpoints.accounts.reorder_accounts"
+ ],
+ "POST /api/v1/accounts/{account_id}/reconcile": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.get_overlay_db",
+  "app.api.v1.endpoints.accounts.apply_reconcile"
+ ],
+ "POST /api/v1/apikeys": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.require_api_token",
+  "app.api.v1.endpoints.api_keys.create_key"
+ ],
+ "POST /api/v1/assets": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.assets.create_asset"
+ ],
+ "POST /api/v1/assets/{asset_id}/valuations": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.assets.add_valuation"
+ ],
+ "POST /api/v1/assistant/act": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.assistant.act"
+ ],
+ "POST /api/v1/assistant/ask": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.get_overlay_db",
+  "app.api.v1.endpoints.assistant.ask"
+ ],
+ "POST /api/v1/assistant/chat": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.get_overlay_db",
+  "app.api.v1.endpoints.assistant.chat"
+ ],
+ "POST /api/v1/assistant/chat/stream": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.get_overlay_db",
+  "app.api.v1.endpoints.assistant.chat_stream"
+ ],
+ "POST /api/v1/assistant/insight-why": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.get_overlay_db",
+  "app.api.v1.endpoints.assistant.explain_insight"
+ ],
+ "POST /api/v1/assistant/memory": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.assistant.add_memory"
+ ],
+ "POST /api/v1/assistant/models": [
+  "app.api.demo.block_in_demo",
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.assistant.models"
+ ],
+ "POST /api/v1/assistant/test": [
+  "app.api.demo.block_in_demo",
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.assistant.test"
+ ],
+ "POST /api/v1/auth/app-lock": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.require_user",
+  "app.api.v1.endpoints.auth.lock_the_app"
+ ],
+ "POST /api/v1/auth/change-password": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.require_user",
+  "app.api.v1.endpoints.auth._refuse_in_demo",
+  "app.api.v1.endpoints.auth.change_password"
+ ],
+ "POST /api/v1/auth/demo-login": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.auth.demo_login"
+ ],
+ "POST /api/v1/auth/login": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.auth.login"
+ ],
+ "POST /api/v1/auth/login/totp": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.auth.login_totp"
+ ],
+ "POST /api/v1/auth/logout": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.auth.logout"
+ ],
+ "POST /api/v1/auth/logout-all": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.require_user",
+  "app.api.v1.endpoints.auth._refuse_in_demo",
+  "app.api.v1.endpoints.auth.logout_all"
+ ],
+ "POST /api/v1/auth/logout-others": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.require_user",
+  "app.api.v1.endpoints.auth._refuse_in_demo",
+  "app.api.v1.endpoints.auth.logout_others"
+ ],
+ "POST /api/v1/auth/password-reset": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.auth._refuse_in_demo",
+  "app.api.v1.endpoints.auth.password_reset"
+ ],
+ "POST /api/v1/auth/password-reset/check": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.auth._refuse_in_demo",
+  "app.api.v1.endpoints.auth.password_reset_check"
+ ],
+ "POST /api/v1/auth/recovery-codes/regenerate": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.require_user",
+  "app.api.v1.endpoints.auth.regenerate_recovery_codes"
+ ],
+ "POST /api/v1/auth/setup": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.auth._refuse_in_demo",
+  "app.api.v1.endpoints.auth._require_the_setup_token",
+  "app.api.v1.endpoints.auth.setup_begin"
+ ],
+ "POST /api/v1/auth/setup/check": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.auth._refuse_in_demo",
+  "app.api.v1.endpoints.auth.setup_check"
+ ],
+ "POST /api/v1/auth/setup/confirm": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.auth._refuse_in_demo",
+  "app.api.v1.endpoints.auth._require_the_setup_token",
+  "app.api.v1.endpoints.auth.setup_confirm"
+ ],
+ "POST /api/v1/auth/totp/re-enroll/begin": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.require_user",
+  "app.api.v1.endpoints.auth.totp_reenroll_begin"
+ ],
+ "POST /api/v1/auth/totp/re-enroll/confirm": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.require_user",
+  "app.api.v1.endpoints.auth.totp_reenroll_confirm"
+ ],
+ "POST /api/v1/auth/webauthn/authenticate/options": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.require_user",
+  "app.api.v1.endpoints.auth.webauthn_authenticate_options"
+ ],
+ "POST /api/v1/auth/webauthn/authenticate/verify": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.require_user",
+  "app.api.v1.endpoints.auth.webauthn_authenticate_verify"
+ ],
+ "POST /api/v1/auth/webauthn/login/options": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.auth.webauthn_login_options"
+ ],
+ "POST /api/v1/auth/webauthn/login/verify": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.auth.webauthn_login_verify"
+ ],
+ "POST /api/v1/auth/webauthn/register/options": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.require_user",
+  "app.api.v1.endpoints.auth.webauthn_register_options"
+ ],
+ "POST /api/v1/auth/webauthn/register/verify": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.require_user",
+  "app.api.v1.endpoints.auth.webauthn_register_verify"
+ ],
+ "POST /api/v1/budgets/envelopes/adjust": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.budgets.adjust_envelope_budget"
+ ],
+ "POST /api/v1/budgets/envelopes/allocate": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.budgets.allocate_envelope_budget"
+ ],
+ "POST /api/v1/budgets/envelopes/auto-assign": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.budgets.envelope_auto_assign"
+ ],
+ "POST /api/v1/budgets/envelopes/close-month": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.budgets.envelope_close_month"
+ ],
+ "POST /api/v1/budgets/envelopes/move": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.budgets.move_envelope_budget"
+ ],
+ "POST /api/v1/budgets/envelopes/reopen-month": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.budgets.envelope_reopen_month"
+ ],
+ "POST /api/v1/categories": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.get_overlay_db",
+  "app.api.v1.endpoints.categories.create_category"
+ ],
+ "POST /api/v1/categories/reorder": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.get_overlay_db",
+  "app.api.v1.endpoints.categories.reorder_categories"
+ ],
+ "POST /api/v1/cloud/erase-request": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.require_api_token",
+  "app.api.v1.endpoints.cloud._cloud_only",
+  "app.api.v1.endpoints.cloud.post_erase_request"
+ ],
+ "POST /api/v1/crypto/wallets": [
+  "app.api.demo.block_in_demo",
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.crypto.create_wallet"
+ ],
+ "POST /api/v1/crypto/wallets/{wallet_id}/sync": [
+  "app.api.demo.block_in_demo",
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.crypto.sync_wallet"
+ ],
+ "POST /api/v1/dashboard/alerts/{alert_id}/ack": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.get_overlay_db",
+  "app.api.v1.endpoints.dashboard.acknowledge_alert"
+ ],
+ "POST /api/v1/dashboard/recurring/pin": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.get_overlay_db",
+  "app.api.v1.endpoints.dashboard.pin_recurring_counterparty"
+ ],
+ "POST /api/v1/duplicate-import/repair": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.duplicate_import.repair_double_import"
+ ],
+ "POST /api/v1/duplicate-import/undo": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.duplicate_import.undo_double_import"
+ ],
+ "POST /api/v1/founding/survey": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.founding.founding_survey"
+ ],
+ "POST /api/v1/investments": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.investments.create_investment"
+ ],
+ "POST /api/v1/investments/{investment_id}/snapshots": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.investments.add_snapshot"
+ ],
+ "POST /api/v1/investments/{investment_id}/upo-import": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.investments.upo_import"
+ ],
+ "POST /api/v1/milestones": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.milestones.create_milestone"
+ ],
+ "POST /api/v1/notifications/channels": [
+  "app.api.demo.block_in_demo",
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.notifications.create_channel"
+ ],
+ "POST /api/v1/notifications/channels/{channel_id}/apply-preset": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.notifications.apply_channel_preset"
+ ],
+ "POST /api/v1/notifications/channels/{channel_id}/test": [
+  "app.api.demo.block_in_demo",
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.notifications.test_channel"
+ ],
+ "POST /api/v1/notifications/push/test": [
+  "app.api.demo.block_in_demo",
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.notifications.test_push_notification"
+ ],
+ "POST /api/v1/notifications/subscribe": [
+  "app.api.demo.block_in_demo",
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.notifications.subscribe"
+ ],
+ "POST /api/v1/questions/proposals/run": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.questions.proposals_run"
+ ],
+ "POST /api/v1/questions/round": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.questions.start_round"
+ ],
+ "POST /api/v1/questions/strip/seen": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.questions.strip_seen"
+ ],
+ "POST /api/v1/questions/{question_id}/close": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.questions.close_question"
+ ],
+ "POST /api/v1/reports/archive/{archive_id}/share": [
+  "app.api.demo.block_in_demo",
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.reports.share_archived_report_pdf"
+ ],
+ "POST /api/v1/reports/drilldown": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.reports.drilldown_template_data"
+ ],
+ "POST /api/v1/reports/export": [
+  "app.api.demo.limit_files_in_demo",
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.reports.export_report_pdf"
+ ],
+ "POST /api/v1/reports/export.xlsx": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.reports.export_report_xlsx"
+ ],
+ "POST /api/v1/reports/preview": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.reports.preview_template"
+ ],
+ "POST /api/v1/reports/share": [
+  "app.api.demo.block_in_demo",
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.reports.share_report_pdf"
+ ],
+ "POST /api/v1/reports/subscriptions": [
+  "app.api.demo.block_in_demo",
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.reports.create_report_subscription"
+ ],
+ "POST /api/v1/reports/subscriptions/{subscription_id}/test": [
+  "app.api.demo.block_in_demo",
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.reports.test_report_subscription_delivery"
+ ],
+ "POST /api/v1/reports/templates": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.reports.create_template"
+ ],
+ "POST /api/v1/reports/templates/{template_id}/lease": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.reports.claim_template_lease"
+ ],
+ "POST /api/v1/reports/templates/{template_id}/render": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.reports.render_template"
+ ],
+ "POST /api/v1/reports/templates/{template_id}/versions": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.reports.create_template_version"
+ ],
+ "POST /api/v1/reports/templates/{template_id}/versions/{version_no}/restore": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.reports.restore_template_version"
+ ],
+ "POST /api/v1/rules": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.rules.create_rule"
+ ],
+ "POST /api/v1/rules/test": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.rules.test_rule"
+ ],
+ "POST /api/v1/simplefin/accounts/{account_id}/link": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.simplefin._block_in_demo",
+  "app.api.v1.endpoints.simplefin.link_account"
+ ],
+ "POST /api/v1/simplefin/connect": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.simplefin._block_in_demo",
+  "app.api.v1.endpoints.simplefin.connect"
+ ],
+ "POST /api/v1/simplefin/sync": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.simplefin._block_in_demo",
+  "app.api.v1.endpoints.simplefin.sync_now"
+ ],
+ "POST /api/v1/sync/bootstrap-category-memory": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.sync._block_in_demo",
+  "app.api.v1.endpoints.sync.bootstrap_category_memory"
+ ],
+ "POST /api/v1/sync/force/{session_id}": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.sync._block_in_demo",
+  "app.api.v1.endpoints.sync.force_sync"
+ ],
+ "POST /api/v1/sync/match-transfers": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.sync._block_in_demo",
+  "app.api.v1.endpoints.sync.run_match_transfers"
+ ],
+ "POST /api/v1/sync/recategorize": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.sync._block_in_demo",
+  "app.api.v1.endpoints.sync.run_recategorize"
+ ],
+ "POST /api/v1/sync/rematch-all": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.sync._block_in_demo",
+  "app.api.v1.endpoints.sync.run_rematch_all"
+ ],
+ "POST /api/v1/sync/trigger": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.sync._block_in_demo",
+  "app.api.v1.endpoints.sync.trigger_sync"
+ ],
+ "POST /api/v1/system/backup": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.require_api_token",
+  "app.api.v1.endpoints.system._block_in_demo",
+  "app.api.v1.endpoints.system.download_backup"
+ ],
+ "POST /api/v1/system/backup/online": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.require_api_token",
+  "app.api.v1.endpoints.system._block_in_demo",
+  "app.api.v1.endpoints.system.download_online_backup"
+ ],
+ "POST /api/v1/system/backup/recovery-key": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.require_api_token",
+  "app.api.v1.endpoints.system._block_in_demo",
+  "app.api.v1.endpoints.system.make_recovery_key"
+ ],
+ "POST /api/v1/system/cert": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.require_api_token",
+  "app.api.v1.endpoints.system._block_in_demo",
+  "app.api.v1.endpoints.system.upload_certificate"
+ ],
+ "POST /api/v1/system/fx/refresh": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.require_api_token",
+  "app.api.v1.endpoints.system._block_in_demo",
+  "app.api.v1.endpoints.system.refresh_fx_rates"
+ ],
+ "POST /api/v1/system/restart": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.require_api_token",
+  "app.api.v1.endpoints.system._block_in_demo",
+  "app.api.v1.endpoints.system._operator_actions_only",
+  "app.api.v1.endpoints.system.restart_backend"
+ ],
+ "POST /api/v1/system/restore": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.require_api_token",
+  "app.api.v1.endpoints.system._block_in_demo",
+  "app.api.v1.endpoints.system.restore_backup"
+ ],
+ "POST /api/v1/system/update/apply": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.require_api_token",
+  "app.api.v1.endpoints.system._block_in_demo",
+  "app.api.v1.endpoints.system._operator_actions_only",
+  "app.api.v1.endpoints.system.apply_update"
+ ],
+ "POST /api/v1/system/vacuum": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.require_api_token",
+  "app.api.v1.endpoints.system._block_in_demo",
+  "app.api.v1.endpoints.system._operator_actions_only",
+  "app.api.v1.endpoints.system.run_vacuum"
+ ],
+ "POST /api/v1/system/waitlist/launch-mail": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.require_api_token",
+  "app.api.v1.endpoints.waitlist._landing_on",
+  "app.api.v1.endpoints.waitlist_admin._block_in_cloud",
+  "app.api.v1.endpoints.waitlist_admin.launch_mail"
+ ],
+ "POST /api/v1/system/waitlist/unsubscribes/lookup": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.require_api_token",
+  "app.api.v1.endpoints.waitlist._landing_on",
+  "app.api.v1.endpoints.waitlist_admin._block_in_cloud",
+  "app.api.v1.endpoints.waitlist_admin.lookup_unsubscribe"
+ ],
+ "POST /api/v1/tasks/{kind}": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.tasks.start_task"
+ ],
+ "POST /api/v1/tester/sample": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.tester.new_sample"
+ ],
+ "POST /api/v1/transactions/attachments": [
+  "app.api.demo.limit_files_in_demo",
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.attachments.upload_attachment"
+ ],
+ "POST /api/v1/transactions/attachments/{attachment_id}/link": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.attachments.link_attachment"
+ ],
+ "POST /api/v1/transactions/attachments/{attachment_id}/rerun-ocr": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.attachments.rerun_attachment_ocr"
+ ],
+ "POST /api/v1/transactions/attachments/{attachment_id}/unlink": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.attachments.unlink_attachment"
+ ],
+ "POST /api/v1/transactions/bulk-categorize": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.get_overlay_db",
+  "app.api.v1.endpoints.transactions.bulk_categorize"
+ ],
+ "POST /api/v1/transactions/bulk-tags": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.get_overlay_db",
+  "app.api.v1.endpoints.transactions.bulk_tags"
+ ],
+ "POST /api/v1/transactions/duplicate-suspects/hide-again": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.get_overlay_db",
+  "app.api.v1.endpoints.transactions.hide_rows_again"
+ ],
+ "POST /api/v1/transactions/duplicate-suspects/merge": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.get_overlay_db",
+  "app.api.v1.endpoints.transactions.merge_duplicate_transactions"
+ ],
+ "POST /api/v1/transactions/duplicate-suspects/unmerge": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.get_overlay_db",
+  "app.api.v1.endpoints.transactions.unmerge_duplicate_transactions"
+ ],
+ "POST /api/v1/transactions/import": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.get_overlay_db",
+  "app.api.v1.endpoints.transactions.import_transactions"
+ ],
+ "POST /api/v1/transactions/import/bank/commit": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.get_overlay_db",
+  "app.api.v1.endpoints.transactions.commit_bank_import"
+ ],
+ "POST /api/v1/transactions/import/bank/preflight": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.get_overlay_db",
+  "app.api.v1.endpoints.transactions.preflight_bank_import"
+ ],
+ "POST /api/v1/transactions/import/bank/start": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.transactions.start_bank_import"
+ ],
+ "POST /api/v1/transactions/import/keys": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.source_keys.write_source_keys"
+ ],
+ "POST /api/v1/transactions/import/keys/plan": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.source_keys.plan_source_keys"
+ ],
+ "POST /api/v1/transactions/import/preview": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.transactions.preview_import"
+ ],
+ "POST /api/v1/transactions/import/runs/{run_id}/undo": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.get_overlay_db",
+  "app.api.v1.endpoints.transactions.undo_import_run"
+ ],
+ "POST /api/v1/transactions/manual": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.get_overlay_db",
+  "app.api.v1.endpoints.transactions.create_manual_transaction"
+ ],
+ "POST /api/v1/transactions/reset-manual-overrides": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.get_overlay_db",
+  "app.api.v1.endpoints.transactions.reset_manual_overrides"
+ ],
+ "POST /api/v1/transactions/{transaction_id}/attachments": [
+  "app.api.demo.limit_files_in_demo",
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.attachments.upload_attachment_for_transaction"
+ ],
+ "POST /api/v1/transactions/{transaction_id}/hide": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.get_overlay_db",
+  "app.api.v1.endpoints.transactions.hide_transaction"
+ ],
+ "POST /api/v1/transactions/{transaction_id}/transfer-partner": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.get_overlay_db",
+  "app.api.v1.endpoints.transactions.link_transfer_partner"
+ ],
+ "POST /api/v1/waitlist/confirm": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.waitlist._landing_on",
+  "app.api.v1.endpoints.waitlist.confirm_signup"
+ ],
+ "POST /api/v1/waitlist/signups": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.waitlist._landing_on",
+  "app.api.v1.endpoints.waitlist.create_waitlist_signup"
+ ],
+ "POST /api/v1/waitlist/unsubscribe": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.waitlist._landing_on",
+  "app.api.v1.endpoints.waitlist.unsubscribe_waitlist"
+ ],
+ "PUT /api/v1/dashboard/recurring/duplicates": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.get_overlay_db",
+  "app.api.v1.endpoints.dashboard.choose_recurring_duplicate"
+ ],
+ "PUT /api/v1/dashboard/recurring/loan-payments/{transaction_id}": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.get_overlay_db",
+  "app.api.v1.endpoints.dashboard.mark_loan_payment"
+ ],
+ "PUT /api/v1/dashboard/recurring/overrides/{key_kind}/{key_value}": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.get_overlay_db",
+  "app.api.v1.endpoints.dashboard.set_recurring_tab_override"
+ ],
+ "PUT /api/v1/dashboard/subscriptions/profiles/{key_kind}/{key_value}": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.get_overlay_db",
+  "app.api.v1.endpoints.dashboard.upsert_subscription_profile"
+ ],
+ "PUT /api/v1/preferences/{key}": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.preferences.write_preference"
+ ],
+ "PUT /api/v1/region": [
+  "app.api.demo.block_in_demo",
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.require_api_token",
+  "app.api.v1.endpoints.region.write_region"
+ ],
+ "PUT /api/v1/system/config": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.require_api_token",
+  "app.api.v1.endpoints.system._block_in_demo",
+  "app.api.v1.endpoints.system.update_system_config"
+ ],
+ "PUT /api/v1/tester/choices/{transaction_id}": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.v1.endpoints.tester.save_choice"
+ ],
+ "PUT /api/v1/transactions/{transaction_id}/subscription-profile": [
+  "app.api.deps.enforce_auth",
+  "app.api.deps.get_db",
+  "app.api.deps.get_overlay_db",
+  "app.api.v1.endpoints.transactions.upsert_transaction_subscription_profile"
+ ]
+}

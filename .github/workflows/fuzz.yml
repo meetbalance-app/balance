@@ -1,0 +1,73 @@
+name: Fuzz (import readers)
+
+# COVERAGE-GUIDED FUZZING OF THE IMPORT READERS (#1754), beside #1696's Hypothesis tests in the
+# normal suite. Atheris (a dev dependency, Linux x86-64 on Python 3.11) runs each reader for a
+# minute, four at a time, every night. An input that breaks the contract — rows, or the reader's own
+# ValueError, never another exception and never an amount that is not a finite number — is kept as
+# an artifact and the run is red. A find becomes an issue of its own, and its input a fixed example
+# in backend/tests/test_import_readers_fuzz.py. The harness: backend/tests/fuzz/fuzz_readers.py.
+
+on:
+  schedule:
+    - cron: "41 2 * * 1" # Mondays 02:41 UTC (weekly since 6 November 2026)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fuzz-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: true
+
+jobs:
+  fuzz:
+    # On a runner slot when CI_SELF_HOSTED is on (schedule and dispatch only; no secret, read token).
+    runs-on: ${{ vars.CI_SELF_HOSTED == 'on' && github.event_name != 'merge_group' && ((github.actor == 'dependabot[bot]' || startsWith(github.head_ref, 'dependabot/') || startsWith(github.ref_name, 'dependabot/') || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository)) && 'ubuntu-24.04' || fromJSON('["self-hosted","linux","x64","balance"]')) || 'ubuntu-24.04' }}
+    timeout-minutes: 20
+    name: Fuzz the import readers
+    steps:
+      - name: Harden the runner (audit egress)
+        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: audit
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+
+      - name: Install uv
+        run: pip install --require-hashes -r .github/requirements/uv.txt
+
+      - name: Install backend deps
+        run: |
+          cd backend
+          uv sync --frozen --extra dev
+
+      - name: Every reader for a minute, four at a time
+        env:
+          # fuzz_readers.py keeps each corpus in a mkdtemp dir: under the job's own temp, not the
+          # /tmp the slots share.
+          TMPDIR: ${{ runner.temp }}
+        run: |
+          mkdir -p fuzz-out
+          printf '%s\n' decode factory camt053 mt940 ofx ing ics abn csv amount date receipt \
+            | xargs -P 4 -I{} sh -c 'mkdir -p fuzz-out/{} && cd fuzz-out/{} \
+                && TARGET={} ../../backend/.venv/bin/python ../../backend/tests/fuzz/fuzz_readers.py \
+                   -max_total_time=60 > run.log 2>&1; echo "$? {}" >> ../status.txt'
+          cat fuzz-out/status.txt
+          if grep -v '^0 ' fuzz-out/status.txt; then
+            echo "::error::a reader broke its contract; the input is in the fuzz-crashes artifact"
+            exit 1
+          fi
+
+      - name: Keep what broke a reader
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: fuzz-crashes
+          path: fuzz-out/
+          retention-days: 30

@@ -1,0 +1,37 @@
+# ZAP baseline rules for .github/workflows/zap-baseline.yml (#1753), read by zap-baseline.py (-c).
+# One rule per line, the fields separated by a tab. A line that starts with # is a comment.
+#
+#   <rule id>  FAIL  (<name>)   the job goes red.
+#   <rule id>  WARN  (<name>)   in the log and the report artifact; the job stays green (-I).
+#   A rule this file does not name is WARN.
+#
+# A choice docs/rules/security.md records is taken out with the place it is recorded beside it:
+#   <rule id>  IGNORE  (<name>)          when it is the whole rule;
+#   <alert reference>  OUTOFSCOPE  .*    when it is one alert of a rule that raises several.
+#     zap-baseline.py turns OUTOFSCOPE into an alert filter (the regex is the URL, .* is every
+#     URL), which matches an alert reference; IGNORE applies to every alert of the rule.
+
+# The classic headers. ZAP's clickjacking rule stands down on a page whose CSP has frame-ancestors,
+# so on the app's pages it goes red only when X-Frame-Options and frame-ancestors are both gone.
+10020	FAIL	(Anti-clickjacking Header)
+10021	FAIL	(X-Content-Type-Options Header Missing)
+
+# docs/rules/security.md, "Frontend headers": default-src, style-src and img-src are deliberately
+# unset (inline style={{...}} is everywhere; map tiles and bank logos load as <img>). Rule 10055
+# (CSP) reports that choice as two alerts: 10055-4 (Wildcard Directive: the directives left
+# without a default-src) and 10055-6 (style-src unsafe-inline). Every other 10055 alert stays WARN.
+10055-4	OUTOFSCOPE	.*
+10055-6	OUTOFSCOPE	.*
+
+# A page on a path with a dot (`/robots.txt`, an unknown `/x.y`) is a document too since G15
+# (#1805): the frontend proxy's matcher skips only the files `public/` serves, by name. The rule
+# that reports a page without a CSP goes red from here on.
+10038	FAIL	(Content Security Policy (CSP) Header Not Set)
+
+# docs/rules/security.md, "Frontend headers" (G17, #1807): the embedder policy is deliberately
+# unset (map tiles and bank logos load as cross-origin <img> without a resource policy of their
+# own), and the opener policy is same-origin-allow-popups (the bank link opens a tab and sets its
+# address). Rule 90004 reports those two choices as alerts 90004-2 and 90004-3; 90004-1 (the
+# resource policy, set) stays WARN.
+90004-2	OUTOFSCOPE	.*
+90004-3	OUTOFSCOPE	.*

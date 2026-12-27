@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- A legal page (#487): built only while PRIVACY_ENABLED is on (src/config.ts, vite.config.ts).
+         Its text is English on every locale until it is translated, so the canonical is the
+         English page, and the page says so in German. -->
+    <link rel="preload" href="/fonts/newsreader-latin-opsz72-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/hanken-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+
+    <title>Datenschutz — Balance</title>
+    <meta name="description" content="Was mit deinen Daten auf dieser Website geschieht. Den Text gibt es vorerst nur auf Englisch." />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://meetbalance.app/privacy/" />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  </head>
+  <body style="background:#f3f0ec; margin:0;">
+    <div id="root"></div>
+    <script type="module" src="/src/legal-main.tsx"></script>
+  </body>
+</html>

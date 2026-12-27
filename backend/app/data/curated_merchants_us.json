@@ -1,0 +1,159 @@
+{
+  "_meta": {
+    "version": "us-v1-2026-10-01",
+    "purpose": "The American curated merchant list (#1798): the national chains an American (and Canadian) ledger meets most, grouped by leaf cat_* id like curated_merchants.json, and seeded beside it on an installation in the United States or Canada (app/core/region.py categorisation_region). A name in both lists files under this list's category there; a Dutch installation never reads this file.",
+    "source": "Written by hand, without any dataset fetched or scraped, from the public rankings of national chains: the National Retail Federation's Top 100 Retailers, the QSR 50 and Technomic Top 500 chain-restaurant rankings, the largest investor-owned electric and gas utilities (Edison Electric Institute members), the national wireless and cable carriers, the largest auto lenders and federal student-loan servicers, the card issuers' payment lines as their statements write them, and the largest Canadian chains. Names were chosen from memory of those lists, not checked line by line against a published copy.",
+    "rules": "Only names a bank line carries as the merchant. A common English word or a first name or surname on its own is left out (Express, Giant, Ross, Progressive, Rogers, Sinclair, Visible): such a chain is listed by its longer form (giant eagle, ross dress for less, progressive ins), or not at all. Names of two letters cannot be aliases. Card-issuer lines are the payment lines (chase credit crd, amex epayment), never the bank's name alone, which a transfer or a mortgage carries too, nor the words every issuer's line holds (card services). A chain whose name is also a surname or a common word stays only where the bank line carries the chain by it (Kroger, Target, Hilton): behind a first name the surname guard refuses it (merchant_lookup.person_surname). Where the word begins other lines too, the lookup reads it only in the chain's own shape (gap: alone, behind a store number or as gap outlet, gap factory, gap kids, never gap insurance; merchant_lookup._FIRST_NAME_BRANDS), and a fare line is listed by its own words (mta subway, since both lists know subway the restaurant) (#2268)."
+  },
+  "cat_groceries": [
+    "Walmart", "Wal-Mart", "Walmart Supercenter", "WM Supercenter", "Walmart.com", "Kroger", "Costco", "Costco Whse", "Sam's Club", "Sams Club",
+    "BJ's Wholesale", "Albertsons", "Safeway", "Vons", "Ralphs", "Fred Meyer", "King Soopers", "Fry's Food", "Smith's Food", "Harris Teeter",
+    "Food Lion", "Stop & Shop", "Hannaford", "Giant Food", "Giant Eagle", "Meijer", "HEB", "H-E-B", "Wegmans", "ShopRite",
+    "Hy-Vee", "WinCo Foods", "Publix", "Winn-Dixie", "Piggly Wiggly", "Jewel-Osco", "Acme Markets", "Shaw's", "Star Market", "Tom Thumb",
+    "Randalls", "Trader Joe's", "Trader Joes", "Trader Joe S", "Whole Foods", "Whole Foods Market", "WFM", "Sprouts", "Sprouts Farmers Market", "Aldi", "Lidl",
+    "Save A Lot", "Grocery Outlet", "Food 4 Less", "Stater Bros", "Ingles", "Tops Markets", "Weis Markets", "Market Basket", "Schnucks", "Dierbergs",
+    "Raley's", "Cub Foods", "Hornbacher's", "Festival Foods", "Woodman's", "Brookshire's", "Lowes Foods", "Fresh Thyme", "Natural Grocers", "The Fresh Market",
+    "Earth Fare", "Instacart", "Shipt", "Amazon Fresh", "FreshDirect", "Imperfect Foods", "Misfits Market", "Thrive Market", "HelloFresh", "Blue Apron",
+    "Factor 75", "Total Wine", "BevMo", "ABC Fine Wine", "Spec's Wine", "Binny's", "7-Eleven", "Loblaws", "No Frills", "Real Canadian Superstore",
+    "Sobeys", "Safeway Canada", "FreshCo", "Food Basics", "Metro Inc", "IGA", "Save-On-Foods", "T&T Supermarket", "Longo's", "Farm Boy",
+    "LCBO", "SAQ", "Wholefds", "Wholefds Mkt"
+  ],
+  "cat_dining": [
+    "McDonald's", "Starbucks", "Dunkin", "Dunkin' Donuts", "Chick-fil-A", "Chipotle", "Taco Bell", "Wendy's", "Burger King", "Subway Restaurant",
+    "Domino's", "Pizza Hut", "Papa John's", "Papa Johns", "Little Caesars", "Panera", "Panera Bread", "Sonic Drive-In", "Arby's", "Jack in the Box",
+    "Popeyes", "KFC", "Five Guys", "Shake Shack", "In-N-Out", "Whataburger", "Culver's", "Raising Cane's", "Wingstop", "Panda Express",
+    "Jersey Mike's", "Jimmy John's", "Firehouse Subs", "Qdoba", "Del Taco", "Carl's Jr", "Hardee's", "Dairy Queen", "Krispy Kreme", "Peet's Coffee",
+    "Dutch Bros", "Caribou Coffee", "Tim Hortons", "Applebee's", "Chili's", "Olive Garden", "Outback Steakhouse", "Texas Roadhouse", "Red Lobster", "IHOP",
+    "Denny's", "Waffle House", "Cracker Barrel", "Buffalo Wild Wings", "Cheesecake Factory", "Red Robin", "LongHorn Steakhouse", "P.F. Chang's", "Bojangles", "Zaxby's",
+    "Sweetgreen", "Cava", "Noodles & Company", "Jamba", "Smoothie King", "Baskin-Robbins", "Cold Stone", "Tropical Smoothie", "El Pollo Loco", "Steak n Shake",
+    "White Castle", "Church's Chicken", "Checkers", "Moe's Southwest", "Potbelly", "Jason's Deli", "McAlister's", "Cinnabon", "Auntie Anne's", "Einstein Bros",
+    "DoorDash", "Uber Eats", "Grubhub", "Postmates", "Caviar", "Toast Tab", "A&W Canada", "Harvey's", "Swiss Chalet", "Second Cup",
+    "SkipTheDishes", "Subway"
+  ],
+  "cat_shopping": [
+    "Target", "Amazon", "Amazon.com", "AMZN Mktp", "Amazon Marketplace", "eBay", "Etsy", "Best Buy", "GameStop", "Micro Center",
+    "Apple Store", "B&H Photo", "Newegg", "Staples", "Office Depot", "OfficeMax", "Barnes & Noble", "Michaels Stores", "Hobby Lobby", "Jo-Ann",
+    "Party City", "Dollar General", "Dollar Tree", "Family Dollar", "Five Below", "Big Lots", "Ollie's Bargain", "Tuesday Morning", "Dick's Sporting Goods", "Academy Sports",
+    "Bass Pro Shops", "Cabela's", "REI", "Scheels", "Big 5 Sporting", "QVC", "HSN", "Wish.com", "Shein", "Temu",
+    "AliExpress", "Overstock", "Canadian Tire", "HomeSense", "Dollarama", "Indigo Books", "London Drugs", "AMZN"
+  ],
+  "cat_clothing": [
+    "Macy's", "Nordstrom", "Nordstrom Rack", "Kohl's", "JCPenney", "JC Penney", "Dillard's", "Belk", "TJ Maxx", "T.J. Maxx",
+    "Marshalls", "Ross Dress for Less", "Ross Stores", "Burlington", "Old Navy", "Gap", "Banana Republic", "Uniqlo", "Forever 21", "American Eagle",
+    "Abercrombie", "Abercrombie & Fitch", "Hollister", "Lululemon", "Foot Locker", "DSW", "Famous Footwear", "Skechers", "Carter's", "The Children's Place",
+    "J.Crew", "Madewell", "Express Clothing", "Ann Taylor", "Talbots", "Chico's", "Lane Bryant", "Torrid", "Zappos", "Saks Fifth Avenue",
+    "Neiman Marcus", "Bloomingdale's", "Lands' End", "L.L.Bean", "Columbia Sportswear", "Under Armour", "Nike", "Adidas", "Hudson's Bay", "TJMaxx"
+  ],
+  "cat_transport": [
+    "Shell", "Shell Oil", "Exxon", "ExxonMobil", "Mobil", "Chevron", "Texaco", "Sunoco", "Marathon Petro", "Speedway",
+    "Valero", "Phillips 66", "Conoco", "Citgo", "Circle K", "RaceTrac", "Murphy USA", "Casey's General", "Love's Travel", "Pilot Travel",
+    "Flying J", "Holiday Stationstores", "Arco", "Gulf Oil", "Maverik", "Costco Gas", "Sam's Club Fuel", "Kroger Fuel", "Petro-Canada", "Esso",
+    "Pioneer Petroleums", "Uber", "Uber Trip", "Lyft", "Amtrak", "Greyhound", "MTA", "MTA Subway", "NYCT Paygo", "Metro Transit", "Caltrain",
+    "WMATA", "SEPTA", "MBTA", "E-ZPass", "EZ Pass", "SunPass", "FasTrak", "TxTag", "Peach Pass", "ParkMobile",
+    "SpotHero", "LAZ Parking", "AutoZone", "O'Reilly Auto", "Advance Auto Parts", "NAPA Auto", "Jiffy Lube", "Valvoline", "Firestone", "Discount Tire",
+    "Pep Boys", "Midas", "Meineke", "Les Schwab", "Mavis Tire", "Goodyear Auto", "Safelite", "ChargePoint", "Electrify America", "EVgo",
+    "Tesla Supercharger", "Presto Card", "Compass Card", "Wawa", "Sheetz", "QuikTrip", "Kwik Trip"
+  ],
+  "cat_health": [
+    "CVS", "CVS Pharmacy", "CVS/Pharmacy", "Walgreens", "Rite Aid", "Duane Reade", "Quest Diagnostics", "Labcorp", "MinuteClinic", "CityMD",
+    "GoodRx", "Express Scripts", "OptumRx", "Capsule Pharmacy", "Walmart Pharmacy", "Kroger Pharmacy", "LensCrafters", "Warby Parker", "Pearle Vision", "Aspen Dental",
+    "Western Dental", "Heartland Dental", "Kaiser Permanente", "One Medical", "Teladoc", "Shoppers Drug Mart", "Jean Coutu", "Pharmaprix", "Rexall"
+  ],
+  "cat_personal_care": [
+    "Ulta", "Ulta Beauty", "Sephora", "Sally Beauty", "Great Clips", "Supercuts", "Sport Clips", "Fantastic Sams", "Bath & Body Works", "European Wax Center",
+    "Massage Envy", "Hand & Stone", "Drybar", "Regis Salon"
+  ],
+  "cat_sport": [
+    "Planet Fitness", "LA Fitness", "24 Hour Fitness", "Anytime Fitness", "Gold's Gym", "Crunch Fitness", "Equinox", "Life Time Fitness", "Orangetheory", "YMCA",
+    "Peloton", "ClassPass", "F45 Training", "CorePower Yoga", "Club Pilates", "GoodLife Fitness"
+  ],
+  "cat_travel": [
+    "Delta Air Lines", "Delta Air", "United Airlines", "American Airlines", "Southwest Airlines", "Southwest Air", "JetBlue", "Alaska Airlines", "Spirit Airlines", "Frontier Airlines",
+    "Hawaiian Airlines", "Allegiant", "Sun Country", "Air Canada", "WestJet", "Porter Airlines", "Marriott", "Hilton", "Hyatt", "Holiday Inn",
+    "IHG Hotels", "Best Western", "Wyndham", "Choice Hotels", "Comfort Inn", "Hampton Inn", "Motel 6", "La Quinta", "Embassy Suites", "Courtyard Marriott",
+    "Airbnb", "Vrbo", "Expedia", "Booking.com", "Hotels.com", "Priceline", "Kayak", "Hertz", "Avis", "Enterprise Rent-A-Car",
+    "Budget Rent A Car", "National Car Rental", "Thrifty Car", "Dollar Rent A Car", "Sixt", "Turo", "Carnival Cruise", "Royal Caribbean", "Norwegian Cruise", "TSA PreCheck",
+    "Clear Secure", "Alamo Rent A Car"
+  ],
+  "cat_other_entertainment": [
+    "AMC Theatres", "AMC Theaters", "Regal Cinemas", "Cinemark", "Fandango", "Ticketmaster", "Live Nation", "StubHub", "SeatGeek", "Eventbrite",
+    "Dave & Buster's", "Topgolf", "Disneyland", "Walt Disney World", "Six Flags", "Cedar Point", "Universal Studios", "SeaWorld", "Chuck E. Cheese", "Main Event",
+    "Cineplex", "Alamo Drafthouse"
+  ],
+  "cat_subscriptions": [
+    "Netflix", "Hulu", "Disney Plus", "Disney+", "HBO Max", "Peacock", "Paramount+", "Paramount Plus", "YouTube TV", "Sling TV",
+    "Fubo", "Philo", "Apple.com/Bill", "Apple Com Bill", "iCloud", "Amazon Prime", "Prime Video", "Audible", "Kindle Unlimited", "SiriusXM",
+    "Sirius XM", "Pandora", "Spotify", "Tidal", "New York Times", "NYTimes", "Wall Street Journal", "Washington Post", "Patreon", "Substack",
+    "Adobe", "Microsoft 365", "Dropbox", "Google One", "Google Storage", "OpenAI", "ChatGPT", "Calm.com", "Headspace", "Noom",
+    "Dollar Shave Club", "Ipsy", "Crave TV"
+  ],
+  "cat_telecom": [
+    "Verizon", "Verizon Wireless", "AT&T", "ATT", "T-Mobile", "Comcast", "Xfinity", "Spectrum", "Charter Communications", "Cox Communications",
+    "Frontier Communications", "Google Fi", "Mint Mobile", "Cricket Wireless", "Metro by T-Mobile", "Boost Mobile", "US Cellular", "Consumer Cellular", "Starlink", "DirecTV",
+    "Dish Network", "CenturyLink", "Windstream", "Mediacom", "Ziply Fiber", "Google Fiber", "HughesNet", "Telus", "Bell Canada", "Fido",
+    "Koodo", "Freedom Mobile", "Videotron", "Shaw Communications", "Rogers Communications", "Rogers Wireless"
+  ],
+  "cat_energy": [
+    "Duke Energy", "Dominion Energy", "Georgia Power", "Alabama Power", "Florida Power & Light", "FPL", "PG&E", "Pacific Gas and Electric", "Southern California Edison", "SoCal Edison",
+    "SoCalGas", "Con Edison", "ConEd", "ComEd", "PSE&G", "National Grid", "Xcel Energy", "Entergy", "AEP", "American Electric Power",
+    "Ameren", "DTE Energy", "Consumers Energy", "Eversource", "PPL Electric", "PECO", "Pepco", "BGE", "Evergy", "CenterPoint Energy",
+    "Atmos Energy", "Piedmont Natural Gas", "NV Energy", "Arizona Public Service", "TXU Energy", "Reliant Energy", "Direct Energy", "Puget Sound Energy", "Portland General Electric", "Rocky Mountain Power",
+    "PacifiCorp", "Idaho Power", "Tampa Electric", "Waste Management", "WM EZPay", "Republic Services", "American Water", "Hydro One", "BC Hydro", "Hydro-Quebec",
+    "Enbridge Gas", "Toronto Hydro", "FortisBC", "ATCO"
+  ],
+  "cat_insurance": [
+    "GEICO", "State Farm", "Allstate", "Liberty Mutual", "Farmers Insurance", "Nationwide", "American Family Insurance", "Erie Insurance", "Lemonade", "Root Insurance",
+    "Hippo Insurance", "USAA Insurance", "MetLife", "Prudential", "New York Life", "Northwestern Mutual", "Aflac", "Blue Cross", "Blue Shield", "BCBS",
+    "Aetna", "Cigna", "UnitedHealthcare", "Humana", "Oscar Health", "Intact Insurance", "Sun Life", "Manulife", "Desjardins Insurance", "Progressive Ins",
+    "Progressive Insurance", "Prog Direct Ins", "Travelers Ins", "Travelers Insurance"
+  ],
+  "cat_home": [
+    "Home Depot", "The Home Depot", "Lowe's", "Lowes", "Menards", "Ace Hardware", "True Value", "Harbor Freight", "Wayfair", "Bed Bath & Beyond",
+    "HomeGoods", "Pottery Barn", "Williams-Sonoma", "Crate & Barrel", "Sherwin-Williams", "Container Store", "IKEA", "Ashley Furniture", "Rooms To Go", "Mattress Firm",
+    "Tractor Supply", "Terminix", "Orkin", "Home Hardware", "Structube"
+  ],
+  "cat_pets": [
+    "Petco", "PetSmart", "Chewy", "Banfield", "VCA Animal", "BarkBox", "Pet Supplies Plus", "Petland", "PetValu"
+  ],
+  "cat_childcare": [
+    "KinderCare", "Bright Horizons", "Primrose School", "Goddard School", "The Learning Experience", "La Petite Academy", "Childtime", "Tutor Time", "Care.com"
+  ],
+  "cat_education": [
+    "Coursera", "Udemy", "MasterClass", "Skillshare", "Duolingo", "Khan Academy", "Chegg", "Rosetta Stone", "Codecademy", "edX"
+  ],
+  "cat_charity": [
+    "American Red Cross", "St. Jude", "United Way", "Habitat for Humanity", "GoFundMe", "Feeding America", "Doctors Without Borders", "ACLU", "Planned Parenthood", "World Wildlife Fund",
+    "UNICEF USA", "Canadian Red Cross", "CanadaHelps"
+  ],
+  "cat_tax": [
+    "IRS", "IRS USATAXPYMT", "US Treasury", "Franchise Tax Bd", "Franchise Tax Board", "NYS DTF", "Canada Revenue Agency", "Receiver General"
+  ],
+  "cat_housing": [
+    "Rocket Mortgage", "Mr. Cooper", "Wells Fargo Home Mortgage", "Chase Mortgage", "PennyMac", "Freedom Mortgage", "Newrez", "Shellpoint", "loanDepot", "Lakeview Loan Servicing",
+    "US Bank Home Mortgage", "Flagstar", "AppFolio", "RentCafe", "Yardi", "Bilt Rent", "Zillow Rent", "Cortland", "Greystar", "Invitation Homes"
+  ],
+  "cat_card_payment": [
+    "Chase Credit Crd", "Chase Card Services", "Amex Epayment", "American Express ACH Pmt", "Citi Autopay", "Citi Card Online", "Citicard", "Capital One Mobile Pmt", "Capital One Online Pmt",
+    "Capital One CRCardPmt", "Discover E-Payment", "Discover Card", "Discover DC Pymnts", "BK of Amer Visa", "Bank of America Credit Card", "WF Credit Card", "Wells Fargo Card", "Applecard GSBank", "Apple Card",
+    "Synchrony Bank Payment", "SYNCB Payment", "Barclaycard US", "US Bank Card Payment", "Credit One Bank", "Milestone Card", "Merrick Bank"
+  ],
+  "cat_card_fees": [],
+  "cat_car_payment": [
+    "Toyota Financial", "Toyota Financial Services", "Toyota Motor Credit", "Honda Financial", "American Honda Finance", "Ford Credit", "Ford Motor Credit", "GM Financial", "Ally Auto", "Nissan Motor Acceptance",
+    "Nissan Finance", "Hyundai Motor Finance", "Kia Motors Finance", "Kia Finance", "Santander Consumer", "Chase Auto", "Capital One Auto", "Westlake Financial", "Credit Acceptance", "Bridgecrest",
+    "Carvana", "BMW Financial", "Mercedes-Benz Financial", "Subaru Motors Finance", "VW Credit", "Lexus Financial", "Mazda Financial", "Exeter Finance", "Tesla Finance"
+  ],
+  "cat_student_loan": [
+    "Nelnet", "Navient", "MOHELA", "Aidvantage", "EdFinancial", "Great Lakes Educational", "Sallie Mae", "College Ave", "Dept Education Student Ln", "NSLSC"
+  ],
+  "cat_savings": [
+    "Vanguard", "Fidelity", "Fidelity Investments", "Charles Schwab", "Schwab Brokerage", "E*Trade", "Etrade", "Merrill Edge", "Merrill Lynch", "TD Ameritrade",
+    "Robinhood", "Acorns", "Betterment", "Wealthfront", "Stash Invest", "Public.com", "Webull", "M1 Finance", "Wealthsimple", "Questrade"
+  ],
+  "cat_retirement": [
+    "Empower Retirement", "Principal Financial", "TIAA", "Voya Financial", "Guideline 401k"
+  ],
+  "cat_hsa": [
+    "HealthEquity", "HSA Bank", "Optum Bank", "Lively HSA", "Further HSA", "HSA Authority"
+  ]
+}

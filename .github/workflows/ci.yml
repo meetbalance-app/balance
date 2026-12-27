@@ -1,0 +1,2329 @@
+name: CI
+
+# SELF-HOSTED FOR NOW: every job below but nine runs on the org's own runner (labels self-hosted,
+# linux, x64, balance; six slots on one VM, BALANCE_CI_SLOT names the slot) to save Actions
+# minutes; the small ones mostly save the minute GitHub rounds each job up to. `scope` runs on a
+# draft, the preflight repo checks and R2 on main receive a secret, and the two secret scans and
+# Semgrep are required security checks (owner and security review, 14 October 2026), and the e2e and
+# frontend joins only read their shards' results and must never wait for a slot (median wait of a
+# small job was 12 minutes, 28 October 2026), so those eight stay on GitHub's runner; the ninth,
+# backend-postgres, needs Docker the slots lack and runs there until CI_DOCKER_LOCAL. The two joins
+# cost at most about 900 billed minutes a week (one minute per run, 301 pull request, 149 merge
+# queue and 8 nightly runs in seven days; less, since cancelled and skipped runs never start them). A Dependabot or fork pull request's own run falls back to ubuntu-24.04. A merge-queue run
+# goes to the runner since 15 October 2026 (the owner): no workflow queues a Dependabot change any
+# more, so a person who read it put every entry there, and six slots carry a queue's entries.
+# OPT-IN, FAIL-CLOSED: only the repo variable CI_SELF_HOSTED set to `on` (any case) sends these
+# jobs to the runner; unset, `off`, misspelt or any other value keeps every job on ubuntu-24.04 (the
+# runner is down, off or suspected). One `runs-on` expression for every self-hosted
+# job, held verbatim by backend/tests/test_self_hosted_jobs_hold_no_secret.py, which also refuses a
+# self-hosted job that references a secret or holds a write permission: the slots run as one user, so
+# a job in one slot can read another's. They move back to GitHub-hosted before the repository goes
+# public: an untrusted pull request must never reach a persistent runner.
+
+on:
+  # WEEKLY AND BY HAND ONLY (owner, 6 November 2026, "BALANCE TURBO MODE"): a pull request, the merge
+  # queue and the push to main are checked by `fast check` (fast.yml) alone; this file's full run
+  # (every job, the whole backend suite under branch coverage and the floor) is the backstop, once a
+  # week and on `workflow_dispatch`. A deploy that follows the app's main reads `main.yml`'s run on
+  # the push to main, not this one. The `pull_request`, `merge_group`
+  # and push branches of `scripts/ci_scope.py` and the jobs' draft guards stay, so a trigger put back
+  # works as before.
+  # Sunday 22:37 UTC: GitHub creates this repository's scheduled runs 5-6 hours after their cron, so
+  # it lands at about 03:30-04:30 on Monday, before the week's pull requests.
+  schedule:
+    - cron: "37 22 * * 0"
+  workflow_dispatch:
+
+# Least-privilege default token for every job. No CI job
+# pushes, comments, or creates releases, so read-only content access is enough; a job that
+# needs more can opt up with its own `permissions:` block.
+permissions:
+  contents: read
+
+# Cancel superseded in-progress runs on the same ref (saves minutes on rapid pushes / PR updates).
+# The night has a group of its own: it must not cancel a push to main, nor be cancelled by one.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}${{ github.event_name == 'schedule' && '-nightly' || '' }}
+  cancel-in-progress: true
+
+env:
+  # No telemetry (#1961, #2121): `next build` reports usage to Vercel unless this is set.
+  NEXT_TELEMETRY_DISABLED: "1"
+
+jobs:
+  # WHAT THIS EVENT NEEDS (#1854). `scripts/ci_scope.py` answers `light`, `tests`, `heavy` and `r2`:
+  # a push to main whose tree a pull request already passed here (a `success` run that left the
+  # `tested-tree` artefact below) runs nothing, or only R2 when that run had no wordlist (#1996),
+  # and a change made of Markdown files only runs no heavy job (about forty tests read a document,
+  # so the suites still run). Beside them it answers per area (`frontend`, `landing`, `app` for the
+  # E2E suite, `migrations`, `drill`): on a pull request or in a merge group an area runs unless
+  # every changed path is on its list of what cannot reach it and none is protected. Every job below reads the answer FAIL-CLOSED: it is skipped only when
+  # this job SUCCEEDED and said so, so a broken scope runs everything. A job skipped by its
+  # condition reports success to the ruleset, which is what lets a required check stand when there
+  # is nothing to measure.
+  # THE BACKEND SUITE (#2305): a pull request runs the test files its change can reach
+  # (`scripts/backend_test_select.py`, fail-closed to the whole suite) without coverage, as
+  # `matrix` shards of the `files` it lists; a merge group runs the selection of its combined diff
+  # without coverage, whole on a protected path or an unknown diff; either leaves the CI-tooling
+  # tests out (`skip`, scripts/ci_tooling_tests.json) unless it changes CI tooling or its
+  # diff or selection is in doubt;
+  # the night, a push to main whose tree no pull request or merge group passed, and every doubt
+  # run the whole suite under coverage with the floor; a push of a tree already passed runs none.
+  # A draft runs `scope` and little else (#2383): a job with a secret, a write permission or our own
+  # runner carries `github.event.pull_request.draft != true` as one `&&` term of its `if`, never
+  # beside a top-level `||`, since a draft runs code nobody has reviewed yet (the balance-devtools
+  # lane reads exactly that form). The jobs bound for the self-hosted runner (#2386) and the
+  # `backend` and `e2e` aggregators carry it too. The guard is true on every other event and on
+  # `ready_for_review`.
+  scope:
+    runs-on: ubuntu-latest
+    # The backend selection reads the whole tree: about 20 s on the dev box.
+    timeout-minutes: 10
+    name: Scope
+    permissions:
+      contents: read
+      actions: read
+      # the pull request's events (a base that changed proves nothing) and its branch's pull
+      # requests, closed ones too (rule 4a)
+      pull-requests: read
+    outputs:
+      light: ${{ steps.scope.outputs.light }}
+      tests: ${{ steps.scope.outputs.tests }}
+      heavy: ${{ steps.scope.outputs.heavy }}
+      r2: ${{ steps.scope.outputs.r2 }}
+      backend: ${{ steps.scope.outputs.backend }}
+      cover: ${{ steps.scope.outputs.cover }}
+      pick: ${{ steps.scope.outputs.pick }}
+      # What a change can reach, per area (scripts/ci_scope.py, UNREACHED): fail-closed.
+      frontend: ${{ steps.scope.outputs.frontend }}
+      landing: ${{ steps.scope.outputs.landing }}
+      app: ${{ steps.scope.outputs.app }}
+      migrations: ${{ steps.scope.outputs.migrations }}
+      drill: ${{ steps.scope.outputs.drill }}
+      matrix: ${{ steps.scope.outputs.matrix }}
+      files: ${{ steps.scope.outputs.files }}
+      skip: ${{ steps.scope.outputs.skip }}
+      tree: ${{ steps.scope.outputs.tree }}
+      # Whether `backend-postgres` runs (scripts/ci_postgres_scope.py, within `backend`'s answer).
+      postgres: ${{ steps.postgres.outputs.postgres }}
+    steps:
+      - name: Harden the runner (audit egress)
+        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: audit
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The first parent: the diff a pull request's change is read from. In the queue the diff
+          # starts where HEAD leaves main (MERGE_GROUP_BASE_REF, fetched with this checkout's
+          # read-only token): the queue builds at most five entries, so ten commits reach it. A
+          # fetch or a merge base that fails runs every area and the whole backend suite. Rule 4a
+          # fetches the entry's `refs/pull/<N>/head` with the same token; a fetch that fails
+          # there reads the group against main.
+          fetch-depth: 10
+      - name: What this event needs
+        id: scope
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PUSH_BEFORE: ${{ github.event.before }}
+          PR_DRAFT: ${{ github.event.pull_request.draft }}
+          MERGE_GROUP_BASE_REF: ${{ github.event.merge_group.base_ref }}
+        run: python3 -I scripts/ci_scope.py ci
+      - name: Whether this event needs the PostgreSQL job
+        id: postgres
+        env:
+          BACKEND: ${{ steps.scope.outputs.backend }}
+          PR_DRAFT: ${{ github.event.pull_request.draft }}
+          MERGE_GROUP_BASE_REF: ${{ github.event.merge_group.base_ref }}
+        run: python3 -I scripts/ci_postgres_scope.py
+      # THE TREE THIS RUN TESTS, for the push to main after the merge. Left here, at the start, and
+      # counted there only when this whole run concluded `success` — which is every job, so no job
+      # of its own has to wait for them all. A marker that fails to upload costs main a full run,
+      # not this one its green; a re-run overwrites its own. A draft's run tested nothing and
+      # leaves none; a merge group's run leaves one like a pull request's (#2305).
+      - name: Leave the tree for the push to main
+        if: (github.event_name == 'pull_request' && !github.event.pull_request.draft) || github.event_name == 'merge_group'
+        continue-on-error: true
+        id: leave
+        env:
+          TREE: ${{ steps.scope.outputs.tree }}
+          NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          echo "$TREE" > tested-tree.txt
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            echo "proof=proven-pull-ci-$NUMBER-$(git rev-parse --verify 'HEAD^1')-$TREE" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Upload the tree
+        if: (github.event_name == 'pull_request' && !github.event.pull_request.draft) || github.event_name == 'merge_group'
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tested-tree-ci-${{ steps.scope.outputs.tree }}
+          path: tested-tree.txt
+          retention-days: 7
+          overwrite: true
+      # RULE 4a's PROOF (#2488): the pull request and the base this run merged onto, named now. A
+      # queue entry reads its tree from this run only when both still hold (scripts/ci_scope.py).
+      - name: Upload the pull request and base the tree was tested on
+        if: github.event_name == 'pull_request' && !github.event.pull_request.draft && steps.leave.outputs.proof != ''
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ steps.leave.outputs.proof }}
+          path: tested-tree.txt
+          retention-days: 7
+          overwrite: true
+
+  secret-pattern-scan:
+    needs: [scope]
+    if: ${{ !cancelled() && (needs.scope.result != 'success' || needs.scope.outputs.light == 'true') }}
+    # GITHUB-HOSTED ON PURPOSE: a required security check (the owner and the security review,
+    # 14 October 2026). The runner's slots run as one user and keep their home and tools between
+    # jobs, so a job in another slot could change what this one runs and turn its verdict green.
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    name: Secret pattern scan
+    steps:
+      - name: Harden the runner (audit egress)
+        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: audit
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Scan tracked files for secret patterns
+        run: python3 scripts/scan_secret_patterns.py
+
+  # THE PROJECT'S OWN SEMGREP RULES, NOT THE REGISTRY'S (#1755). `.semgrep/balance.yml` holds
+  # conventions the docs state — the reader's day, no value written into SQL, no bare `fetch` —
+  # and each finding names where its rule is stated. The registry sets took 520 s on this tree and
+  # found nothing real; these take seconds. `--error` fails the job on any finding; nothing is
+  # uploaded, code scanning stays CodeQL's. Semgrep is not a dependency of the app: it and every
+  # package it pulls in are pinned by hash in `.github/requirements/semgrep.txt`. Metrics and the
+  # version check are off, so the run sends nothing to Semgrep.
+  semgrep:
+    needs: [scope]
+    if: ${{ !cancelled() && (needs.scope.result != 'success' || needs.scope.outputs.heavy == 'true') }}
+    # GITHUB-HOSTED ON PURPOSE: a required security check (the owner and the security review,
+    # 14 October 2026). The runner's slots run as one user and keep their home and tools between
+    # jobs, so a job in another slot could change what this one runs and turn its verdict green.
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    name: Semgrep (project rules)
+    steps:
+      - name: Harden the runner (audit egress)
+        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: audit
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+
+      - name: Install Semgrep (pinned by hash)
+        run: pip install --require-hashes -r .github/requirements/semgrep.txt
+
+      - name: The project's conventions hold (.semgrep/)
+        run: semgrep scan --config .semgrep/ --metrics off --disable-version-check --error
+
+      # Each rule finds the cases its test file marks, and only those (#1995): the SQL rule had
+      # missed `q = f"…"; text(q)` with every scan green. Run from inside the directory, because the
+      # test mode walks no directory whose name starts with a dot.
+      - name: Each project rule finds what its test file marks
+        working-directory: .semgrep
+        run: semgrep --test --metrics off --disable-version-check .
+
+  # The pull request body's checks run in fast.yml's `fast check`, which hears `edited` (#544: a
+  # check that reads the body must see the body being corrected); this file has no pull request
+  # trigger any more.
+
+  # Repo-level release_preflight.sh gates that need no toolchain — mirrored here so they are
+  # enforced server-side, not only in the bypassable local hook.
+  # The heavier preflight gates (ruff/mypy/pytest+cov/build/OpenAPI/api-docs/knip)
+  # already run in the backend/frontend jobs above; dependency CVE audit runs in dependency-audit.yml.
+  preflight-repo-checks:
+    needs: [scope]
+    if: ${{ github.event.pull_request.draft != true && !cancelled() && (needs.scope.result != 'success' || needs.scope.outputs.light == 'true') }}
+    # GITHUB-HOSTED ON PURPOSE: this job receives the PUBLIC_TREE_WORDLIST secret, and the
+    # self-hosted runner's slots run as one user, so a job in another slot could read it.
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    name: Preflight repo checks (installer + systemd)
+    steps:
+      - name: Harden the runner (audit egress)
+        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: audit
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Full history: the public-tree commit-message scan below needs the PR base commit,
+          # which a shallow (depth-1) checkout does not fetch.
+          fetch-depth: 0
+
+      - name: Served installer matches canonical install.sh
+        run: |
+          if ! diff -q install.sh landing/public/install.sh >/dev/null 2>&1; then
+            echo "ERROR: landing/public/install.sh differs from (or doesn't resolve to) install.sh"
+            echo "       The served installer (meetbalance.app/install.sh) would lag the repo."
+            echo "       Fix: ln -sf ../../install.sh landing/public/install.sh"
+            exit 1
+          fi
+          echo "served installer matches canonical ✓"
+
+      - name: No hardcoded invented hosts / private IPs
+        run: python3 scripts/check_no_hardcoded_hosts.py
+
+      - name: Nothing of the hosting side in this tree
+        run: python3 scripts/check_no_cloud_files.py
+
+      - name: Systemd unit hardening
+        run: python3 scripts/check_systemd_hardening.py
+
+      # The tree half of the attribution gate. The pull request's own words are checked in
+      # fast.yml's `fast check`, which hears `edited`; this catches a footer written into a tracked
+      # FILE, which no body check would ever see.
+      - name: Nothing in the tree credits a tool
+        run: python3 scripts/check_no_ai_attribution.py --tree
+
+      - name: Expand-only migrations
+        run: python3 scripts/check_migration_expand_only.py
+
+      # Two link gates the owner asked for on 19 September 2026. Both read the tree only: a link
+      # into the help must name a page and a heading the corpus has; a link into the settings must
+      # name a topic the register has (or a legacy anchor the redirect resolves).
+      - name: Every link into the help lands on a page and a heading that exist
+        run: python3 scripts/check_help_links.py
+
+      - name: Every link into the settings names a topic that exists
+        run: python3 scripts/check_settings_links.py
+
+      # #1799: the installation's timezone is a setting; a fixed zone in code is refused.
+      - name: No fixed timezone in code but the setting's default
+        run: python3 scripts/check_fixed_zone.py
+
+      - name: Mypy override ratchet (the module:code list may only shrink)
+        run: python3 scripts/check_mypy_overrides.py
+
+      - name: Suppressions say why (the list without a reason may only shrink)
+        run: python3 scripts/check_suppression_reasons.py
+
+      # HERE AND NOT ONLY IN THE LOCAL PREFLIGHT, because the drift this catches is CREATED by a
+      # merge and PAID FOR by whoever pushes next. `backend/uv.lock` moves in a Dependabot PR that
+      # never runs the local gate; the `ruff-pre-commit` rev stays put; the pull request goes green
+      # and merges itself. The next contributor's pre-push gate is then red about a bump they had
+      # no part in. Running it on the pull request puts the failure where somebody can act on it —
+      # the fix is one line in `.pre-commit-config.yaml`, in that same PR.
+      #
+      # It costs a ruff bump its auto-merge, which is the honest price: a ruff version is the rule
+      # set two tools enforce, so it is not a pure dependency bump.
+      - name: Pre-commit hooks match preflight (counterpart + ruff version)
+        run: python3 scripts/check_precommit_parity.py
+
+      # Same reasoning as the step above: a pull request can move the installer's floor or a
+      # workflow pin on its own, and the six places that carry the Node major cannot see each
+      # other. Failing here puts it in front of whoever moved one of them.
+      - name: CI runs the Node the installer demands
+        run: python3 scripts/check_node_floor.py
+
+      - name: Claude STOP-guard hooks behave (deny writes, allow reads)
+        run: python3 .claude/hooks/test_guard_protected_paths_bash.py
+
+      - name: STOP guard reads install.sh within its bound (#2325)
+        run: python3 scripts/check_guard_script_readings.py
+
+      - name: Claude protected-path notice reaches the model
+        run: python3 .claude/hooks/test_notice_protected_changed.py
+
+      - name: Coverage-floor ratchet (floors may only rise)
+        run: python3 scripts/check_coverage_floor.py
+
+      - name: Comment-share ceiling (the share of comment lines may only fall)
+        run: python3 scripts/check_comment_share.py
+
+      # The two counts of the exact-money build (#1845, ADR-0045), in report mode: each only falls.
+      - name: No float on a money path (the count may only fall)
+        run: python3 scripts/check_money_float.py
+
+      - name: The base currency is read, not assumed (the count may only fall)
+        run: python3 scripts/check_base_currency_read.py
+
+      # R2'S WORDLIST IS NOT IN THE TREE (#1571): a list of what must never be published cannot be
+      # published with its checker. CI gets it from a repository secret, written OUTSIDE the
+      # checkout; both checker steps below read it through PUBLIC_TREE_WORDLIST. Without the
+      # secret the checker says "R2 NOT CHECKED" and fails (#1734) — except on a pull request from
+      # a fork and a Dependabot run, which never receive the secret and pass with a warning. Such a
+      # run leaves no `r2-checked` marker, so the push to main runs R2 in `r2-on-main` (#1996).
+      - name: R2 wordlist from the repository secret (#1571)
+        id: r2
+        env:
+          WORDLIST_TEXT: ${{ secrets.PUBLIC_TREE_WORDLIST }}
+        run: |
+          if [ -z "$WORDLIST_TEXT" ]; then
+            echo "::warning title=R2 not checked::the PUBLIC_TREE_WORDLIST secret is not set"
+            exit 0
+          fi
+          printf '%s\n' "$WORDLIST_TEXT" > "$RUNNER_TEMP/public-tree-wordlist.txt"
+          echo "PUBLIC_TREE_WORDLIST=$RUNNER_TEMP/public-tree-wordlist.txt" >> "$GITHUB_ENV"
+          echo "checked=true" >> "$GITHUB_OUTPUT"
+
+      - name: Tree is safe to publish (private paths / internal names / LICENSE)
+        run: python3 scripts/check_public_tree.py
+
+      # R2 PASSED WITH THE WORDLIST, for the push to main after the merge; counted there only when
+      # the whole run concluded `success`, like the tree the scope job leaves. Written outside the
+      # checkout, which the steps below read.
+      - name: Leave the R2 marker for the push to main
+        if: (github.event_name == 'pull_request' || github.event_name == 'merge_group') && steps.r2.outputs.checked == 'true'
+        continue-on-error: true
+        env:
+          TREE: ${{ needs.scope.outputs.tree }}
+        run: echo "$TREE" > "$RUNNER_TEMP/r2-checked.txt"
+      - name: Upload the R2 marker
+        if: (github.event_name == 'pull_request' || github.event_name == 'merge_group') && steps.r2.outputs.checked == 'true'
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: r2-checked-ci-${{ needs.scope.outputs.tree }}
+          path: ${{ runner.temp }}/r2-checked.txt
+          retention-days: 7
+          overwrite: true
+
+      - name: Doc commands resolve
+        run: python3 scripts/check_doc_commands.py
+
+      - name: Doc paths tracked
+        run: python3 scripts/check_doc_paths.py
+
+      - name: Manifest ships what it advertises
+        run: python3 scripts/check_manifest_assets.py
+
+      - name: Deploy deletions hold no tracked file
+        run: python3 scripts/check_deploy_deletions_untracked.py
+
+      - name: The install one-liner is one command (landing and docs)
+        run: python3 scripts/check_install_oneliner.py
+
+      - name: Operator scripts reachable (nothing ships as a repair nobody runs)
+        run: python3 scripts/check_scripts_reachable.py
+
+      - name: E2E harness leaves no feature on with its secret blank
+        run: python3 scripts/check_e2e_isolation.py
+
+      - name: No E2E test asks for more waiting than its timeout allows
+        run: npm run --silent e2e:budget
+        working-directory: frontend
+
+      - name: Every backend trace step resolves to a sentence
+        run: npm run --silent figures:steps
+        working-directory: frontend
+
+      - name: Doc claims hold
+        run: python3 scripts/check_docs_claims.py
+
+      - name: Workflow path filters live (no dead paths filter silently disabling a workflow)
+        run: python3 scripts/check_workflow_path_filters.py
+
+      - name: No write token beside outside code, uv pinned to one version, no download before its upload (#1366)
+        run: python3 scripts/check_workflow_hardening.py
+
+      # Commit messages are public history too, and no file-level gate can see them. base..head is
+      # exactly the PR's own commits; the checker skips cleanly if git cannot resolve the range.
+      # It reads each commit's author and committer too (#1571). The co-author line GitHub adds
+      # at a squash merge does not exist yet here; ci-health reads main for it the day after.
+      - name: No internal names in PR commit messages, authors or committers
+        if: github.event_name == 'pull_request'
+        run: python3 scripts/check_public_tree.py --commit-range "${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}"
+
+  # R2 ON MAIN WHEN THE PULL REQUEST COULD NOT CHECK IT (#1996). A run from a fork or Dependabot
+  # passes R2 without the wordlist and still leaves its tree, so the push to main runs no other
+  # job; `scope` answers `r2` when no `r2-checked` marker stands beside that tree. The commit
+  # messages are read with the wordlist by ci-health's nightly sweep of main.
+  r2-on-main:
+    needs: [scope]
+    if: ${{ github.event.pull_request.draft != true && !cancelled() && (needs.scope.result != 'success' || needs.scope.outputs.r2 == 'true') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    name: R2 on main (a pull request that ran without the wordlist)
+    steps:
+      - name: Harden the runner (audit egress)
+        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: audit
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: R2 wordlist from the repository secret (#1571)
+        id: r2
+        env:
+          WORDLIST_TEXT: ${{ secrets.PUBLIC_TREE_WORDLIST }}
+        run: |
+          if [ -z "$WORDLIST_TEXT" ]; then
+            echo "::warning title=R2 not checked::the PUBLIC_TREE_WORDLIST secret is not set"
+            exit 0
+          fi
+          printf '%s\n' "$WORDLIST_TEXT" > "$RUNNER_TEMP/public-tree-wordlist.txt"
+          echo "PUBLIC_TREE_WORDLIST=$RUNNER_TEMP/public-tree-wordlist.txt" >> "$GITHUB_ENV"
+          echo "checked=true" >> "$GITHUB_OUTPUT"
+
+      - name: Tree is safe to publish (private paths / internal names / LICENSE)
+        run: python3 scripts/check_public_tree.py
+
+  # ITS OWN JOB, WITH WHAT IT READS INSTALLED (#1365). The licence gate reads the installed tree,
+  # not the manifests; in the repo-checks job above there was no venv and no node_modules, and it
+  # printed "0 installed packages checked … OK" on every run while Dependabot's auto-merge leaned
+  # on it. It now installs all three parts first and fails on a part it could not count.
+  dependency-licences:
+    needs: [scope]
+    if: ${{ github.event.pull_request.draft != true && !cancelled() && (needs.scope.result != 'success' || needs.scope.outputs.heavy == 'true') }}
+    name: Dependency licences (installed tree)
+    runs-on: ${{ vars.CI_SELF_HOSTED == 'on' && github.event_name != 'merge_group' && ((github.actor == 'dependabot[bot]' || startsWith(github.head_ref, 'dependabot/') || startsWith(github.ref_name, 'dependabot/') || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository)) && 'ubuntu-24.04' || (vars.CI_FAST_POOL == 'on' && fromJSON('["self-hosted","linux","x64","balance-fast"]') || fromJSON('["self-hosted","linux","x64","balance"]'))) || 'ubuntu-24.04' }}
+    timeout-minutes: 6
+    steps:
+      - name: Harden the runner (audit egress)
+        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: audit
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+
+      - name: Install uv
+        run: pip install --require-hashes -r .github/requirements/uv.txt
+
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
+
+      # `--ignore-scripts`: the gate reads each package's own metadata; nothing needs to run.
+      - name: Install backend, frontend and landing
+        run: |
+          (cd backend && uv sync --frozen --extra dev)
+          (cd frontend && npm ci --ignore-scripts --no-audit --no-fund)
+          (cd landing && npm ci --ignore-scripts --no-audit --no-fund)
+
+      - name: Dependency licences are redistributable under AGPL-3.0
+        run: python3 scripts/check_dependency_licenses.py
+
+  # THE BACKEND, SPLIT — 14 September 2026 (the frontend was split too until #2297). Its pytest ran
+  # SERIALLY on CI at 351 s and at 223 s on four workers: the runner is 2.3× slower per core than
+  # the dev box (95 s there, same flags), and the database is in memory, so there is nothing to
+  # cache away. The suite runs as FOUR shards (eight from 5 to 11 October 2026; `backend-test`
+  # says why it went back), split by MEASURED test time
+  # (`backend/scripts/shard_tests.py` reads `tests/shard-weights.json`; every third file by name
+  # gave 100/144/124 s and then 176/174/219 s, because one file carries 33 s and most carry under
+  # one) — four workers each, writing one coverage data file apiece; `backend`, the name the
+  # ruleset requires, combines them and holds the floor (`fail_under` in pyproject) over the
+  # whole. The static checks run beside the shards. Nothing is dropped, and `backend` fails
+  # itself when any job it needs did not pass, for the reason written at `frontend`.
+  backend-static:
+    needs: [scope]
+    if: ${{ github.event.pull_request.draft != true && !cancelled() && (needs.scope.result != 'success' || needs.scope.outputs.tests == 'true') }}
+    name: "backend: ruff, mypy, snapshot, docs"
+    runs-on: ${{ vars.CI_SELF_HOSTED == 'on' && github.event_name != 'merge_group' && ((github.actor == 'dependabot[bot]' || startsWith(github.head_ref, 'dependabot/') || startsWith(github.ref_name, 'dependabot/') || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository)) && 'ubuntu-24.04' || fromJSON('["self-hosted","linux","x64","balance"]')) || 'ubuntu-24.04' }}
+    timeout-minutes: 15
+    steps:
+      - name: Harden the runner (audit egress)
+        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: audit
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Full history: the pytest suite reads old commits — `git show 72704d5e~1:…` in
+          # test_check_i18n_variant_siblings.py — and at depth 1 those tests skipped on every
+          # run, so a green job said nothing about what it had not measured (#705).
+          fetch-depth: 0
+
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+
+      - name: Install uv
+        run: pip install --require-hashes -r .github/requirements/uv.txt
+
+      - name: Install backend deps
+        run: |
+          cd backend
+          uv sync --frozen --extra dev
+
+      - name: Ruff
+        run: |
+          cd backend
+          uv run ruff check .
+
+      - name: Mypy
+        run: |
+          cd backend
+          uv run mypy app
+
+      # vulture runs pinned through uvx, which the uv install above brings (#1560).
+      - name: Dead code in backend/app (vulture)
+        run: python3 scripts/check_dead_code.py
+
+      # A rollback expires EVERY instance in the session (expire_on_commit=False only governs
+      # the commit), so an ORM attribute read after a SKIPPED best-effort write is IO on an
+      # async session and 500s. Bitten three times: #403's auth touch, #421's envelope board
+      # and categorization policy. Re-runs the covering tests with every such commit forced to
+      # skip, so the defect raises on its own instead of being guessed at statically.
+      - name: Read-before-write (best-effort commits)
+        run: uv run --project backend python scripts/check_read_before_write.py
+
+      - name: Demo seed builds a tree the API would accept
+        run: uv run --project backend python backend/scripts/check_demo_category_tree.py
+
+      # From the preflight (#1367): it needs the backend venv, which this job has, and the
+      # settings the backend refuses to start without — on a box they come from backend/.env,
+      # here from the same dummies the OpenAPI step below uses.
+      - name: "demo fills every screen a visitor can reach"
+        run: |
+          cd backend
+          ENABLE_BANKING_APP_ID=ci-openapi-dummy \
+          SECRET_KEY=ci-openapi-secret-key-0123456789abcdef \
+          ENVIRONMENT=development \
+          uv run --no-sync python scripts/check_demo_completeness.py
+
+      - name: OpenAPI snapshot drift
+        run: |
+          cd backend
+          ENABLE_BANKING_APP_ID=ci-openapi-dummy \
+          SECRET_KEY=ci-openapi-secret-key-0123456789abcdef \
+          ENVIRONMENT=development \
+          uv run python scripts/export_openapi_snapshot.py --check
+
+      # Mirrors release_preflight.sh so the API-docs gates are enforced server-side, not
+      # only in the bypassable local hook.
+      - name: API docs completeness
+        run: |
+          cd backend
+          ENABLE_BANKING_APP_ID=ci-openapi-dummy \
+          SECRET_KEY=ci-openapi-secret-key-0123456789abcdef \
+          ENVIRONMENT=development \
+          uv run python scripts/check_api_docs.py
+
+      - name: English-only backend source
+        run: |
+          cd backend
+          ENABLE_BANKING_APP_ID=ci-openapi-dummy \
+          SECRET_KEY=ci-openapi-secret-key-0123456789abcdef \
+          ENVIRONMENT=development \
+          uv run python scripts/check_api_docs.py --source app
+
+      # The rest of the preflight's backend lane (#1592). These three ran on every box and in no
+      # job: the parity check matched a script by its name and read a stage's first line only, and
+      # the ruff stage calls a tool it cannot see at all. The read models need the dummies the steps
+      # above use; ruff over `scripts/` lints the repo's other Python, which `Ruff` never reaches.
+      - name: English-only frontend source
+        run: |
+          cd backend
+          python3 scripts/check_api_docs.py --source ../frontend/src
+
+      # The rest of the tree, comments only (#1560): tests, migrations, scripts, the harness, the
+      # landing and the local hooks, where Dutch in the code is data rather than UI copy.
+      - name: English-only comments across the tree
+        run: |
+          cd backend
+          python3 scripts/check_api_docs.py --comments-only --source tests alembic scripts ../scripts ../frontend/scripts ../frontend/harness ../frontend/e2e ../landing ../.claude/hooks
+
+      - name: Read-model constraints
+        run: |
+          cd backend
+          ENABLE_BANKING_APP_ID=ci-openapi-dummy \
+          SECRET_KEY=ci-openapi-secret-key-0123456789abcdef \
+          ENVIRONMENT=development \
+          uv run python ../scripts/check_read_model_constraints.py
+
+      - name: Ruff outside backend/ (scripts, .claude/hooks)
+        run: backend/.venv/bin/ruff check scripts .claude/hooks
+
+  # THE WHOLE SUITE UNDER COVERAGE (#2305): the night, a push to main of a tree no pull request
+  # or merge group passed, every doubt — never a pull request or a merge group, which run
+  # `backend-pick` below, nor a push of a tree they passed (the nightly run holds the floor).
+  # Branch coverage about doubles a shard's time (127 s without against 238 s with, the suite on
+  # 20 cores, 12 October 2026).
+  backend-test:
+    needs: [scope]
+    if: ${{ github.event.pull_request.draft != true && !cancelled() && (needs.scope.result != 'success' || needs.scope.outputs.cover == 'true') }}
+    name: "backend: tests ${{ matrix.shard }}/4 (coverage)"
+    runs-on: ${{ vars.CI_SELF_HOSTED == 'on' && github.event_name != 'merge_group' && ((github.actor == 'dependabot[bot]' || startsWith(github.head_ref, 'dependabot/') || startsWith(github.ref_name, 'dependabot/') || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository)) && 'ubuntu-24.04' || fromJSON('["self-hosted","linux","x64","balance"]')) || 'ubuntu-24.04' }}
+    # FOUR SHARDS, NOT EIGHT (#2255). Eight shards (5 to 11 October 2026) spent 69-88 runner minutes
+    # a run, a fifth of it in what every shard repeats: ~37 s of setup and ~150 s before pytest
+    # brings up its workers. Four repeat it half as often, and a shard runs about twice as long:
+    # measured at eight, the longest shard took 13 minutes against the 15 this limit was, so
+    # four need the limit raised, not the suite split finer.
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - name: Harden the runner (audit egress)
+        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: audit
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Full history: the pytest suite reads old commits — `git show 72704d5e~1:…` in
+          # test_check_i18n_variant_siblings.py — and at depth 1 those tests skipped on every
+          # run, so a green job said nothing about what it had not measured (#705).
+          fetch-depth: 0
+
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+
+      - name: Install uv
+        run: pip install --require-hashes -r .github/requirements/uv.txt
+
+      - name: Install backend deps
+        run: |
+          cd backend
+          uv sync --frozen --extra dev
+
+      # The split is deterministic, so a shard can be reproduced locally with the same two
+      # lines; the script prints every shard's measured load to stderr. `COVERAGE_FILE` names the
+      # data file per shard; `--cov-report=` writes no report here and `--cov-fail-under=0` lifts
+      # the pyproject floor for a QUARTER of the suite (a shard alone measures well under it) —
+      # the floor is held once, over the combined data, in the `backend` job below. The worker count
+      # is pyproject's `-n auto`: one per core of the runner. The shard's files go to pytest as a list
+      # (`--files-from`, tests/conftest.py) while it walks `tests` once: as 321 file arguments pytest
+      # walked `tests` once PER argument, 98 to 171 s of collection in every worker against 7 to 8 s
+      # (the nightly of 16 October timed out on it; measured 17 October 2026).
+      - name: Pytest shard ${{ matrix.shard }}/4 (coverage into a data file)
+        env:
+          # pytest's numbered temp dirs under the job's own temp: the slots share /tmp and one user, and
+          # pytest prunes the oldest pytest-of-<user> dirs, so one slot's run could remove another's.
+          TMPDIR: ${{ runner.temp }}
+          COVERAGE_FILE: .coverage.shard-${{ matrix.shard }}
+        run: |
+          cd backend
+          python3 scripts/shard_tests.py 4 ${{ matrix.shard }} > "$RUNNER_TEMP/shard-files.txt"
+          uv run pytest -q --durations=40 --cov=app --cov-report= --cov-fail-under=0 --files-from="$RUNNER_TEMP/shard-files.txt" -o junit_family=xunit1 --junitxml="$RUNNER_TEMP/durations.xml" tests
+
+      # Each test's seconds, with its file (`xunit1`): what `shard_tests.py --refresh-junit` weighs the
+      # shards by (#2259). A failed shard uploads too: its durations are as real as a green one's.
+      - name: Upload the shard's test durations
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: backend-durations-cover-${{ matrix.shard }}
+          path: ${{ runner.temp }}/durations.xml
+          retention-days: 14
+          if-no-files-found: warn
+
+      - name: Upload the shard's coverage data
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pytest-cov-${{ matrix.shard }}
+          path: backend/.coverage.shard-${{ matrix.shard }}
+          retention-days: 1
+          if-no-files-found: error
+          include-hidden-files: true
+
+  # THE SUITE WITHOUT COVERAGE (#2305): on a pull request the test files its change can reach,
+  # in as many shards as they need (`matrix`, one per ~320 files, four at most); in a merge group
+  # the whole suite. `files` is the selection as JSON, empty for the whole suite; the split is
+  # shard_tests.py's, by measured weight. `skip` is the CI-tooling files left out (JSON, empty for
+  # none). A failed scope runs the whole suite here AND under coverage above: fail-closed, not cheap.
+  backend-pick:
+    needs: [scope]
+    if: ${{ github.event.pull_request.draft != true && !cancelled() && (needs.scope.result != 'success' || needs.scope.outputs.pick == 'true') }}
+    name: "backend: tests ${{ matrix.shard }}/${{ strategy.job-total }} (no coverage)"
+    runs-on: ${{ vars.CI_SELF_HOSTED == 'on' && github.event_name != 'merge_group' && ((github.actor == 'dependabot[bot]' || startsWith(github.head_ref, 'dependabot/') || startsWith(github.ref_name, 'dependabot/') || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository)) && 'ubuntu-24.04' || fromJSON('["self-hosted","linux","x64","balance"]')) || 'ubuntu-24.04' }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+      # The scope's matrix on every runner. A self-hosted slot shares the VM's cores with five others
+      # and its environment caps `-n auto` (PYTEST_XDIST_AUTO_NUM_WORKERS, two today), so the
+      # whole suite in one shard would not finish within the timeout: the shards spread it over slots.
+        shard: ${{ fromJSON(needs.scope.outputs.matrix || '[1, 2, 3, 4]') }}
+    steps:
+      - name: Harden the runner (audit egress)
+        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: audit
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Full history: the pytest suite reads old commits (#705), as in `backend-test`.
+          fetch-depth: 0
+
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+
+      - name: Install uv
+        run: pip install --require-hashes -r .github/requirements/uv.txt
+
+      - name: Install backend deps
+        run: |
+          cd backend
+          uv sync --frozen --extra dev
+
+      # The split refuses a list naming a file outside the suite, and an empty list is the whole
+      # suite, so a mangled answer runs more, never less. A split that fails fails the step.
+      - name: Pytest, shard ${{ matrix.shard }}/${{ strategy.job-total }} of the selection
+        env:
+          # pytest's numbered temp dirs under the job's own temp: the slots share /tmp and one user, and
+          # pytest prunes the oldest pytest-of-<user> dirs, so one slot's run could remove another's.
+          TMPDIR: ${{ runner.temp }}
+          BACKEND_FILES: ${{ needs.scope.outputs.files }}
+          BACKEND_SKIP: ${{ needs.scope.outputs.skip }}
+          SHARD: ${{ matrix.shard }}
+          TOTAL: ${{ strategy.job-total }}
+        run: |
+          out=$(python3 scripts/backend_test_select.py --split "$SHARD/$TOTAL")
+          # An empty shard would hand pytest an empty argument: the whole directory, unasked.
+          [ -n "$out" ] || { echo "::error::shard $SHARD/$TOTAL of the selection is empty"; exit 1; }
+          mapfile -t files <<< "$out"
+          echo "${#files[@]} test file(s) in this shard"
+          # As a list, not as arguments: pytest walks `tests` once (see `backend-test` above).
+          printf '%s\n' "${files[@]}" > "$RUNNER_TEMP/shard-files.txt"
+          cd backend
+          uv run pytest -q --durations=40 --files-from="$RUNNER_TEMP/shard-files.txt" -o junit_family=xunit1 --junitxml="$RUNNER_TEMP/durations.xml" tests
+
+      # As in `backend-test`: the seconds `shard_tests.py --refresh-junit` reads (#2259). Only a run
+      # of the whole suite is a refresh; the script refuses a selection.
+      - name: Upload the shard's test durations
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: backend-durations-pick-${{ matrix.shard }}
+          path: ${{ runner.temp }}/durations.xml
+          retention-days: 14
+          if-no-files-found: warn
+
+  # THE SETUP'S ONE CLAIM ON POSTGRESQL (#2625). The suite runs on SQLite; a cloud tenant may run on
+  # PostgreSQL, where SQLite's write lock is not there. This job runs the tests marked `postgres`
+  # (backend/tests/postgres_database.py), and only those, on a throwaway PostgreSQL pinned by digest:
+  # the setup token's one claim under concurrency and the key and lock it stands on. The shards above
+  # skip them (no server); here BALANCE_TEST_POSTGRES_REQUIRED=1 turns a skip, a loose xfail, a
+  # skipped module of them and a run in which none passed into a failure (tests/postgres_database.py,
+  # RequiredGuard), so a server that is not there is red, never green on nothing.
+  # WHEN: scripts/ci_postgres_scope.py, fail-closed: on a pull request or in a merge group only a
+  # change to what those tests prove (auth, setup, session, restore, the database, migrations, the
+  # tests, this job), and on every other event and every doubt, wherever `backend` runs. `backend`
+  # below needs it and fails when it did not pass where the scope did not say `false` or did not
+  # succeed (backend/tests/test_ci_postgres_scope.py runs that gate's shell for every outcome and
+  # walks the imports of every `postgres` test, so the scope's list cannot fall behind the code).
+  # WHERE: a service container needs Docker, which the six slots do not have, so the job takes the
+  # Docker labs' expression: GitHub's runner until CI_DOCKER_LOCAL sends it to `balance-docker`.
+  # The server holds test rows only and lives as long as the job; its password is no secret.
+  backend-postgres:
+    needs: [scope]
+    if: ${{ github.event.pull_request.draft != true && !cancelled() && (needs.scope.result != 'success' || needs.scope.outputs.postgres == 'true') }}
+    name: "backend: PostgreSQL"
+    runs-on: ${{ vars.CI_DOCKER_LOCAL == 'on' && github.event_name != 'merge_group' && ((github.actor == 'dependabot[bot]' || startsWith(github.head_ref, 'dependabot/') || startsWith(github.ref_name, 'dependabot/') || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository)) && 'ubuntu-24.04' || fromJSON('["self-hosted","linux","x64","balance-docker"]')) || 'ubuntu-24.04' }}
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17.11-alpine@sha256:266d3c257594e195b309ae9d1805e54c788f1d7b375f56bf6c367aac6c917e7b
+        env:
+          POSTGRES_PASSWORD: test
+        # a free port of the host's, read below from job.services
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 30
+    steps:
+      - name: Harden the runner (audit egress)
+        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: audit
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+
+      - name: Install uv
+        run: pip install --require-hashes -r .github/requirements/uv.txt
+
+      # asyncpg is no app dependency: the driver for these tests only, pinned by hash.
+      - name: Install backend deps and the PostgreSQL driver
+        run: |
+          cd backend
+          uv sync --frozen --extra dev
+          uv pip install --require-hashes -r ../.github/requirements/asyncpg.txt
+
+      - name: Pytest, the tests marked postgres
+        env:
+          TMPDIR: ${{ runner.temp }}
+          BALANCE_TEST_POSTGRES_URL: postgresql+asyncpg://postgres:test@127.0.0.1:${{ job.services.postgres.ports['5432'] }}/postgres
+          BALANCE_TEST_POSTGRES_REQUIRED: "1"
+        run: |
+          cd backend
+          uv run --no-sync pytest -q -n 0 -rxXs -m postgres tests
+
+  # THE REQUIRED CHECK — see `frontend` below for why it runs `!cancelled()` and fails itself.
+  # Which backend jobs an event needs is the scope's answer (#2305): a job it needs must have passed,
+  # and one it does not need may be skipped — but when the scope itself did not succeed, every
+  # one is needed. The coverage steps run only after the coverage shards did.
+  backend:
+    needs: [scope, backend-static, backend-test, backend-pick, backend-postgres]
+    if: ${{ github.event.pull_request.draft != true && !cancelled() && (needs.scope.result != 'success' || needs.scope.outputs.backend == 'true') }}
+    runs-on: ${{ vars.CI_SELF_HOSTED == 'on' && github.event_name != 'merge_group' && ((github.actor == 'dependabot[bot]' || startsWith(github.head_ref, 'dependabot/') || startsWith(github.ref_name, 'dependabot/') || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository)) && 'ubuntu-24.04' || (vars.CI_FAST_POOL == 'on' && fromJSON('["self-hosted","linux","x64","balance-fast"]') || fromJSON('["self-hosted","linux","x64","balance"]'))) || 'ubuntu-24.04' }}
+    timeout-minutes: 6
+    steps:
+      - name: Every backend job this event needs must have passed
+        env:
+          SCOPE: ${{ needs.scope.result }}
+          TESTS: ${{ needs.scope.outputs.tests }}
+          COVER: ${{ needs.scope.outputs.cover }}
+          PICK: ${{ needs.scope.outputs.pick }}
+          STATIC: ${{ needs.backend-static.result }}
+          COVERED: ${{ needs.backend-test.result }}
+          PICKED: ${{ needs.backend-pick.result }}
+          # Fail-closed: only the scope's `false` lets it skip; no answer at all needs it.
+          POSTGRES: ${{ needs.scope.outputs.postgres != 'false' }}
+          ON_POSTGRES: ${{ needs.backend-postgres.result }}
+        run: |
+          bad=0
+          judge() {
+            echo "$3: $1 (needed: $2, scope: $SCOPE)"
+            if [ "$SCOPE" != success ] || [ "$2" = true ]; then
+              [ "$1" = success ] || { echo "::error::$3 is needed and concluded $1"; bad=1; }
+            else
+              case "$1" in success|skipped) ;; *) echo "::error::$3 concluded $1"; bad=1 ;; esac
+            fi
+          }
+          judge "$STATIC" "$TESTS" backend-static
+          judge "$COVERED" "$COVER" backend-test
+          judge "$PICKED" "$PICK" backend-pick
+          judge "$ON_POSTGRES" "$POSTGRES" backend-postgres
+          exit "$bad"
+      - name: Harden the runner (audit egress)
+        if: needs.backend-test.result == 'success'
+        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: audit
+      - name: Checkout
+        if: needs.backend-test.result == 'success'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Full history: the pytest suite reads old commits — `git show 72704d5e~1:…` in
+          # test_check_i18n_variant_siblings.py — and at depth 1 those tests skipped on every
+          # run, so a green job said nothing about what it had not measured (#705).
+          fetch-depth: 0
+
+      - name: Setup Python
+        if: needs.backend-test.result == 'success'
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+
+      - name: Install uv
+        if: needs.backend-test.result == 'success'
+        run: pip install --require-hashes -r .github/requirements/uv.txt
+
+      - name: Install backend deps
+        if: needs.backend-test.result == 'success'
+        run: |
+          cd backend
+          uv sync --frozen --extra dev
+
+      - name: Download every shard's coverage data
+        if: needs.backend-test.result == 'success'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: pytest-cov-*
+          merge-multiple: true
+          path: backend/
+
+      # BY NAME, BEFORE THE MERGE. `coverage combine` takes what is there: with the matrix above
+      # pruned to three, it held the floor over three quarters of the suite and said nothing
+      # (measured 14 September 2026 — the matrix, the `shard_tests.py 4` split and this step were
+      # unbound literals). `SHARDS` is the number scripts/check_ci_shards.py holds all three to,
+      # and its self-test runs this step's text with a shard missing.
+      - name: Combine the shards and hold the coverage floor (fail_under in pyproject)
+        if: needs.backend-test.result == 'success'
+        env:
+          SHARDS: 4
+        run: |
+          cd backend
+          ls -la .coverage.shard-*
+          for n in $(seq 1 "$SHARDS"); do
+            [ -s ".coverage.shard-$n" ] || { echo "::error::no coverage data from backend shard $n/$SHARDS — the merge would hold the floor over the shards that did run"; exit 1; }
+          done
+          uv run coverage combine .coverage.shard-*
+          uv run coverage report
+
+      # THE FLOOR IS HELD NEAR THIS RUN'S OWN METER (ADR-0008, #1593). The check compared the floor
+      # with a number written into it, and stayed green while this job measured six points over
+      # it. The total is recorded and uploaded before the check reads it, so a red check still
+      # leaves the figure to raise the floor to. Steps of their own, not lines in the counting step
+      # above: check_ci_shards.py's self-test runs that step's text with a `uv` that only echoes.
+      # `--fail-under=0` because the step above held the floor; this one only records.
+      - name: Record the combined measurement
+        if: needs.backend-test.result == 'success'
+        run: |
+          set -o pipefail
+          cd backend
+          uv run coverage report --format=total --precision=2 --fail-under=0 | tee coverage-total.txt
+
+      - name: Upload the combined measurement
+        if: needs.backend-test.result == 'success'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage-backend
+          path: backend/coverage-total.txt
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: The floor sits near this run's measurement (ADR-0008)
+        if: needs.backend-test.result == 'success'
+        run: python3 scripts/check_coverage_floor.py --backend-measured "$(cat backend/coverage-total.txt)"
+
+  # THE FRONTEND, TWO JOBS — 12 October 2026 (#2297, the Actions minutes). From 14 September it ran
+  # as eleven jobs (four static checks, four test shards, the build, the merge), and eleven runners
+  # paid eleven set-ups and eleven npm installs: 24 billed minutes per push for about six minutes
+  # of work (run 38244647602). Before that, one job ran everything in sequence and the suite step
+  # alone took 573–734 s under the forks pool; it is vmThreads now (vitest.config.mts), and the
+  # four shards' test steps summed to about 520 s. So: one runner for every static check and the
+  # build, one for the suite (`frontend-tests`), and `frontend` — the job the ruleset requires by
+  # name — joins the two and fails itself when either did not pass. The suite still runs
+  # as four shards, one after another on that one runner: the whole suite in one process under
+  # coverage peaks at 7.9 GB (vitest.config.mts), which is what lost a worker on the runner
+  # before, and a shard peaks at 2.9 GB. Nothing is dropped:
+  # every step of the eleven jobs is in one of these two, and a red static check still turns the
+  # one required check red.
+  # EVERY CHECK STEP RUNS AFTER A RED ONE (`if: !cancelled()`), as the matrix's `fail-fast: false`
+  # did: a lint finding does not hide a type error behind it. Only the steps that need the build
+  # also need the build to have passed.
+  frontend-static:
+    needs: [scope]
+    if: ${{ github.event.pull_request.draft != true && !cancelled() && (needs.scope.result != 'success' || needs.scope.outputs.frontend == 'true') }}
+    name: "frontend: static checks + build + artefact"
+    runs-on: ${{ vars.CI_SELF_HOSTED == 'on' && github.event_name != 'merge_group' && ((github.actor == 'dependabot[bot]' || startsWith(github.head_ref, 'dependabot/') || startsWith(github.ref_name, 'dependabot/') || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository)) && 'ubuntu-24.04' || fromJSON('["self-hosted","linux","x64","balance"]')) || 'ubuntu-24.04' }}
+    timeout-minutes: 25
+    steps:
+      - name: Harden the runner (audit egress)
+        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: audit
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install frontend deps
+        run: |
+          cd frontend
+          npm ci
+
+      # One ESLint pass owns all three lint policies (core config + native-element policy +
+      # hardcoded-JSX-text policy) at --max-warnings=0 — the rules live in eslint.config.mjs.
+      # The parked React-Compiler findings may only shrink (#1367: the preflight watched them, CI did not).
+      # ONE THREAD ON A SELF-HOSTED SLOT. `--concurrency=auto` sizes itself from the CPUs it sees,
+      # and a slot sees all ten of the VM's, so it started five workers, up to 5984 MiB, in a cgroup
+      # capped at 3493 MiB: two OOM kills on 15 October 2026. `off` peaks at 1324 MiB. Both lint
+      # passes read the variable; empty on GitHub's runner, so `auto` stays (one thread on 2 vCPUs).
+      - name: lint
+        if: ${{ !cancelled() }}
+        env:
+          ESLINT_CONCURRENCY: ${{ runner.environment == 'self-hosted' && 'off' || '' }}
+        run: |
+          cd frontend
+          npm run lint && node scripts/check-eslint-deferrals.mjs
+
+      - name: format + types
+        if: ${{ !cancelled() }}
+        run: |
+          cd frontend
+          npm run format:check && npm run type-check
+
+      # Dead-code / unused-export check mirrors release_preflight.sh so it is enforced
+      # server-side; knip is a pinned devDependency. `knip:production` leaves the tests out, so
+      # code that only a test keeps alive fails too (#1560).
+      # The contract floors (#713, #1702) ride here too: a published field types.ts does not name,
+      # and a field it types with another kind or another null than the schema.
+      - name: i18n + dead code
+        if: ${{ !cancelled() }}
+        run: |
+          cd frontend
+          npm run i18n:check && npm run knip && npm run knip:production && (cd .. && python3 scripts/check_i18n_terms.py && python3 scripts/check_published_fields_named.py && python3 scripts/check_published_field_shapes.py)
+
+      # The design gates and the raw-category-name sites (#1592): the preflight runs both through
+      # `npm run`, which the parity check did not read, so no job did. A gate that reads her
+      # delivery has nothing to read here and says NOT RUN; design-check lists it as that.
+      - name: design gates
+        if: ${{ !cancelled() }}
+        run: |
+          cd frontend
+          npm run design:check && npm run --silent categories:names
+
+      - name: Build
+        id: build
+        if: ${{ !cancelled() }}
+        run: |
+          cd frontend
+          npm run build
+
+      # The deployment bundle is started and asked for a page, the files it names and the /api
+      # proxy (#1592). The preflight has done that after every build since the bundle answered 500
+      # for seventeen days; this job built the same bundle and never opened it.
+      - name: The deployment bundle boots
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: |
+          cd frontend
+          npm run --silent standalone:check
+
+      - name: Artefact check (open the PDF that comes out)
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: |
+          cd frontend
+          npx playwright install chromium          # Playwright CDN only -- no apt, no sudo
+          # The words check reads the produced PDF with poppler's pdftotext, and a missing reader
+          # is a RED there (the words are reported as not measured), never a skip — so the reader
+          # is installed here rather than assumed on the image.
+          if command -v pdftotext >/dev/null 2>&1; then
+            echo "pdftotext is already on the runner image - skipping apt."
+          else
+            sudo apt-get update && sudo apt-get install -y poppler-utils
+          fi
+          # The hosted print template (#2250): its own build, which the template's artefact check opens.
+          npm run build:print-template
+          # Its own config, because a flag could not clear the base exclusion: `--exclude ""`
+          # matched nothing and exited 1 on "No test files found", which is CI going red for the
+          # absence of a test rather than for the state of the product.
+          npx vitest run -c vitest.artefact.config.mts
+
+  # THE REQUIRED CHECK. Its name is what the main ruleset asks for, so it stays `frontend`. It joins
+  # the static job and the suite, which run side by side, and FAILS ITSELF when either did not
+  # succeed rather than being skipped: GitHub counts a skipped job as a passing required check, so
+  # a red job behind a skipped `frontend` would have merged (`!cancelled()`: true after a needed job
+  # failed, was skipped or timed out, run 39413840043, 20 October 2026; false only in a cancelled
+  # run, which concludes `cancelled`, failing for the ruleset). A seconds-long job: the cost of
+  # starting the suite beside the static job instead of after it is this one runner.
+  frontend:
+    needs: [scope, frontend-static, frontend-tests]
+    if: ${{ github.event.pull_request.draft != true && !cancelled() && (needs.scope.result != 'success' || needs.scope.outputs.frontend == 'true') }}
+    # A pure join (a result compare, seconds of work): on GitHub's runner so it never waits for a slot.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Static job and suite must both have passed
+        env:
+          STATIC: ${{ needs.frontend-static.result }}
+          TESTS: ${{ needs.frontend-tests.result }}
+        run: |
+          echo "frontend-static: $STATIC"
+          echo "frontend-tests: $TESTS"
+          [ "$STATIC" = success ] && [ "$TESTS" = success ]
+
+
+  # THE SUITE. It was the required `frontend` job itself and waited for the static job (`needs:`),
+  # so a pull request ran static checks + build + artefact (median 537 s) and then the suite
+  # (748 s) end to end. Nothing here reads what the static job produces, so it runs beside it and
+  # the `frontend` job above joins the two. Notes written when this was the required job:
+  # `frontend` runs `!cancelled()` and FAILS ITSELF when the static job or the suite did not succeed, rather
+  # than being skipped: GitHub counts a skipped job as a passing required check, so a red static
+  # check behind a skipped `frontend` would have merged. `!cancelled()` is true after a needed job
+  # failed, was skipped or hit its own timeout (run 39413840043 measured it, 20 October 2026); it is
+  # false only in a run that was cancelled, and there the job concludes `cancelled`, which the
+  # ruleset counts as failing, instead of waiting for a runner. It ran `always()` until then, and
+  # run 39407721608, cancelled by a newer push at 10:30Z, still started this job at 10:56Z and ran
+  # the whole suite for a dead commit while the new head's run sat pending behind it.
+  # FOUR RUNNERS AGAIN ON GITHUB'S RUNNER (2 November 2026). `frontend-test-shard` writes one blob a
+  # quarter, and this job merges them and holds the coverage floor (ADR-0008) over the whole. From
+  # 12 October the four ran one after another on one runner: 587 s of tests in a job of 11.4 min
+  # (run 41392794165's group), the longest job of CI on a pull request and in the queue, which saved
+  # three billed minutes a run. The eleven npm installs #2297 removed stay removed: the static
+  # checks stay together in `frontend-static`. The same four quarters on four runners took 4.6 min
+  # end to end, merge included (run 38244647602).
+  # ONE JOB ON A SELF-HOSTED SLOT. A slot's workspace path carries its number and a blob's coverage
+  # names absolute paths, so blobs from different slots do not merge: on a slot the four
+  # `frontend-test-shard` jobs do nothing (their steps are guarded; the job's `if` keeps the one shape
+  # every scoped job has) and this job runs the sixteen shards, as below.
+  # SIXTEEN SHARDS ON A SELF-HOSTED SLOT, FOUR ON GITHUB'S RUNNER (Dependabot, forks, or
+  # CI_SELF_HOSTED off). A slot's cgroup is 3493 MiB with 1 GiB of swap, and what fills it is the
+  # vmThreads pool, not the coverage: a vm context is never collected, so each worker keeps every
+  # file it ran until vitest recycles it, and vitest's default limit for that is the cgroup's
+  # memory over the worker count in heap, which four workers never reach before the slot is full.
+  # So a slot passes `--vmMemoryLimit=300MB` (a worker restarts past 300 MB of heap); GitHub's
+  # runner, with 16 GB, keeps the default. On top of that `scripts/gen-help-wiki.test.mjs` runs the
+  # generator as a child, whose Vite dependency optimizer took about 1 GiB until it was turned off
+  # there; without a results cache (a fresh checkout) that test runs late, at the shard's peak.
+  # Run 38810581537 lost shard 13 to the OOM killer that way (#2431). Measured 16 October 2026,
+  # sixteen shards in sequence, no results cache, a 3493 MiB cgroup without swap, eight CPUs: the
+  # worst three 3085/2910/2857 MiB before, 2627/2622/2619 MiB with both changes (25 % under the
+  # cap), 806 s and 763 s together. The worst shard stays 15 % under the cap (2969 MiB); when the
+  # suite outgrows that, raise the count in the sequence step and `SLOT_FACTOR` below.
+  # THIRTY MINUTES, NOT TWENTY: those 806 s of tests alone are 13.4 of the twenty, and a slot shares
+  # its cores with six others. 41 runs on the self-hosted slots, 16 and 17 October 2026: median
+  # 15.2 min, p90 20.1, the slowest that passed 19.7, and seven cancelled by the limit (20.1 to
+  # 20.4), among them the night of 17 October (16 shards passed in 19:13, cut off in the coverage
+  # merge); the same job took 6.7 to 11 min on an idle slot or GitHub's runner.
+  frontend-test-shard:
+    needs: [scope]
+    if: ${{ github.event.pull_request.draft != true && !cancelled() && (needs.scope.result != 'success' || needs.scope.outputs.frontend == 'true') }}
+    name: "frontend: tests ${{ matrix.shard }}/4"
+    runs-on: ${{ vars.CI_SELF_HOSTED == 'on' && github.event_name != 'merge_group' && ((github.actor == 'dependabot[bot]' || startsWith(github.head_ref, 'dependabot/') || startsWith(github.ref_name, 'dependabot/') || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository)) && 'ubuntu-24.04' || fromJSON('["self-hosted","linux","x64","balance"]')) || 'ubuntu-24.04' }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - name: Harden the runner (audit egress)
+        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: audit
+      - name: Checkout
+        if: ${{ runner.environment != 'self-hosted' }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Node
+        if: ${{ runner.environment != 'self-hosted' }}
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install frontend deps
+        if: ${{ runner.environment != 'self-hosted' }}
+        run: |
+          cd frontend
+          npm ci
+
+      # The artefact check is excluded in vitest.config.mts, with the reason, and runs in the
+      # static job: it needs a real browser and the built app CSS. Both reporters, on purpose: the
+      # blob is what the merge reads, the default one is what a person reads when a shard is red.
+      # THE FLOOR IS HELD AT THE MERGE, NOT PER SHARD (#1368). A shard runs a quarter of the tests
+      # over the whole source tree and measures 25-33 %; with the thresholds on each shard the
+      # floor could never rise above that, so it sat forty points under the merged figure. The
+      # shard's thresholds are zeroed here; the merge step holds the real ones.
+      - name: Tests, this quarter (coverage into a blob)
+        if: ${{ runner.environment != 'self-hosted' }}
+        run: |
+          cd frontend
+          npx vitest run --coverage --shard=${{ matrix.shard }}/4 --reporter=default --reporter=blob --maxWorkers=4 \
+            --coverage.thresholds.statements=0 --coverage.thresholds.branches=0 \
+            --coverage.thresholds.functions=0 --coverage.thresholds.lines=0
+
+      # Also after red tests: the merge's report names every shard's failures in one place.
+      - name: Upload the quarter's blob
+        if: ${{ !cancelled() && runner.environment != 'self-hosted' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: frontend-blob-${{ matrix.shard }}
+          path: frontend/.vitest/blob/
+          retention-days: 1
+          if-no-files-found: error
+          include-hidden-files: true
+
+  frontend-tests:
+    needs: [scope, frontend-test-shard]
+    if: ${{ github.event.pull_request.draft != true && !cancelled() && (needs.scope.result != 'success' || needs.scope.outputs.frontend == 'true') }}
+    name: "frontend: tests + coverage floor"
+    runs-on: ${{ vars.CI_SELF_HOSTED == 'on' && github.event_name != 'merge_group' && ((github.actor == 'dependabot[bot]' || startsWith(github.head_ref, 'dependabot/') || startsWith(github.ref_name, 'dependabot/') || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository)) && 'ubuntu-24.04' || fromJSON('["self-hosted","linux","x64","balance"]')) || 'ubuntu-24.04' }}
+    timeout-minutes: 30
+    steps:
+      - name: Harden the runner (audit egress)
+        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: audit
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install frontend deps
+        run: |
+          cd frontend
+          npm ci
+
+      # A self-hosted slot only. Every shard runs after a red one, and the step is red if any was.
+      - name: Tests on a self-hosted slot, shards in sequence (coverage into blobs)
+        if: ${{ runner.environment == 'self-hosted' }}
+        run: |
+          cd frontend
+          failed=""
+          for n in $(seq 1 16); do
+            echo "::group::shard $n/16"
+            npx vitest run --coverage --shard="$n/16" --reporter=default --reporter=blob --maxWorkers=4 \
+              --vmMemoryLimit=300MB \
+              --coverage.thresholds.statements=0 --coverage.thresholds.branches=0 \
+              --coverage.thresholds.functions=0 --coverage.thresholds.lines=0 || failed+=" $n"
+            echo "::endgroup::"
+          done
+          [ -z "$failed" ] || { echo "::error::frontend shard(s)$failed of 16 failed"; exit 1; }
+
+      - name: Download every quarter's blob
+        if: ${{ !cancelled() && runner.environment != 'self-hosted' }}
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: frontend-blob-*
+          merge-multiple: true
+          path: frontend/.vitest/blob/
+
+      # BY NAME, BEFORE THE MERGE. THE NAME CARRIES THE DENOMINATOR ON PURPOSE: vitest's blob
+      # reporter names the file `blob-<index>-<count>.json` itself, from the `--shard=N/D` it was
+      # given, so matching `blob-$n-$SHARDS.json` whole refuses a shard that ran as 2/3 — a real
+      # file holding a third of the suite where a quarter belongs — and not only a shard that never
+      # ran. A `blob-$n-*.json` glob would accept it. Do not tidy the `-$SHARDS` out of the pattern.
+      - name: Merge the shards and hold the coverage floor (ADR-0008)
+        if: ${{ !cancelled() }}
+        env:
+          SHARDS: 4
+          SLOT_FACTOR: ${{ runner.environment == 'self-hosted' && 4 || 1 }}
+        run: |
+          cd frontend
+          ls -la .vitest/blob/
+          total=$(( SHARDS * ${SLOT_FACTOR:-1} ))
+          for n in $(seq 1 "$total"); do
+            [ -s ".vitest/blob/blob-$n-$total.json" ] || { echo "::error::no blob from frontend shard $n/$total — the merge would hold the floor over the shards that did run"; exit 1; }
+          done
+          npx vitest run --merge-reports --coverage
+
+      # THE FLOORS ARE HELD NEAR THIS RUN'S OWN METER — see `backend` above (#1593). The merge
+      # writes vitest's `json-summary` report beside the others (vitest.config.mts); it is uploaded
+      # before the check reads it, so a red check still leaves the four figures to raise to.
+      - name: Upload the merged measurement
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage-frontend
+          path: frontend/coverage/coverage-summary.json
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: The floors sit near this run's measurement (ADR-0008)
+        if: ${{ !cancelled() }}
+        run: python3 scripts/check_coverage_floor.py --vitest-summary frontend/coverage/coverage-summary.json
+
+      # Last, so the merge's report and the measurement are there for a red quarter too. The merge
+      # alone is not this answer: a quarter that failed outside its tests can still leave a blob.
+      - name: Every quarter passed
+        if: ${{ !cancelled() }}
+        env:
+          QUARTERS: ${{ needs.frontend-test-shard.result }}
+        run: |
+          echo "frontend-test-shard: $QUARTERS"
+          [ "$QUARTERS" = success ]
+
+  # Landing marketing site (Vite/React). install.sh runs `npm ci` + a STRICT SEO prerender here on
+  # end-user machines, so an un-installable/un-buildable lockfile OR a silently-skipped prerender
+  # (client-render-only, no copy in view-source) would break fresh installs / SEO. No other job
+  # builds landing, so a green board without this job means "landing untested". The prerender reuses
+  # the FRONTEND package's Playwright/Chromium (landing carries no Playwright dep), so we install both.
+  landing:
+    needs: [scope]
+    if: ${{ github.event.pull_request.draft != true && !cancelled() && (needs.scope.result != 'success' || needs.scope.outputs.landing == 'true') }}
+    runs-on: ${{ vars.CI_SELF_HOSTED == 'on' && github.event_name != 'merge_group' && ((github.actor == 'dependabot[bot]' || startsWith(github.head_ref, 'dependabot/') || startsWith(github.ref_name, 'dependabot/') || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository)) && 'ubuntu-24.04' || fromJSON('["self-hosted","linux","x64","balance"]')) || 'ubuntu-24.04' }}
+    timeout-minutes: 20
+    steps:
+      - name: Harden the runner (audit egress)
+        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: audit
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: |
+            landing/package-lock.json
+            frontend/package-lock.json
+
+      - name: Install landing deps
+        run: |
+          cd landing
+          npm ci
+
+      - name: Install frontend deps (Playwright for the SEO prerender)
+        run: |
+          cd frontend
+          npm ci
+
+      # The landing has no knip of its own; the frontend's reads it (landing/knip.jsonc, #1560).
+      # Here because this job installs both packages, and knip loads the landing's vite config.
+      - name: Dead code in the landing (knip)
+        run: |
+          cd frontend
+          npm run knip:landing
+
+      # The pages rendered in Node from the source (#1822): the five stories take their side from
+      # their place, and the English pages carry no euro, no -isation and no decimal comma.
+      - name: The landing renders what the designer's acceptance says
+        run: node scripts/check_landing_render.mjs
+
+      - name: Install Playwright Chromium (for the prerender)
+        # SPLIT WHAT `--with-deps` FUSES, because the apt half is where this hangs and it installs
+        # nothing this job can use. Measured on run 32277207016 (2026-08-19): of the 34 packages
+        # Playwright asks for, 26 were already on the ubuntu-24.04 image; the 9 apt actually
+        # fetched -- 21.1 MB -- were ALL FONTS. Every shared library Chromium links was present.
+        # Meanwhile that same step held PR #433's E2E job for 27 minutes against
+        # azure.archive.ubuntu.com and was killed at the job timeout, and held PR #434's landing
+        # job for 14 minutes. apt now runs only when Chromium reports a missing .so, which is the
+        # deploy path's own rule (scripts/install_pdf_renderer_deps.sh).
+        #
+        # SKIPPING THE FONTS IS SAFE HERE ONLY BECAUSE THIS JOB EMITS NO PIXELS: the prerender
+        # captures document.documentElement.outerHTML (landing/scripts/prerender.mjs) and never
+        # screenshots, so which glyphs Chromium rasterised cannot appear in its output. That is a
+        # property of today's build, not a law -- the canary below fails the step the day it stops
+        # being true, rather than letting a font quietly go missing from a rendered artefact.
+        timeout-minutes: 8
+        run: |
+          if grep -q "page.screenshot" landing/scripts/prerender.mjs \
+             || node -p "require('./landing/package.json').scripts.build" | grep -qE "gen-og-image|screenshot"; then
+            echo "::error::the landing build now produces pixels, but this step skips Playwright's font packages (fonts-ipafont-gothic, fonts-freefont-ttf, fonts-unifont, ...). Restore --with-deps, or install the fonts the new pixel path needs, before merging."
+            exit 1
+          fi
+
+          cd frontend
+          npx playwright install chromium          # Playwright CDN only -- no apt, no sudo
+
+          shopt -s nullglob
+          bins=( "$HOME"/.cache/ms-playwright/chromium-*/chrome-linux*/chrome \
+                 "$HOME"/.cache/ms-playwright/chromium_headless_shell-*/chrome-headless-shell-linux*/chrome-headless-shell )
+          shopt -u nullglob
+          missing=""
+          for bin in "${bins[@]}"; do
+            missing+="$(ldd "$bin" 2>/dev/null | grep 'not found' || true)"
+          done
+          # An unknown layout (empty glob) falls back to today's behaviour rather than failing a
+          # REQUIRED check on a Playwright directory rename.
+          if [ ${#bins[@]} -eq 0 ] || [ -n "$missing" ]; then
+            echo "::warning::running apt (playwright install-deps) -- ${#bins[@]} Chromium binaries checked"
+            printf '%s\n' "$missing"
+            npx playwright install-deps chromium
+          else
+            echo "Chromium's ${#bins[@]} binaries link only libraries already on the runner image -- skipping apt."
+          fi
+
+      - name: Build (tsc + vite + strict SEO prerender)
+        # PRERENDER_STRICT=1 makes a missing/failed Chromium or a client-render-only page a hard
+        # failure instead of a silent skip — a prerender regression can no longer ship unnoticed
+        # (the exact class that shipped a client-only landing to production undetected).
+        run: |
+          cd landing
+          # 41739 unless on a self-hosted slot: the prerender REUSES a server already on its port,
+          # so two slots on one port would prerender each other's build.
+          PORT=$(( 41739 + ${BALANCE_CI_SLOT:-0} * 100 )) PRERENDER_STRICT=1 npm run build
+
+      - name: Every built page names the commit it was built from
+        # scripts/smoke_public.sh tells a box serving an older landing from a current one by the
+        # commit in each served page's <meta name="balance-build"> (#1282). A build that stopped
+        # stamping would read as stale on every box, so the stamp is held here, on this build,
+        # before the legal-switch build below rewrites dist.
+        run: |
+          want="$(git rev-parse HEAD)"
+          stamp='<meta name="balance-build" content="'"$want"'"'
+          pages="$(find landing/dist -name index.html | wc -l)"
+          missing="$(grep -rLF --include=index.html "$stamp" landing/dist || true)"
+          if [ "$pages" -lt 6 ] || [ -n "$missing" ]; then
+            echo "::error::$pages built page(s); these do not carry the build id $want:"
+            printf '%s\n' "$missing"
+            exit 1
+          fi
+          echo "all $pages built pages carry the build id $want"
+
+      - name: Links keep the reader's locale (built pages + source)
+        # The language lives in the URL path and nowhere else, so a cross-page link IS the
+        # language handoff. Runs right after the build so the dist it reads is this build.
+        run: node scripts/check_landing_links.mjs
+
+      - name: No English left on a translated page
+        # A built NL/DE page must not show a text node identical to the English page unless that
+        # locale's own copy wrote it — the mockup cards carried ten English labels for a month.
+        run: node scripts/check_landing_untranslated.mjs
+
+      - name: Each page in its language's currency (built pages, in Chromium)
+        # #1857: / in USD for every browser language; #1877: the switch moves the prices and nothing
+        # else (the hero, the cards and the board stay in USD) and keeps nothing, a reload opens in
+        # USD again, Dutch and German in EUR, no request leaves the origin, and the price column holds
+        # still through the switch; at 820×600, 890×626 and 951×620 (a foldable held sideways) the hero keeps
+        # its two columns and the body has the page's colour. It measures layout
+        # against itself across the three currencies and takes no screenshot, so the fonts this job
+        # skips cannot reach its verdict.
+        run: PORT=$(( 41749 + ${BALANCE_CI_SLOT:-0} * 100 )) node scripts/check_landing_currency.mjs
+
+      - name: The legal pages follow their switches (built pages)
+        # PRIVACY_ENABLED and CLOUD_LEGAL_ENABLED in landing/src/config.ts are off: no /privacy/,
+        # /terms/ or /impressum/ page in any locale, no link to one, and none of their text in a
+        # bundle (#487).
+        run: node scripts/check_legal_pages.mjs
+
+      - name: The privacy page renders alone, placeholders showing, the waitlist linking to it (switches flipped in this checkout only)
+        # The same build once more with the privacy page and the waitlist on, so a page that stopped
+        # rendering is found before anyone flips it for real: three prerendered pages, every
+        # placeholder shown marked, no Mollie, KvK or Cloud table on them, every page's foot and every
+        # waitlist form naming the page, its links in the reader's locale and no claim the code does
+        # not keep — and the terms and the imprint still absent, unlinked and not in a bundle,
+        # because they wait for Balance Cloud. LEGAL_DRAFT=1: the privacy text still holds
+        # placeholders, and the build refuses the page while it does (vite.config.ts); this draft
+        # build is the one way past, and the check then lets a marked placeholder through. Last in
+        # the job, because it rewrites dist.
+        run: |
+          sed -i 's/^export const PRIVACY_ENABLED: boolean = false;$/export const PRIVACY_ENABLED: boolean = true;/' landing/src/config.ts
+          sed -i 's/^export const WAITLIST_ENABLED: boolean = false;$/export const WAITLIST_ENABLED: boolean = true;/' landing/src/config.ts
+          grep -q '^export const PRIVACY_ENABLED: boolean = true;$' landing/src/config.ts
+          grep -q '^export const WAITLIST_ENABLED: boolean = true;$' landing/src/config.ts
+          grep -q '^export const CLOUD_LEGAL_ENABLED: boolean = false;$' landing/src/config.ts
+          (cd landing && PORT=$(( 41739 + ${BALANCE_CI_SLOT:-0} * 100 )) LEGAL_DRAFT=1 PRERENDER_STRICT=1 npm run build)
+          LEGAL_DRAFT=1 node scripts/check_legal_pages.mjs
+          node scripts/check_landing_links.mjs
+          node scripts/check_landing_claims.mjs
+
+  alembic-roundtrip:
+    needs: [scope]
+    if: ${{ github.event.pull_request.draft != true && !cancelled() && (needs.scope.result != 'success' || needs.scope.outputs.migrations == 'true') }}
+    runs-on: ${{ vars.CI_SELF_HOSTED == 'on' && github.event_name != 'merge_group' && ((github.actor == 'dependabot[bot]' || startsWith(github.head_ref, 'dependabot/') || startsWith(github.ref_name, 'dependabot/') || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository)) && 'ubuntu-24.04' || (vars.CI_FAST_POOL == 'on' && fromJSON('["self-hosted","linux","x64","balance-fast"]') || fromJSON('["self-hosted","linux","x64","balance"]'))) || 'ubuntu-24.04' }}
+    timeout-minutes: 6
+    name: Alembic upgrade/downgrade roundtrip (item 8.6)
+    steps:
+      - name: Harden the runner (audit egress)
+        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: audit
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+
+      - name: Install uv
+        run: pip install --require-hashes -r .github/requirements/uv.txt
+
+      - name: Install backend deps
+        run: |
+          cd backend
+          uv sync --frozen --extra dev
+
+      - name: Setup minimal env
+        run: |
+          cd backend
+          mkdir -p data/certs
+          openssl genrsa -out data/certs/balance.pem 2048
+          chmod 600 data/certs/balance.pem
+          cat > .env <<EOF
+          ENVIRONMENT=development
+          DEBUG=true
+          SECRET_KEY=$(openssl rand -hex 32)
+          ENABLE_BANKING_APP_ID=ci-dummy
+          DATABASE_URL=sqlite+aiosqlite:///$(pwd)/data/ci.db
+          EOF
+
+      - name: Upgrade to head
+        run: |
+          cd backend
+          uv run alembic upgrade head
+
+      - name: Downgrade to base
+        run: |
+          cd backend
+          uv run alembic downgrade base
+
+      - name: Re-upgrade to head
+        run: |
+          cd backend
+          uv run alembic upgrade head
+
+  restore-drill:
+    needs: [scope]
+    if: ${{ github.event.pull_request.draft != true && !cancelled() && (needs.scope.result != 'success' || needs.scope.outputs.drill == 'true') }}
+    runs-on: ${{ vars.CI_SELF_HOSTED == 'on' && github.event_name != 'merge_group' && ((github.actor == 'dependabot[bot]' || startsWith(github.head_ref, 'dependabot/') || startsWith(github.ref_name, 'dependabot/') || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository)) && 'ubuntu-24.04' || (vars.CI_FAST_POOL == 'on' && fromJSON('["self-hosted","linux","x64","balance-fast"]') || fromJSON('["self-hosted","linux","x64","balance"]'))) || 'ubuntu-24.04' }}
+    timeout-minutes: 6
+    name: SQLite backup/restore drill (item 8.1)
+    # No `needs: [backend]` since 14 September 2026: it read nothing the backend job produced and
+    # the wait put its 30 s at the very end of every run.
+    steps:
+      - name: Harden the runner (audit egress)
+        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: audit
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+
+      - name: Install uv + sqlite tools
+        # THE SAME UNBOUNDED APT WAIT AS THE PLAYWRIGHT STEPS ABOVE, in a third job -- and here
+        # the call installs literally nothing. Measured on run 32294016565 (2026-08-19), apt's own
+        # words: `sqlite3 is already the newest version (3.45.1-1ubuntu2.7).` /
+        # `0 upgraded, 0 newly installed, 0 to remove` -- the ubuntu-24.04 image ships it.
+        #
+        # That same call then held PR #437's drill against azure.archive.ubuntu.com for 20m18s
+        # until `timeout-minutes: 20` cancelled the JOB, so every assertion below it was skipped:
+        # the backup/restore drill reported no result at all, on a REQUIRED check. Four runs
+        # earlier the same evening it took 12s, 46s, 27s and 36s.
+        #
+        # NO CANARY IS NEEDED HERE, unlike the Playwright steps: there, skipping apt skips fonts
+        # that a future pixel-producing build would need, so the skip has to be re-examined. Here
+        # the guard IS the fallback -- if a runner image ever drops sqlite3, `command -v` fails and
+        # apt runs exactly as it does today. On GitHub's runner only: the self-hosted runner gets
+        # sqlite3 from its provisioning (balance-devtools runner/provision.sh), and a job there
+        # installs no system package, so a missing binary fails the job instead.
+        #
+        # `pip install uv` keeps its own network call (uv is not on the image, and `pip install uv`
+        # is this repo's convention in six workflow jobs), but the step timeout now bounds it
+        # instead of letting it eat the job's whole budget silently.
+        timeout-minutes: 5
+        run: |
+          pip install --require-hashes -r .github/requirements/uv.txt
+          if command -v sqlite3 >/dev/null 2>&1; then
+            echo "sqlite3 $(sqlite3 --version | cut -d' ' -f1) is already on the runner image - skipping apt."
+          elif [ "$RUNNER_ENVIRONMENT" != "github-hosted" ]; then
+            echo "::error::sqlite3 is missing from the self-hosted runner - provision.sh installs it"
+            exit 1
+          else
+            echo "::warning::sqlite3 is missing from the runner image - running apt"
+            sudo apt-get update && sudo apt-get install -y sqlite3
+          fi
+
+      - name: Install backend deps
+        run: |
+          cd backend
+          uv sync --frozen --extra dev
+
+      - name: Setup minimal env + seed DB
+        run: |
+          cd backend
+          mkdir -p data/certs
+          openssl genrsa -out data/certs/balance.pem 2048
+          chmod 600 data/certs/balance.pem
+          cat > .env <<EOF
+          ENVIRONMENT=development
+          DEBUG=true
+          SECRET_KEY=$(openssl rand -hex 32)
+          ENABLE_BANKING_APP_ID=ci-dummy
+          DATABASE_URL=sqlite+aiosqlite:///$(pwd)/data/ci.db
+          EOF
+          uv run alembic upgrade head
+          # Seed: at least 1 row in the current category schema so the restore is measurable.
+          sqlite3 data/ci.db "INSERT INTO categories (id, name, color, monthly_budget, icon, is_system, rollover_enabled, is_excluded_from_cashflow, is_archived, parent_id) VALUES ('cat_test','Test','#000000',0.0,'dot',0,0,0,0,NULL);"
+
+      - name: Take backup
+        run: |
+          cd backend
+          mkdir -p backups
+          # Online backup via SQLite .backup command (atomic, WAL-safe).
+          sqlite3 data/ci.db ".backup 'backups/snapshot.db'"
+          # Prove the file is not empty.
+          test -s backups/snapshot.db
+
+      - name: Simulate disaster + restore
+        run: |
+          cd backend
+          rm -f data/ci.db data/ci.db-wal data/ci.db-shm
+          cp backups/snapshot.db data/ci.db
+
+      - name: Verify restored data
+        run: |
+          cd backend
+          count=$(sqlite3 data/ci.db "SELECT COUNT(*) FROM categories WHERE id='cat_test';")
+          if [ "$count" != "1" ]; then
+            echo "Restore failed: seeded row missing"; exit 1
+          fi
+          # The restored DB must still be usable by alembic.
+          uv run alembic current
+
+  gitleaks:
+    needs: [scope]
+    if: ${{ !cancelled() && (needs.scope.result != 'success' || needs.scope.outputs.light == 'true') }}
+    # GITHUB-HOSTED ON PURPOSE: a required security check (the owner and the security review,
+    # 14 October 2026). The runner's slots run as one user and keep their home and tools between
+    # jobs, so a job in another slot could change what this one runs and turn its verdict green.
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    name: Secret scan (gitleaks, full history)
+    env:
+      GITLEAKS_URL: https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
+      GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+    steps:
+      - name: Harden the runner (audit egress)
+        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: audit
+      - name: Checkout (full history)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      # The pinned gitleaks from the cache under .git, so an outage of the release host does not
+      # redden this check (#2707). Bounded and never fatal: a miss or a slow cache means a download,
+      # and scripts/pinned_tool.sh checks the sha256 of whatever it uses, cache entry or download.
+      - name: Note when the cache restore starts
+        run: echo "PINNED_RESTORE_START=$(date +%s)" >> "$GITHUB_ENV"
+      - name: Restore the pinned gitleaks from the cache
+        id: gitleaks-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        timeout-minutes: 2
+        continue-on-error: true
+        with:
+          path: .git/pinned-cache/${{ env.GITLEAKS_SHA256 }}
+          key: pinned-${{ env.GITLEAKS_SHA256 }}
+      - name: Install gitleaks (pinned, sha256-verified)
+        id: gitleaks-install
+        run: |
+          set -euo pipefail
+          # scripts/pinned_tool.sh retries the release host, lands the archive in a file and checks
+          # its sha256 before tar reads it, so a partial or altered download never reaches tar.
+          bash scripts/pinned_tool.sh "$GITLEAKS_URL" "$GITLEAKS_SHA256" "$RUNNER_TEMP/gitleaks.tar.gz"
+          sudo tar -xz -C /usr/local/bin -f "$RUNNER_TEMP/gitleaks.tar.gz" gitleaks
+          gitleaks version
+      - name: Save the pinned gitleaks to the cache
+        if: steps.gitleaks-install.outputs.save == 'true' && steps.gitleaks-cache.outcome == 'success' && steps.gitleaks-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        timeout-minutes: 2
+        continue-on-error: true
+        with:
+          path: .git/pinned-cache/${{ env.GITLEAKS_SHA256 }}
+          key: pinned-${{ env.GITLEAKS_SHA256 }}
+      # Auto-detects the repo-root .gitleaks.toml allowlist. Non-zero exit fails the job.
+      - name: Scan git history for secrets
+        run: gitleaks git . --redact --no-banner --verbose
+      # Beside the one install of gitleaks in CI (#1617). It ran in the second-layer job, which
+      # installs none, and the script skipped without the binary and passed, so in CI it could not
+      # fire. Without the binary it now exits 66, NOT RUN — red in any job that lacks one (#1592).
+      - name: "gitleaks catches every secret shape, and nothing else"
+        run: bash scripts/check_secret_shapes.sh
+
+  # THE E2E RUN IN TWO SHARDS, and its installs beside its build — 14 September 2026, when this
+  # job became the critical path at 208 s: 71 s of tests behind 130 s of set-up (build 40,
+  # frontend deps 19, Chromium 14, poppler 11, harden 16, backend 13). Sharding the tests alone
+  # buys nothing while every shard pays the set-up again, so the set-up shrinks first: Chromium
+  # and poppler are network-bound and download WHILE the CPU builds the frontend, and a later
+  # step waits for both. Reusing the build from `frontend-build` was measured and rejected — a
+  # `needs:` would start this job after that one finishes, later than this job is done today.
+  # Each shard then runs half the specs. The required name stays on the aggregating job below.
+  # THE RE-CONFIRMING SPECS RUN OUTSIDE THE SPLIT (#2092). The `reconfirm` project depends on
+  # `chromium` and `phone`, and Playwright keeps a dependency chain in ONE shard: from 29 September
+  # (#1767) to 5 October shard 1 ran all 187 tests (9.7-10.1 min) and shard 2 none, while its empty
+  # `.last-run.json` still read "passed". So the split covers `chromium` and `phone` only, a shard
+  # that lists no test is red before it runs, and shard 1 runs `reconfirm` after its own half with
+  # `--no-deps` (its specs revoke the session they ran in, so they still come last), uploading its
+  # own result file for `e2e` to count by name.
+  e2e-shard:
+    needs: [scope]
+    if: ${{ github.event.pull_request.draft != true && !cancelled() && (needs.scope.result != 'success' || needs.scope.outputs.app == 'true') }}
+    runs-on: ${{ vars.CI_SELF_HOSTED == 'on' && github.event_name != 'merge_group' && ((github.actor == 'dependabot[bot]' || startsWith(github.head_ref, 'dependabot/') || startsWith(github.ref_name, 'dependabot/') || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository)) && 'ubuntu-24.04' || fromJSON('["self-hosted","linux","x64","balance"]')) || 'ubuntu-24.04' }}
+    timeout-minutes: 30
+    name: "e2e: shard ${{ matrix.shard }}/2"
+    # This job spins up the real backend + frontend and drives the critical journeys in a
+    # browser. The bank is scripts/e2e_mock_bank.py on loopback :8099 (#1949): the Enable Banking
+    # roundtrip spec links it and syncs it, so no external bank is ever contacted.
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
+    steps:
+      - name: Harden the runner (audit egress)
+        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: audit
+      # PORTS AND FILES PER SLOT. The self-hosted runner's slots share one network and one /tmp, so
+      # each slot offsets the stack's ports by 10 x BALANCE_CI_SLOT and keeps its files under
+      # $RUNNER_TEMP (fresh per job: no exit file of an earlier job can satisfy a wait below). On a
+      # GitHub-hosted runner the slot is unset and the ports are 8099, 8000 and 3000, as before.
+      - name: Ports and a temp directory for this job
+        run: |
+          off=$(( ${BALANCE_CI_SLOT:-0} * 10 ))
+          mkdir -p "$RUNNER_TEMP/e2e"
+          {
+            echo "E2E_TMP=$RUNNER_TEMP/e2e"
+            echo "E2E_BANK_PORT=$(( 8099 + off ))"
+            echo "E2E_BACKEND_PORT=$(( 8000 + off ))"
+            echo "E2E_FRONTEND_PORT=$(( 3000 + off ))"
+            echo "PLAYWRIGHT_BASE_URL=http://localhost:$(( 3000 + off ))"
+          } >> "$GITHUB_ENV"
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install uv
+        run: pip install --require-hashes -r .github/requirements/uv.txt
+
+      - name: Install backend deps
+        run: |
+          cd backend
+          uv sync --frozen --extra dev
+
+      - name: Provision backend (fresh DB + cert + env)
+        run: |
+          # ONE MACHINE TOKEN FOR BOTH SERVERS, as scripts/e2e_local.sh states it (#1351). The
+          # render routes answer only a caller that holds it, and the frontend here runs as a
+          # production server, which refuses everyone when it holds none: the backend's own PDF
+          # render included, so every export in the suite waited for a download that never came.
+          # Through $GITHUB_ENV, so the backend and the frontend steps below both inherit it.
+          token="$(openssl rand -hex 32)"
+          echo "::add-mask::$token"
+          echo "API_TOKEN=$token" >> "$GITHUB_ENV"
+          cd backend
+          mkdir -p data/certs
+          openssl genrsa -out data/certs/balance.pem 2048
+          chmod 600 data/certs/balance.pem
+          # Unquoted for the $(...) below, so a comment in it holds no backtick and no dollar sign:
+          # the shell would run or expand it (#2157, test_workflow_heredocs_run_no_words.py).
+          cat > .env <<EOF
+          ENVIRONMENT=development
+          # OFF, for the reason measured in #1003 and written out in scripts/e2e_local.sh: DEBUG
+          # puts the root logger at DEBUG and turns on the engine's echo, and the suite then writes
+          # ~1,150 log lines a second on the event loop. On a 20-core box that pinned one core and
+          # every request queued behind it. This job is the one that script mirrors, so it keeps
+          # the same answer; the two short DB jobs above are left as they are, because no
+          # measurement says anything about them.
+          DEBUG=false
+          SECRET_KEY=$(openssl rand -hex 32)
+          ENABLE_BANKING_APP_ID=ci-e2e-dummy
+          # THE BANK IS THE MOCK the step below starts, never the real API (#1949). The client still
+          # signs with the key made above; the redirect address is the callback on the address
+          # Playwright browses, so the session cookie goes with the bank's return.
+          ENABLE_BANKING_BASE_URL=http://127.0.0.1:$E2E_BANK_PORT
+          ENABLE_BANKING_REDIRECT_URL=http://localhost:$E2E_FRONTEND_PORT/api/v1/sync/callback
+          REPORT_PDF_RENDER_URL=http://127.0.0.1:$E2E_FRONTEND_PORT/render/report-pdf
+          DATABASE_URL=sqlite+aiosqlite:///$(pwd)/data/e2e.db
+          # WEBAUTHN_RP_ID IS NOT STATED, since #1116 -- it is derived, and this run measures that.
+          # It used to be stated because the frontend proxied /api with the Host rewritten to the
+          # backend's own (127.0.0.1), which is no registrable domain; the proxy now forwards the
+          # Host it was given, so the backend derives localhost from what Playwright browses, and
+          # passkey.spec.ts registers a real credential against it. WEBAUTHN_ORIGIN stays unset:
+          # blank, the backend builds the expected origin from the RP ID's host and takes only the
+          # port, and on a loopback name the scheme, from the browser's Origin header (#2020).
+          EOF
+          # THE DATABASE AN INSTALLATION STARTS ON (#2138): `scripts.init_db` migrates and loads the
+          # places list (213,071 names) and the curated list, as `install.sh` and the unit do before
+          # the backend. With a bare migration the backend loaded both itself, 30 and 45 s after its
+          # start, and on a shard that overlapped the suite's first minutes: every attempt measured
+          # inside that window failed (scripts/e2e_local.sh). In the background, under `npm ci` and
+          # the build; "Start backend" waits for it. `&& echo 0 || echo $?`, because under the
+          # runner's `bash -e` a failing command ends the subshell before a bare `echo $?` (#2175).
+          (nohup uv run python -m scripts.init_db > "$E2E_TMP/init-db.log" 2>&1 && echo 0 > "$E2E_TMP/init-db.exit" || echo $? > "$E2E_TMP/init-db.exit") &
+
+      # THE HOST SHIM, FIRST IN THE BACKEND'S PATH. This backend runs the real handlers with the
+      # default settings: Restart backend is `sudo -n /bin/systemctl restart balance.service`,
+      # Apply update is `systemd-run ... apply_update.sh`. A runner has passwordless sudo and
+      # systemd, so a spec pressing either would act on the runner -- and pass, so the person who
+      # wrote it would first hear of it from the owner's box, where the same harness (which
+      # carries the same shim, scripts/e2e_local.sh) restarts the LIVE service. The shim refuses
+      # and records; the step after the suite turns the record into a red job with the command.
+      # In front of the BACKEND PROCESS only -- not on the job's PATH: the poppler install below
+      # is `sudo apt-get`, and the first run of this put the shim on GITHUB_PATH and refused it.
+      - name: Host shim in front of the backend
+        run: bash scripts/e2e_host_shim.sh install "$E2E_TMP/e2e-host-shim" "$E2E_TMP/e2e-host-refusals.log"
+
+      # THE MOCK BANK (#1949), as scripts/e2e_local.sh starts it: loopback only, fixed answers, and
+      # every call's signature checked against the key the backend signs with.
+      - name: Start the mock bank (loopback :8099 + slot offset)
+        run: |
+          cd backend
+          nohup uv run python ../scripts/e2e_mock_bank.py --port "$E2E_BANK_PORT" --key data/certs/balance.pem --app-id ci-e2e-dummy > "$E2E_TMP/mock-bank-e2e.log" 2>&1 &
+          for i in $(seq 1 30); do
+            curl -sf "http://127.0.0.1:$E2E_BANK_PORT/health" >/dev/null && exit 0
+            sleep 1
+          done
+          echo "mock bank did not answer"; tail -30 "$E2E_TMP/mock-bank-e2e.log"; exit 1
+
+      - name: Install frontend deps
+        run: |
+          cd frontend
+          npm ci
+
+      # NETWORK BESIDE CPU. Chromium (14 s) and poppler (11 s) are downloads; the build (40 s) is
+      # compute. Started here with nohup, they finish under the build; the step after the build
+      # waits on both and prints their logs, so a failed download is still a red step and not a
+      # missing binary discovered three steps later. The canary that refuses a pixel assertion
+      # without Playwright's font packages runs first, as it always did. It leaves out one file by
+      # name: `day-one-board.spec.ts` writes screenshots for the person measuring, compares none,
+      # and is skipped unless its own variable asks for it, which this job never sets (#1687).
+      - name: Start the Chromium and poppler installs in the background
+        run: |
+          if grep -rqE --exclude=day-one-board.spec.ts "page\.screenshot|toHaveScreenshot|toMatchSnapshot" frontend/e2e; then
+            echo "::error::an E2E spec now produces or compares pixels, but this job skips Playwright's font packages. Restore --with-deps (see the landing job's comment) before merging."
+            exit 1
+          fi
+          (cd frontend && nohup npx playwright install chromium > "$E2E_TMP/playwright-install.log" 2>&1 && echo 0 > "$E2E_TMP/playwright-install.exit" || echo $? > "$E2E_TMP/playwright-install.exit") &
+          if command -v pdftotext >/dev/null 2>&1; then
+            echo 0 > "$E2E_TMP/poppler-install.exit"
+          else
+            (sudo apt-get update > "$E2E_TMP/poppler-install.log" 2>&1 && sudo apt-get install -y poppler-utils >> "$E2E_TMP/poppler-install.log" 2>&1 && echo 0 > "$E2E_TMP/poppler-install.exit" || echo $? > "$E2E_TMP/poppler-install.exit") &
+          fi
+
+      - name: Build frontend
+        run: |
+          cd frontend
+          npm run build
+
+      - name: Wait for the Chromium and poppler installs
+        run: |
+          for i in $(seq 1 120); do
+            [ -f "$E2E_TMP/playwright-install.exit" ] && [ -f "$E2E_TMP/poppler-install.exit" ] && break
+            sleep 2
+          done
+          for what in playwright poppler; do
+            code=$(cat "$E2E_TMP/$what-install.exit" 2>/dev/null || echo timeout)
+            if [ "$code" != "0" ]; then
+              echo "::error::$what install ended with $code"; cat "$E2E_TMP/$what-install.log" 2>/dev/null; exit 1
+            fi
+          done
+          command -v pdftotext
+
+      # After the build, so `scripts.init_db` (started in the provision step) has had `npm ci` and
+      # the build to run under; the backend starts only once it has ended, and only if it passed.
+      - name: Start backend (loopback :8000 + slot offset)
+        run: |
+          for i in $(seq 1 150); do
+            [ -f "$E2E_TMP/init-db.exit" ] && break
+            sleep 2
+          done
+          code=$(cat "$E2E_TMP/init-db.exit" 2>/dev/null || echo timeout)
+          if [ "$code" != "0" ]; then
+            echo "::error::scripts.init_db ended with $code"; tail -40 "$E2E_TMP/init-db.log"; exit 1
+          fi
+          cd backend
+          PATH="$E2E_TMP/e2e-host-shim:$PATH" nohup uv run uvicorn app.main:app --host 127.0.0.1 --port "$E2E_BACKEND_PORT" > "$E2E_TMP/backend-e2e.log" 2>&1 &
+          for i in $(seq 1 30); do
+            curl -sf "http://127.0.0.1:$E2E_BACKEND_PORT/api/v1/auth/status" >/dev/null && break
+            sleep 2
+          done
+          curl -sf "http://127.0.0.1:$E2E_BACKEND_PORT/api/v1/auth/status" >/dev/null \
+            || { echo "backend did not become healthy"; tail -30 "$E2E_TMP/backend-e2e.log"; exit 1; }
+          # The shim is proved in front of the PROCESSES, from /proc -- the PATH this step's shell
+          # carries says nothing about what uvicorn inherited, and `uv run` gives the python under
+          # it the venv in front (#2165). The local harness goes on to call
+          # the two routes on a proof instance; here the specs share this backend and both routes
+          # are rate-limited, so the runtime half of that proof stays with the local gate.
+          bash ../scripts/e2e_host_shim.sh in-front "$E2E_TMP/e2e-host-shim" "$E2E_BACKEND_PORT" \
+            || { echo "::error::the host shim is not in front of every process of the backend"; exit 1; }
+
+      - name: Start frontend (:3000 → backend :8000, + slot offset)
+        run: |
+          cd frontend
+          # TRUSTED_PROXY_IPS empty on the frontend only (#1116): every request here is loopback,
+          # and the default would take it for an on-box reverse proxy. Empty says nobody is
+          # upstream, so a forged X-Forwarded-Host is a visitor's and is replaced -- what
+          # proxy-trust.spec.ts measures first. The backend keeps its default and trusts this proxy.
+          BACKEND_URL=http://127.0.0.1:$E2E_BACKEND_PORT PORT=$E2E_FRONTEND_PORT RENDER_SELF_ORIGIN=http://127.0.0.1:$E2E_FRONTEND_PORT TRUSTED_PROXY_IPS="" nohup node server.mjs > "$E2E_TMP/frontend-e2e.log" 2>&1 &
+          for i in $(seq 1 30); do
+            curl -sf -o /dev/null "http://127.0.0.1:$E2E_FRONTEND_PORT/" && exit 0
+            sleep 2
+          done
+          echo "frontend did not become healthy"; tail -30 "$E2E_TMP/frontend-e2e.log"; exit 1
+
+      - name: Chromium's shared libraries are on the image
+        # Same split and the same measurement as the landing job above -- keep the two in sync.
+        # Safe to skip the font packages here because this suite asserts DOM and roles only:
+        # there is no screenshot, snapshot or boundingBox call in any spec this job runs, and the
+        # one download test asserts a .json bundle rather than a PDF. The canary re-checks that
+        # in the background-install step, so the day someone adds a visual assertion the job
+        # fails loudly instead of comparing against glyphs the runner never installed.
+        timeout-minutes: 8
+        run: |
+          cd frontend
+          shopt -s nullglob
+          bins=( "$HOME"/.cache/ms-playwright/chromium-*/chrome-linux*/chrome \
+                 "$HOME"/.cache/ms-playwright/chromium_headless_shell-*/chrome-headless-shell-linux*/chrome-headless-shell )
+          shopt -u nullglob
+          missing=""
+          for bin in "${bins[@]}"; do
+            missing+="$(ldd "$bin" 2>/dev/null | grep 'not found' || true)"
+          done
+          # An unknown layout (empty glob) falls back to today's behaviour rather than failing a
+          # REQUIRED check on a Playwright directory rename.
+          if [ ${#bins[@]} -eq 0 ] || [ -n "$missing" ]; then
+            echo "::warning::running apt (playwright install-deps) -- ${#bins[@]} Chromium binaries checked"
+            printf '%s\n' "$missing"
+            npx playwright install-deps chromium
+          else
+            echo "Chromium's ${#bins[@]} binaries link only libraries already on the runner image -- skipping apt."
+          fi
+
+      # poppler: `report-chain.spec.ts` reads the column heads' positions back out of the exported
+      # PDF with `pdftotext -bbox-layout`, and a missing reader is a RED there (the row is
+      # recorded as not measured), never a skip — installed in the background step above.
+      - name: Run E2E shard ${{ matrix.shard }}/2 (chromium, phone)
+        run: |
+          cd frontend
+          listed=$(npx playwright test --list --project=chromium --project=phone --shard=${{ matrix.shard }}/2 | grep -c ' › ' || true)
+          echo "shard ${{ matrix.shard }}/2 lists $listed test(s)"
+          [ "$listed" -gt 0 ] || { echo "::error::E2E shard ${{ matrix.shard }}/2 lists no test: a shard that runs nothing would still report passed"; exit 1; }
+          npx playwright test --project=chromium --project=phone --shard=${{ matrix.shard }}/2
+
+      - name: Run the re-confirming specs, after the rest and on one worker
+        if: matrix.shard == 1
+        run: |
+          cd frontend
+          npx playwright test --project=reconfirm --no-deps --output=test-results-reconfirm
+
+      # Always, so a shard that failed for another reason still says whether a spec reached the
+      # host; the two seconds are the restart handler's own dispatch delay (scripts/e2e_local.sh).
+      - name: No spec asked the isolated stack to act on the runner
+        if: always()
+        run: |
+          sleep 2
+          bash scripts/e2e_host_shim.sh check "$E2E_TMP/e2e-host-refusals.log"
+
+      # The run's own verdict, one file per shard, for `e2e` below to count BY NAME: the job
+      # `result` it reads is green when every shard the matrix defined passed, and cannot say how
+      # many that was. Playwright writes this file on every run, sharded or not.
+      - name: Upload the shard's result file
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e2e-result-${{ matrix.shard }}
+          path: frontend/test-results/.last-run.json
+          retention-days: 1
+          if-no-files-found: error
+          include-hidden-files: true
+
+      - name: Upload the re-confirm run's result file
+        if: matrix.shard == 1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e2e-result-reconfirm
+          path: frontend/test-results-reconfirm/.last-run.json
+          retention-days: 1
+          if-no-files-found: error
+          include-hidden-files: true
+
+      # WHAT A FAILED OR RETRIED ATTEMPT LEFT, on every run (#2138). This uploaded
+      # `frontend/playwright-report/` on failure, which the dot reporter CI runs never writes: every
+      # upload found no files, and a flake that passed on its retry kept nothing at all, so shard 2's
+      # flakes could only be read as one line of reporter text each. Playwright writes the page as it
+      # stood at each failed attempt (`error-context.md`) under `test-results/`, but a trace of the
+      # first retry only (`trace: on-first-retry`): a test that fails all three attempts has none of
+      # its first or its last. The two servers' logs say what the stack was doing meanwhile.
+      # Evidence, not a verdict: an upload that fails does not turn a green shard red.
+      - name: Upload failed attempts and the stack's logs
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e2e-attempts-${{ matrix.shard }}
+          path: |
+            frontend/test-results/
+            frontend/test-results-reconfirm/
+            ${{ runner.temp }}/e2e/init-db.log
+            ${{ runner.temp }}/e2e/backend-e2e.log
+            ${{ runner.temp }}/e2e/frontend-e2e.log
+          retention-days: 7
+          if-no-files-found: ignore
+
+  # THE REQUIRED CHECK for the browser run — the name the ruleset asks for; it runs `!cancelled()`
+  # and fails itself when a shard did not pass, for the reason written at `frontend`.
+  e2e:
+    needs: [scope, e2e-shard]
+    if: ${{ github.event.pull_request.draft != true && !cancelled() && (needs.scope.result != 'success' || needs.scope.outputs.app == 'true') }}
+    # A pure join (a result compare and two file greps, seconds of work): on GitHub's runner so it never waits for a slot.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    name: Playwright E2E (auth/2FA, consent, export)
+    steps:
+      # The positive form: anything but `success` — `failure`, `cancelled`, `skipped` — fails the
+      # comparison, so a skipped shard job is red here as it is at `frontend`.
+      - name: Both E2E shards must have passed
+        run: |
+          echo "e2e-shard: ${{ needs.e2e-shard.result }}"
+          [ "${{ needs.e2e-shard.result }}" = "success" ]
+      - name: Harden the runner (audit egress)
+        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: audit
+      - name: Download every shard's result file
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: e2e-result-*
+          path: e2e-results/
+
+      # BY NAME — see `backend`. Each shard uploaded Playwright's own `.last-run.json`; two must
+      # be here and each must say `passed`. No merge happens for the browser run, so this is the
+      # only place the count is held at run time.
+      - name: Every shard ran, by name
+        env:
+          SHARDS: 2
+        run: |
+          ls -laR e2e-results/
+          for n in $(seq 1 "$SHARDS"); do
+            f="e2e-results/e2e-result-$n/.last-run.json"
+            [ -s "$f" ] || { echo "::error::no result file from E2E shard $n/$SHARDS — that shard did not run"; exit 1; }
+            grep -Eq '"status": *"passed"' "$f" || { echo "::error::E2E shard $n/$SHARDS did not pass:"; cat "$f"; exit 1; }
+          done
+
+      # The re-confirming specs run outside the split, in shard 1 after its half (#2092), and the
+      # bank link with them (#1949): their own result file, counted by name like a shard's.
+      - name: The re-confirming specs ran, by name
+        run: |
+          f="e2e-results/e2e-result-reconfirm/.last-run.json"
+          [ -s "$f" ] || { echo "::error::no result file from the re-confirm run (shard 1): the passkey, proxy-trust and bank-link specs did not run"; exit 1; }
+          grep -Eq '"status": *"passed"' "$f" || { echo "::error::the re-confirm run did not pass:"; cat "$f"; exit 1; }
+
+  # THE PREFLIGHT'S OTHER HALF, IN CI (#1367). CONTRIBUTING.md said CI mirrors the full gate; 54 of
+  # the 86 scripts the preflight runs were in no workflow, so a Dependabot PR, a website edit or a
+  # `--no-verify` push went past the NaN absorbers, the frontend money guard, the landing claims, the
+  # help and i18n gates and the local hooks' self-tests. These need nothing but the standard library
+  # (and the runner's own Node for three), so they run on a bare checkout.
+  # `scripts/check_ci_parity.py` keeps the two lists level: a preflight step no workflow runs fails
+  # there, unless it is local-only for a reason. It reads the commands on both sides, never a
+  # comment (#1592).
+  preflight-second-layer:
+    needs: [scope]
+    if: ${{ github.event.pull_request.draft != true && !cancelled() && (needs.scope.result != 'success' || needs.scope.outputs.light == 'true') }}
+    runs-on: ${{ vars.CI_SELF_HOSTED == 'on' && github.event_name != 'merge_group' && ((github.actor == 'dependabot[bot]' || startsWith(github.head_ref, 'dependabot/') || startsWith(github.ref_name, 'dependabot/') || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository)) && 'ubuntu-24.04' || fromJSON('["self-hosted","linux","x64","balance"]')) || 'ubuntu-24.04' }}
+    timeout-minutes: 20
+    name: Preflight repo checks, second layer (stdlib)
+    steps:
+      - name: Harden the runner (audit egress)
+        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: audit
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Full history: the help-figure review, the plural check and the attribution scan compare
+          # this branch with origin/main (#1592).
+          fetch-depth: 0
+
+      - name: Every preflight script runs in CI, or is local-only with a reason
+        run: python3 scripts/check_ci_parity.py
+
+      - name: "i18n: a plural still says what its singular says"
+        run: python3 scripts/check_i18n_variant_siblings.py
+
+      - name: "core sentences: every place says what the source says"
+        run: python3 scripts/check_core_sentences.py
+
+      - name: "boot import graph does not grow back"
+        run: python3 scripts/check_boot_import_graph.py
+
+      - name: "claude commit-guard hook"
+        run: python3 .claude/hooks/test_guard_commit_message.py
+
+      - name: "claude secret scan reads what the commit will hold"
+        run: python3 .claude/hooks/test_gitleaks_precommit.py
+
+      - name: "claude attribution-guard hook"
+        run: python3 .claude/hooks/test_guard_ai_attribution.py
+
+      - name: "claude pr-closes-guard hook"
+        run: python3 .claude/hooks/test_guard_pr_closes.py
+
+      - name: "claude push-approval gate"
+        run: python3 .claude/hooks/test_ask_before_push.py
+
+      - name: "claude guards read a command as bash does"
+        run: python3 .claude/hooks/test_shell_words.py
+
+      - name: "claude hook wiring sees compound commands"
+        run: python3 .claude/hooks/test_hook_wiring.py
+
+      - name: "claude fast-test gate stands down for the full gate"
+        run: python3 .claude/hooks/test_fast_test_gate.py
+
+      - name: "claude session-cost hook"
+        run: python3 .claude/hooks/test_session_cost.py
+
+      - name: "claude session-scope hook"
+        run: python3 .claude/hooks/test_session_scope.py
+
+      - name: "tracked files match their own pre-commit hooks"
+        run: python3 scripts/check_file_hygiene.py
+
+      - name: "the file-hygiene gate can fail"
+        run: python3 scripts/test_file_hygiene.py
+
+      - name: "the one-sided-window gate can fail"
+        run: python3 scripts/test_unbounded_time_windows.py
+
+      - name: "no window counts time that has not passed"
+        run: python3 scripts/check_unbounded_time_windows.py
+
+      - name: "mirror prune deletes only what GitHub merged"
+        run: python3 scripts/test_prune_mirror_branches.py
+
+      - name: "preflight: a killed stage is not a failed check"
+        run: python3 scripts/test_preflight_stage_status.py
+
+      - name: "preflight: cheap stages queue and expensive ones do not"
+        run: python3 scripts/test_preflight_stage_slots.py
+
+      - name: "ci-health: a verdict about its own verdict is not news"
+        run: python3 scripts/test_ci_health_self_reference.py
+
+      - name: "the artefact-reach gate can fail"
+        run: python3 scripts/check_artefact_gate_wired.py --self-test
+
+      - name: "the PDF artefact check is wired after Build, in a required job"
+        run: python3 scripts/check_artefact_gate_wired.py
+
+      - name: "a piped gate cannot hide its exit code"
+        run: python3 .claude/hooks/test_no_piped_gate.py
+
+      - name: "a gate log is summarised by content, not position"
+        run: python3 .claude/hooks/test_gate_log_summary.py
+
+      - name: "a commit that never left the machine says so"
+        run: python3 scripts/test_post_commit_hook.py
+
+      - name: "the push gate and the preflight run in a git worktree"
+        run: python3 scripts/test_hooks_in_worktree.py
+
+      - name: "a deployed main is tagged once, and only pushed when asked"
+        run: python3 scripts/test_tag_deployed_main.py
+
+      - name: "frontend money guard list"
+        run: python3 scripts/check_frontend_money_guard.py
+
+      - name: "one set, two files, compared"
+        run: python3 scripts/check_paired_sets.py
+
+      - name: "consent threshold agrees"
+        run: python3 scripts/check_consent_threshold.py
+
+      - name: "docs name the tier the push hook runs"
+        run: python3 scripts/check_push_gate_claims.py
+
+      - name: "env example + config docs in sync"
+        run: cd backend && python3 scripts/gen_env_example.py --check
+
+      - name: "help documents every error code"
+        run: python3 scripts/check_help_ids.py
+
+      - name: "the seven day-one help pages exist in German"
+        run: python3 scripts/check_help_de_subset.py
+
+      - name: "help still quotes text the app has"
+        run: python3 scripts/check_help_citations.py
+
+      - name: "a button the help tells you to press exists"
+        run: python3 scripts/check_help_button_names.py
+
+      - name: "every card and setting has somewhere in the help"
+        run: python3 scripts/check_help_surfaces.py
+
+      - name: "the capability-in-help gate can fail"
+        run: python3 scripts/test_help_capabilities.py
+
+      - name: "every choice the app offers is named in the help"
+        run: python3 scripts/check_help_capabilities.py
+
+      - name: "glossary definitions are anchored to code"
+        run: python3 scripts/check_glossary_sources.py
+
+      - name: "help pins the figures it explains to their definition version"
+        run: python3 scripts/check_help_figures.py
+
+      - name: "help sections that describe a defect expire with it, and get read when it moves"
+        run: python3 scripts/check_help_provisional.py
+
+      - name: "a changed figure means its pages were read"
+        run: python3 scripts/check_help_figure_review.py
+
+      - name: "help meets its own standard: explained where it lives, and drawn"
+        run: python3 scripts/check_help_standard.py
+
+      - name: "a help page stays under its word ceiling"
+        run: python3 scripts/check_help_length.py
+
+      - name: "generated help tables match their sources"
+        run: python3 scripts/gen_help_tables.py --check
+
+      - name: "every advertised key is described, and a silent one says so"
+        run: python3 scripts/check_help_shortcuts.py
+
+      - name: "backend: NaN absorbers on money paths"
+        run: cd backend && python3 scripts/check_nan_absorbers.py
+
+      - name: "landing: claims have a mechanism"
+        run: node scripts/check_landing_claims.mjs
+
+      - name: "the categorisation gate can fail"
+        run: python3 scripts/test_measure_categorisation.py
+
+      - name: "i18n: translations still match the English they were made from"
+        run: python3 scripts/check_locale_source_drift.py
+
+      - name: "i18n: no English sentence moved under its translations"
+        run: python3 scripts/check_en_source_moved.py
+
+      - name: "i18n: every fallback has a key behind it"
+        run: python3 scripts/check_i18n_fallback_keys.py
+
+      - name: "i18n: every t() literal has a key"
+        run: python3 scripts/check_i18n_literal_keys.py
+
+      - name: "i18n: no translation renames the product"
+        run: python3 scripts/check_brand_name.py
+
+      - name: "i18n: no new key that nothing renders"
+        run: python3 scripts/check_i18n_key_usage.py
+
+      - name: "the font-stack gate can fail"
+        run: python3 scripts/test_font_stacks.py
+
+      - name: "every font stack asks first for a face the app ships, and every shipped face has its licence"
+        run: python3 scripts/check_font_stacks.py
+
+      - name: "the brand lockup is one rule in both apps"
+        run: python3 scripts/check_brand_lockup.py
+
+      # What the parity check could not see while it read text (#1592). The shard gates and the
+      # help check were named only in comments; the other three differ by their arguments from a
+      # step CI already had.
+      - name: "the shard-count gate can fail"
+        run: python3 scripts/check_ci_shards.py --self-test
+
+      - name: "every CI shard is one its merge counts"
+        run: python3 scripts/check_ci_shards.py
+
+      - name: "in-app help matches its markdown (docs/help + ingested)"
+        run: cd frontend && node scripts/gen-help.mjs --check
+
+      - name: "the attribution gate can fail"
+        run: python3 scripts/check_no_ai_attribution.py --self-test
+
+      - name: "nothing published credits a tool (the tree and this branch's commits)"
+        run: python3 scripts/check_no_ai_attribution.py
+
+      - name: "landing: links keep their locale (source)"
+        run: node scripts/check_landing_links.mjs --src-only

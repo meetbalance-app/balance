@@ -1,0 +1,297 @@
+{
+  "generatedBy": "frontend/scripts/gen-help.mjs",
+  "groups": [
+    {
+      "id": "accounts",
+      "label": "Accounts and balances",
+      "line": "What do I actually have, and why does that figure say what it says?"
+    },
+    {
+      "id": "transactions",
+      "label": "Transactions",
+      "line": "Where did the money go, and how does Balance decide what each row is?"
+    },
+    {
+      "id": "planning",
+      "label": "Budgets and planning",
+      "line": "What can I spend, and what is already spoken for?"
+    },
+    {
+      "id": "system",
+      "label": "Your data and this machine",
+      "line": "Where does all this live, who can see it, and what happens if the box dies?"
+    }
+  ],
+  "errorAnchors": [
+    "sync-bank-declined",
+    "sync-cert-missing",
+    "sync-database-error",
+    "sync-disconnect-not-supported",
+    "sync-invalid-oauth-state",
+    "sync-invalid-provider-payload",
+    "sync-key-rejected",
+    "sync-not-configured",
+    "sync-provider-error",
+    "sync-redirect-url-outdated",
+    "sync-session-not-found",
+    "sync-unexpected-error"
+  ],
+  "pages": [
+    {
+      "id": "getting-started",
+      "title": "Setting up",
+      "group": "accounts",
+      "order": 1,
+      "summary": "Link a bank, let it sync, then fix what needs fixing. Almost everything can be repaired afterwards.",
+      "keywords": "getting started, first run, setup, order, import, statement, rematch, sync, country, base currency, simplefin"
+    },
+    {
+      "id": "what-balance-does",
+      "title": "What Balance does with your money",
+      "group": "system",
+      "order": 1,
+      "summary": "A map of the whole thing in one page — what arrives on its own, what Balance works out, and the handful of things only you can tell it.",
+      "keywords": "overview, how it works, what is this, orientation, derived, computed, own data, privacy, read only, offline, self hosted, map"
+    },
+    {
+      "id": "figure-not-right",
+      "title": "When a figure is not what you expected",
+      "group": "transactions",
+      "order": 1,
+      "summary": "Start here when a number is not what you expected. The causes in the order they actually occur, and the one button that fixes most of them.",
+      "keywords": "wrong, not right, does not match, changed, retroactive, too high, too low, mismatch, recalculated, re-check everything, troubleshooting, why"
+    },
+    {
+      "id": "money-in-and-out",
+      "title": "What came in and what went out",
+      "group": "transactions",
+      "order": 5,
+      "summary": "The six dashboard cards that count what came in and what went out. The one rule most of them share, the three cards that do not follow it, and what each figure leaves out.",
+      "keywords": "income, expenses, cashflow, money flow, waterfall, spending pulse, per day, peak, category trends, heat ribbon, riser, income vs expenditure, revenue, expenditure, income sources, concentration, well-being, gauges, booking date, period, manual account, cash flow"
+    },
+    {
+      "id": "what-you-are-worth",
+      "title": "What you are worth",
+      "group": "accounts",
+      "order": 5,
+      "summary": "Net worth — the five things it adds together, why it is a reading at one moment rather than a span, and the reasons it shows a dash instead of a number.",
+      "keywords": "net worth, assets, liabilities, snapshot, milestones, grown, paid in yourself, value of holdings, crypto, withheld, dash, twelve months"
+    },
+    {
+      "id": "errors",
+      "title": "When Balance shows an error",
+      "group": "system",
+      "order": 5,
+      "summary": "What each error Balance can show actually means, whether you caused it, and what to do next. Nothing here loses data.",
+      "keywords": "error, errors, failed, message, code, sync error, provider, database, session not found, oauth, redirect, retry, request id"
+    },
+    {
+      "id": "giving-balance-a-name",
+      "title": "Giving Balance a name",
+      "group": "system",
+      "order": 7,
+      "summary": "Enable Banking wants the redirect address to be https on a name, and https does not work on an IP address. What a name takes: DNS, a reverse proxy, a certificate that renews itself, and the same address registered on their side.",
+      "keywords": "name, domain, https, certificate, tls, reverse proxy, dns, redirect url, ip address, enable banking, callback, caddy, nginx, let's encrypt, dns-01"
+    },
+    {
+      "id": "the-transaction-list",
+      "title": "The transaction list",
+      "group": "transactions",
+      "order": 8,
+      "summary": "The table every other figure is a sum of. What a row shows, what each filter really does, what opening a row adds, and the three filters that do not do what their names say.",
+      "keywords": "transactions, list, table, row, badge, filter, filters, search, quick filter, high value, preset, sort, best match, amount, paging, split, detail, drawer, panel, source, provenance, psd2, csv, export, apple pay, tag, tags, kind, internal transfers, balance correction, running balance"
+    },
+    {
+      "id": "trust-on-your-phone",
+      "title": "Trust this dashboard on your phone",
+      "group": "system",
+      "order": 8,
+      "summary": "The dashboard's certificate comes from an authority this installation made for itself. Trust it once on a phone, and passkeys, app lock, the installed app and push alerts work there.",
+      "keywords": "certificate, https, tls, trust, phone, iphone, ipad, android, local ca, certificate authority, warning, not secure, not private, passkey, app lock, install the app, push"
+    },
+    {
+      "id": "balances",
+      "title": "Balances",
+      "group": "accounts",
+      "order": 10,
+      "summary": "Where each balance comes from, why one you typed yourself is different, and the handful of reasons a figure moves after the fact.",
+      "keywords": "balance, today, current balance, adjust, manual account, changed, retroactive, recalculated, sync"
+    },
+    {
+      "id": "categories-and-rules",
+      "title": "Categories and rules",
+      "group": "transactions",
+      "order": 10,
+      "summary": "How a transaction gets its category — in four steps — when Balance files it on its own and when it asks you, and how you overrule it: on the row, with a rule, or by what Balance remembers of your choices.",
+      "keywords": "category, categories, rule, rules, categorisation, categorization, uncategorised, smart matching, machine learning, confidence, exclude from totals, regex, questions, question screen, proposal, internal transfer, memory, uncategorized"
+    },
+    {
+      "id": "configuration",
+      "title": "Configuration reference",
+      "group": "system",
+      "order": 10,
+      "summary": "Every setting in backend/.env — what it does, what it defaults to, and which ones are managed in the app instead.",
+      "keywords": "configuration, env, settings, environment variable, default, restart, secret, port, timezone, backup, .env"
+    },
+    {
+      "id": "safe-to-spend",
+      "title": "Safe to spend",
+      "group": "planning",
+      "order": 10,
+      "summary": "One figure that answers \"how much can I actually spend\". What it counts, what it deliberately leaves out, and why it is lower than your balance.",
+      "keywords": "safe to spend, buffer, free to spend, upcoming bills, card balances due, per day, runway, floor, threshold, payment account"
+    },
+    {
+      "id": "how-balance-learns",
+      "title": "How Balance learns",
+      "group": "transactions",
+      "order": 15,
+      "summary": "What a correction actually teaches, where the learned names are kept, what the model trains on, and the two screens where you can see it and change it.",
+      "keywords": "learning, learns, memory, category memory, counterparty, merchant, merchants, shops, services, alias, dictionary, places, overture, foursquare, curated, model, machine learning, ml, retrain, retraining, training data, confidence threshold, feedback, governance, re-sort, recategorise, not yet sorted, remember this, questions, proposal, proposals, external model, test round, tester, labels, anonymised export, anonymise, recategorize, anonymized export, anonymize"
+    },
+    {
+      "id": "banks-and-consent",
+      "title": "Your banks",
+      "group": "accounts",
+      "order": 15,
+      "summary": "Balance can only read, a bank link lasts what the bank grants, and renewing it costs one login. What to do before it lapses and what to do after.",
+      "keywords": "bank, link, connect, consent, expiry, expires, 90 days, reconnect, renew, psd2, read only, unlink, resync, reload, simplefin, canada"
+    },
+    {
+      "id": "simplefin",
+      "title": "SimpleFIN Bridge (US and Canada)",
+      "group": "accounts",
+      "order": 16,
+      "summary": "Banks in the US and Canada come in through SimpleFIN Bridge, with your own subscription and one setup token. What Balance keeps, how often it asks, and how to switch it off.",
+      "keywords": "simplefin, simplefin bridge, setup token, united states, usa, canada, american bank, canadian bank, connect, disconnect, revoke, token leaked"
+    },
+    {
+      "id": "backups",
+      "title": "Backups",
+      "group": "system",
+      "order": 20,
+      "summary": "A backup runs every night without you — but it holds the database and nothing else. A complete recovery is three things, and this is which three.",
+      "keywords": "backup, backups, restore, sign-in, password, snapshot, offsite, off-host, drill, disk, stale, recovery, recovery key, new machine, data loss, attachments, secret key"
+    },
+    {
+      "id": "budgets-and-envelopes",
+      "title": "Budgets and envelopes",
+      "group": "planning",
+      "order": 20,
+      "summary": "Give all the money on your accounts a job. What a target means, what rolls into next month, and what the board does about a payment that has not happened yet.",
+      "keywords": "budget, envelope, envelopes, allocate, ready to assign, rollover, carry, deficit, surplus, target, median, planned, upcoming"
+    },
+    {
+      "id": "big-events",
+      "title": "Buying a house, taking a loan, paying it back",
+      "group": "transactions",
+      "order": 20,
+      "summary": "A house purchase or a loan is one enormous line in one month. How to book it so the rest of your figures stay readable.",
+      "keywords": "house purchase, loan, mortgage, principal, repayment, interest, exclude from cashflow, exclude from totals, one-off, notary, loan payout, exclude from cash flow"
+    },
+    {
+      "id": "credit-cards",
+      "title": "Credit cards",
+      "group": "accounts",
+      "order": 20,
+      "summary": "Why a card is treated as a debt, and why Balance needs to know which account settles it.",
+      "keywords": "card, credit card, settlement, issuer, double counted, safe to spend, dash"
+    },
+    {
+      "id": "importing",
+      "title": "Importing a statement",
+      "group": "transactions",
+      "order": 20,
+      "summary": "Which files Balance reads, what the pre-flight review is protecting you from, and what happens to a transaction you already had.",
+      "keywords": "import, statement, csv, pdf, ing, abn amro, ics, credit card, preflight, pre-flight, duplicate, unticked, unchecked, older history, upload, paste, spreadsheet"
+    },
+    {
+      "id": "moving-money",
+      "title": "Moving money between your own accounts",
+      "group": "accounts",
+      "order": 25,
+      "summary": "Money you move between your own accounts is not spending. How Balance recognizes the two halves, why it can only do it once both sides exist, and how to fix a pair it missed.",
+      "keywords": "transfer, internal transfer, savings, own account, kruispost, moving money, between accounts, not an expense, matched, counter-entry, window, paypal, payment service, counted twice"
+    },
+    {
+      "id": "brokers-and-investments",
+      "title": "Brokers and investments",
+      "group": "accounts",
+      "order": 30,
+      "summary": "Cash at your broker is an account; the things you bought with it are investments. Why both, and what doubles if you are not careful.",
+      "keywords": "broker, investment, etf, stock, fund, pension, holdings, double counted, safe to spend"
+    },
+    {
+      "id": "duplicates",
+      "title": "Duplicates",
+      "group": "transactions",
+      "order": 30,
+      "summary": "Two rows for one payment. How Balance spots them, what merging actually does, and why it is always reversible.",
+      "keywords": "duplicate, duplicates, merge, merged, hidden, restore, undo, twice, same amount, reviewed, not a duplicate, put back all, old statement, recognise, pending, reservation, hold, declined, recognize"
+    },
+    {
+      "id": "notifications",
+      "title": "Notifications",
+      "group": "system",
+      "order": 30,
+      "summary": "Which events Balance can tell you about, the two places a notification can arrive, and what has to be set up on the machine before anything leaves it.",
+      "keywords": "notification, notifications, alert, alerts, push, web push, vapid, telegram, apprise, digest, trigger, dashboard"
+    },
+    {
+      "id": "forecast-and-subscriptions",
+      "title": "What is coming",
+      "group": "planning",
+      "order": 30,
+      "summary": "What Balance thinks is coming — the end-of-month projection and the recurring charges behind it — and how to correct it when it is wrong.",
+      "keywords": "forecast, projection, end of month, recurring, subscription, subscriptions, fixed costs, renewal, notice period, cancel, salary, runway"
+    },
+    {
+      "id": "insights",
+      "title": "Insights",
+      "group": "transactions",
+      "order": 33,
+      "summary": "Insights — one month against what is normal for you, every year of your spending in one table, how your spending shifts between two years, and money in and out over twelve months.",
+      "keywords": "insights, normal, what stood out, findings, over the years, all at once, where your money goes, how it shifts, prices, inflation, savings rate, net worth, in and out, trip"
+    },
+    {
+      "id": "reports",
+      "title": "Reports",
+      "group": "transactions",
+      "order": 35,
+      "summary": "The report builder — reports of your own made of blocks, the archive that keeps them, and the ways a report leaves Balance as a PDF, an Excel file or an e-mail. Insights stands where the Reports screen stood.",
+      "keywords": "reports, report builder, builder, blocks, archive, templates, export, excel, xlsx, pdf, e-mail, schedule, recurring delivery, age of money, insights, phone"
+    },
+    {
+      "id": "property-and-debt",
+      "title": "A house, a car, a mortgage, a loan",
+      "group": "accounts",
+      "order": 40,
+      "summary": "How to enter a house, a car, a mortgage or a loan — and the one thing you have to keep doing afterwards.",
+      "keywords": "house, property, mortgage, loan, car, vehicle, debt, liability, net worth, valuation, WOZ"
+    },
+    {
+      "id": "security",
+      "title": "Signing in and staying safe",
+      "group": "system",
+      "order": 40,
+      "summary": "One account, a password and a second factor, sessions that expire twice over, and the two ways back in if you lose something.",
+      "keywords": "security, password, 2fa, two factor, totp, authenticator, recovery codes, session, timeout, app lock, passkey, webauthn, api key, locked out, reverse proxy, trusted proxy, x-forwarded, secure cookie, rp id"
+    },
+    {
+      "id": "copilot",
+      "title": "The copilot",
+      "group": "system",
+      "order": 50,
+      "summary": "Ask questions in plain language. The numbers are always worked out here; what an AI provider sees, and how to keep it at nothing.",
+      "keywords": "copilot, assistant, ai, ollama, anthropic, openai, privacy, local, provider, model, api key, share transactions, rate limit, digest, insights with ai"
+    },
+    {
+      "id": "glossary",
+      "title": "Words this app uses",
+      "group": "system",
+      "order": 60,
+      "summary": "Every word Balance uses that does not explain itself, one line each, with a link to where it is covered properly.",
+      "keywords": "glossary, words, terms, meaning, definition, jargon, what is, what does this mean, vocabulary, kruispost, envelope, buffer, safe to spend, rollover, provenance"
+    }
+  ]
+}

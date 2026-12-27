@@ -1,0 +1,11 @@
+{
+  "_": "The most mutants the weekly mutation run on net_worth_history and budget_rollover (.github/workflows/mutmut-history-rollover.yml, #1989) may leave alive: survived plus no tests, over both modules, read by scripts/mutmut_summary.py as the money run's own ceiling is. A run above it is red. It only comes down: set ceiling to what a counted run left alive, and append the same value to history with its date and the run it came from. It was null until the first counted run, run 41203056223, set it (#1989).",
+  "ceiling": 391,
+  "history": [
+    {
+      "on": "2026-10-31",
+      "ceiling": 391,
+      "why": "first counted run: 2542 mutants on net_worth_history and budget_rollover, 2151 killed, 391 survived, 0 without tests, 0 other statuses (scheduled run 41203056223 on main at 6ea50479, three shards and the stats run)"
+    }
+  ]
+}

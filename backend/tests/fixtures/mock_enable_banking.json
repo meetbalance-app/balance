@@ -1,0 +1,166 @@
+{
+  "accounts": [
+    {
+      "id": "eb_acc_betaal_001",
+      "iban": "NL91ABNA0417164300",
+      "name": "Betaalrekening",
+      "balance": 3842.17,
+      "currency": "EUR",
+      "consent_expiry_date": "2099-11-15"
+    },
+    {
+      "id": "eb_acc_spaar_002",
+      "iban": "NL44RABO0123456789",
+      "name": "Spaarrekening",
+      "balance": 12500.00,
+      "currency": "EUR",
+      "consent_expiry_date": "2099-11-15"
+    }
+  ],
+  "transactions": {
+    "eb_acc_betaal_001": [
+      {
+        "id": "txn_salary_001",
+        "booking_date": "2026-05-25",
+        "value_date": "2026-05-25",
+        "amount": 3200.00,
+        "currency": "EUR",
+        "counterparty_name": "Werkgever B.V.",
+        "counterparty_iban": "NL02ABNA0123456789",
+        "description": "Salaris mei 2026"
+      },
+      {
+        "id": "txn_ah_001",
+        "booking_date": "2026-05-24",
+        "value_date": "2026-05-24",
+        "amount": -67.43,
+        "currency": "EUR",
+        "counterparty_name": "Albert Heijn B.V.",
+        "counterparty_iban": "NL00ABNA0000001001",
+        "description": "AH Boodschappen"
+      },
+      {
+        "id": "txn_ah_002",
+        "booking_date": "2026-05-21",
+        "value_date": "2026-05-21",
+        "amount": -84.15,
+        "currency": "EUR",
+        "counterparty_name": "Albert Heijn B.V.",
+        "counterparty_iban": "NL00ABNA0000001001",
+        "description": "AH Boodschappen"
+      },
+      {
+        "id": "txn_ah_003",
+        "booking_date": "2026-05-17",
+        "value_date": "2026-05-17",
+        "amount": -52.80,
+        "currency": "EUR",
+        "counterparty_name": "Albert Heijn B.V.",
+        "counterparty_iban": "NL00ABNA0000001001",
+        "description": "AH Boodschappen"
+      },
+      {
+        "id": "txn_huur_001",
+        "booking_date": "2026-05-01",
+        "value_date": "2026-05-01",
+        "amount": -1150.00,
+        "currency": "EUR",
+        "counterparty_name": "Woningcorporatie XYZ",
+        "counterparty_iban": "NL00INGB0000002002",
+        "description": "Huur mei 2026"
+      },
+      {
+        "id": "txn_energie_001",
+        "booking_date": "2026-05-01",
+        "value_date": "2026-05-01",
+        "amount": -148.00,
+        "currency": "EUR",
+        "counterparty_name": "Vattenfall N.V.",
+        "counterparty_iban": "NL00ABNA0000003003",
+        "description": "Energie abonnement mei"
+      },
+      {
+        "id": "txn_ns_001",
+        "booking_date": "2026-05-03",
+        "value_date": "2026-05-03",
+        "amount": -89.00,
+        "currency": "EUR",
+        "counterparty_name": "NS Reizigers",
+        "counterparty_iban": "NL00INGB0000006006",
+        "description": "NS OV-chipkaart maandabonnement"
+      },
+      {
+        "id": "txn_spotify_001",
+        "booking_date": "2026-05-05",
+        "value_date": "2026-05-05",
+        "amount": -10.99,
+        "currency": "EUR",
+        "counterparty_name": "Spotify AB",
+        "counterparty_iban": "NL00INGB0000004004",
+        "description": "Spotify Premium"
+      },
+      {
+        "id": "txn_resto_001",
+        "booking_date": "2026-05-22",
+        "value_date": "2026-05-22",
+        "amount": -45.50,
+        "currency": "EUR",
+        "counterparty_name": "Restaurant De Kas",
+        "counterparty_iban": null,
+        "description": "Diner"
+      },
+      {
+        "id": "txn_resto_002",
+        "booking_date": "2026-05-15",
+        "value_date": "2026-05-15",
+        "amount": -28.80,
+        "currency": "EUR",
+        "counterparty_name": "Cafe het Centrum",
+        "counterparty_iban": null,
+        "description": "Lunch"
+      },
+      {
+        "id": "txn_internal_betaal_out",
+        "booking_date": "2026-05-10",
+        "value_date": "2026-05-10",
+        "amount": -500.00,
+        "currency": "EUR",
+        "counterparty_name": "Eigen Spaarrekening",
+        "counterparty_iban": "NL44RABO0123456789",
+        "description": "Overschrijving naar spaar"
+      },
+      {
+        "id": "txn_zorg_001",
+        "booking_date": "2026-05-01",
+        "value_date": "2026-05-01",
+        "amount": -138.00,
+        "currency": "EUR",
+        "counterparty_name": "Zilveren Kruis",
+        "counterparty_iban": "NL00INGB0000005005",
+        "description": "Zorgverzekering mei 2026"
+      }
+    ],
+    "eb_acc_spaar_002": [
+      {
+        "id": "txn_internal_spaar_in",
+        "booking_date": "2026-05-11",
+        "value_date": "2026-05-11",
+        "amount": 500.00,
+        "currency": "EUR",
+        "counterparty_name": "Eigen Betaalrekening",
+        "counterparty_iban": "NL91ABNA0417164300",
+        "description": "Overboeking van betaalrekening"
+      },
+      {
+        "id": "txn_rente_001",
+        "booking_date": "2026-05-01",
+        "value_date": "2026-05-01",
+        "amount": 8.50,
+        "currency": "EUR",
+        "counterparty_name": "Rabobank",
+        "counterparty_iban": null,
+        "description": "Rente mei 2026"
+      }
+    ]
+  }
+}

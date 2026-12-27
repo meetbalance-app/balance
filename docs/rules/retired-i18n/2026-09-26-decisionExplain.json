@@ -1,0 +1,11 @@
+{
+  "retired": "2026-09-26",
+  "why": "#1590. The category explanation printed the categorisation policy's version label (v1-default) under this word: the engine's own bookkeeping, and no screen has changed the policy since 21 September 2026. English and Dutch are kept here — the other twenty locales were machine-filled and can be refilled from these two if the label ever comes back.",
+  "namespace": "decisionExplain",
+  "keys": {
+    "policy": {
+      "en": "Policy",
+      "nl": "Beleid"
+    }
+  }
+}

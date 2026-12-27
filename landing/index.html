@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- THE READER'S LANGUAGE, DECIDED BEFORE ANYTHING PAINTS.
+
+         This lived in src/main.tsx, which is the app bundle — so it could not run until the whole
+         bundle had been downloaded and parsed. MEASURED on a 400 kbit/s connection, 9 September
+         2026: the English page painted at 188ms and a Dutch visitor was still reading it 13
+         SECONDS later, when the redirect finally fired. That is not language detection; that is an
+         English page that jumps.
+
+         Here it is the first thing in the document, so the browser has fetched nothing for the
+         wrong page yet and the visitor sees one page rather than two.
+
+         ONLY ON THE ENGLISH ROOT. The language lives in the URL path (landing/src/urls.ts), so
+         /nl/ and /de/ are answers and never questions — this file is the template for all three
+         prerendered pages and the path guard is what makes it inert on the other two. A REMEMBERED
+         CHOICE WINS over the browser's preference: picking English on a Dutch browser has to stay
+         picked, or the switcher is a button that undoes itself on the next visit.
+
+         Everything is inside a try: a redirect that throws must never be the reason a page does
+         not load, and localStorage throws by itself in a browser set to block site data.
+         `scripts/check_landing_links.mjs` fails if the locales here drift from the URL map. -->
+    <script>
+      (function () {
+        try {
+          if (window.__PRERENDER__ || location.pathname !== "/") return;
+          var saved = null;
+          try { saved = localStorage.getItem("balance-lang"); } catch (e) { /* blocked */ }
+          var nav = navigator.languages && navigator.languages[0];
+          var pref = String(saved || nav || navigator.language || "en").slice(0, 2).toLowerCase();
+          if (pref === "nl" || pref === "de") location.replace("/" + pref + "/");
+        } catch (e) { /* never let this be why a page fails to load */ }
+      })();
+    </script>
+
+    <!-- Preload the above-the-fold fonts to cut LCP. Self-hosted (SIL OFL 1.1) — nothing third-party.
+         Newsreader carries the hero headline (the LCP element); Instrument Serif dropped off this list
+         when the headline changed face — it now first paints in the section headings, below the fold. -->
+    <link rel="preload" href="/fonts/newsreader-latin-opsz72-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/newsreader-latin-opsz72-400-italic.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/hanken-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+
+    <title>Balance — See what's left before you spend it</title>
+    <meta name="description" content="Balance brings your checking, savings and credit cards together, sorts your transactions and asks about the ones it can't be sure of, and shows what you can still spend this month." />
+    <meta name="keywords" content="personal finance, self-hosted, budget tracker, open source, net worth, expense tracking, free budgeting app" />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://meetbalance.app/" />
+    <link rel="alternate" hreflang="en" href="https://meetbalance.app/" />
+    <link rel="alternate" hreflang="nl" href="https://meetbalance.app/nl/" />
+    <link rel="alternate" hreflang="de" href="https://meetbalance.app/de/" />
+    <link rel="alternate" hreflang="x-default" href="https://meetbalance.app/" />
+
+    <!-- Favicons -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+
+    <!-- Open Graph (WhatsApp / Facebook / iMessage preview) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://meetbalance.app/" />
+    <meta property="og:title" content="Balance — See what's left before you spend it" />
+    <meta property="og:description" content="Balance brings your checking, savings and credit cards together, sorts your transactions and asks about the ones it can't be sure of, and shows what you can still spend this month." />
+    <meta property="og:image" content="https://meetbalance.app/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:site_name" content="Balance" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale:alternate" content="nl_NL" />
+    <meta property="og:locale:alternate" content="de_DE" />
+
+    <!-- Twitter / X Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@meetbalance" />
+    <meta name="twitter:title" content="Balance — See what's left before you spend it" />
+    <meta name="twitter:description" content="Balance brings your checking, savings and credit cards together, sorts your transactions and asks about the ones it can't be sure of, and shows what you can still spend this month." />
+    <meta name="twitter:image" content="https://meetbalance.app/og-image.png" />
+
+    <!-- Structured data (Google rich results) — offers match the visible pricing exactly
+         (self-hosted $0): the English page opens in dollars (#1857), and nl/ and de/ state theirs
+         in euros. Balance Cloud is not offered here until it opens (#2073); at the launch its offer
+         ($69/year, or $7.99 a month) comes back. No ratings or reviews. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "SoftwareApplication",
+          "@id": "https://meetbalance.app/#app",
+          "name": "Balance",
+          "url": "https://meetbalance.app/",
+          "description": "Balance brings your checking, savings and credit cards together, sorts your transactions and asks about the ones it can't be sure of, and shows what you can still spend this month.",
+          "applicationCategory": "FinanceApplication",
+          "operatingSystem": "Linux, Web",
+          "softwareLicense": "https://www.gnu.org/licenses/agpl-3.0.html",
+          "offers": [
+            {
+              "@type": "Offer",
+              "name": "Self-hosted",
+              "price": "0",
+              "priceCurrency": "USD",
+              "description": "Self-host Balance for free — open source under AGPL-3.0."
+            }
+          ],
+          "publisher": { "@id": "https://meetbalance.app/#org" }
+        },
+        {
+          "@type": "Organization",
+          "@id": "https://meetbalance.app/#org",
+          "name": "Balance",
+          "url": "https://meetbalance.app/",
+          "logo": "https://meetbalance.app/android-chrome-512x512.png"
+        }
+      ]
+    }
+    </script>
+
+    <!-- Brand fonts are self-hosted (SIL OFL 1.1) via @font-face in src/styles.css —
+         no external font CDN, nothing phones home. -->
+  </head>
+  <body style="background:#f3f0ec; margin:0;">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,14 @@
+# git-cliff for the release notes, pinned to its version AND to the hashes of its files (#1772).
+# Regenerate after a version bump:
+#   echo "git-cliff==<version>" | uv pip compile - --generate-hashes --no-header --no-annotate -o .github/requirements/git-cliff.txt
+git-cliff==2.10.1 \
+    --hash=sha256:2f288e732584e2aff65e86990a12ffeb58898931db96f9b219e016335492da97 \
+    --hash=sha256:36e3537450fb2c295fa8b1b6400c72a166022241de294c24c7bee3ae43284a78 \
+    --hash=sha256:49157fdb81384d4282f918a5a533418c943aae1cfc3cde572adb95cfabcb55a8 \
+    --hash=sha256:49e5808150d526ad6b728313b77636fe962c7ee6729409f2d42aa6cbe323506b \
+    --hash=sha256:56f54211a51a8ce3208f3871ee09899607ec539d62aba900b23a53b0be442591 \
+    --hash=sha256:704ff6cea09fd90dd524a8235143897a2d1c8ef9fb045070275f4cf6b0040616 \
+    --hash=sha256:893f595bfbea536668eaeb7959025982a577d37ccfab4f6cbc0b9d6e265da93f \
+    --hash=sha256:973962f2486d33ddbb624aa2d2e2d370e03721a164c471601736afce75e0935d \
+    --hash=sha256:9d72c0bf314014f30ec4287a2dee9f1a14f4c67f73b75991684391e2a98d9b9b \
+    --hash=sha256:c121069d52136889c7e2f8a93ed878f5fdffe5707f76a0badc098c5b6b71fc97

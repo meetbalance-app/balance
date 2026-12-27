@@ -1,0 +1,4 @@
+# Balance: how to report a security problem privately (RFC 9116).
+Contact: mailto:support@meetbalance.app
+Expires: 2027-09-28T00:00:00.000Z
+Preferred-Languages: en, nl

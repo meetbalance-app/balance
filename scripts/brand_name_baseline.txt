@@ -1,0 +1,14 @@
+# Translations that rename the product. EMPTY, and that is the whole point of the file.
+#
+# NOT AN ALLOWLIST — a ratchet. `check_brand_name.py` fails on anything NOT in here, so a new
+# sentence carrying the product name cannot quietly lose it. It also fails when a line here no
+# longer fails, so a repair deletes its line instead of leaving a stale exemption behind.
+#
+# It held 55 lines when it was written (2026-08-24, on 5fb7b59b) across three keys and 19 locales,
+# and #568 repaired all of them: `assistant.orbLabel` and `onboarding.step1HelpBalance` were
+# renamings and were refilled from the current English, and every locale's
+# `accountsPanel.noBankAccountsHint` was superseded English about bunq plans that the source stopped
+# saying long ago (#570) — a stale translation rather than a brand problem, which is why it was
+# filed separately and why it left this file by being rewritten rather than by being patched.
+#
+# An empty ratchet is the strongest state this file can be in: every rename now fails on arrival.

@@ -1,0 +1,121 @@
+name: API fuzz (Schemathesis)
+
+# SCHEMATHESIS OVER THE WHOLE API (#1752). It reads the OpenAPI the backend publishes and sends
+# every operation generated requests: valid, invalid and boundary cases, and sequences that follow
+# one answer into the next request. The harness is scripts/api_fuzz.sh: a throwaway backend started
+# the way the E2E stack starts one (a temp database with the demo data, OPERATOR_ACTIONS off, the
+# host shim in front), an account with 2FA, and Schemathesis against /api/openapi.json.
+#
+# ON A PULL REQUEST that touches the backend: the `not_a_server_error` check, five examples per
+# operation. Red on a 5xx that backend/tests/api_fuzz/baseline.json does not list, and it names the
+# operation. The seven operations that need a service outside the box (a bank, the renderer, the
+# ECB, the founding checkout) may answer their 502 or 503, each one by name in
+# backend/tests/api_fuzz/schemathesis.toml; any other 5xx from them is still red. The eight the
+# run leaves out (they end its session or replace the database) are fuzzed after it, one at a time,
+# each in a session of its own (#1995).
+#
+# EVERY WEEK, and by hand: every check, twenty examples per operation. Every finding goes into the
+# report artifact; only a new 5xx makes the run red. The other checks measure how far the answers
+# follow the spec (status codes, response bodies, the Allow header), which is a list to work
+# through, not a gate.
+
+on:
+  # WEEKLY AND BY HAND ONLY (owner, 6 November 2026): a pull request and the merge queue are checked
+  # by `fast check` (fast.yml) alone.
+  schedule:
+    - cron: "37 4 * * 0" # Sundays 04:37 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: api-fuzz-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: true
+
+jobs:
+  gate:
+    # The self-hosted runner, as in ci.yml (#2386): one expression, the draft guard, ready_for_review
+    # in the trigger; backend/tests/test_self_hosted_jobs_hold_no_secret.py holds the job to it.
+    if: github.event.pull_request.draft != true && github.event_name == 'pull_request'
+    runs-on: ${{ vars.CI_SELF_HOSTED == 'on' && github.event_name != 'merge_group' && ((github.actor == 'dependabot[bot]' || startsWith(github.head_ref, 'dependabot/') || startsWith(github.ref_name, 'dependabot/') || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository)) && 'ubuntu-24.04' || fromJSON('["self-hosted","linux","x64","balance"]')) || 'ubuntu-24.04' }}
+    timeout-minutes: 20
+    name: "API fuzz: no new 5xx (5 examples per operation)"
+    steps:
+      - name: Harden the runner (audit egress)
+        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: audit
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+
+      - name: Install uv
+        run: pip install --require-hashes -r .github/requirements/uv.txt
+
+      - name: Install backend deps
+        run: |
+          cd backend
+          uv sync --frozen --extra dev
+
+      - name: Every operation, five examples each, no new 5xx
+        env:
+          API_FUZZ_REPORT_DIR: api-fuzz-report
+          # Its throwaway database and session in the job's own temp dir: the runner's slots share /tmp.
+          TMPDIR: ${{ runner.temp }}
+        run: bash scripts/api_fuzz.sh
+
+      - name: Keep the report and the backend log
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: api-fuzz-gate
+          path: api-fuzz-report/
+          retention-days: 14
+
+  weekly:
+    if: github.event.pull_request.draft != true && github.event_name != 'pull_request'
+    runs-on: ${{ vars.CI_SELF_HOSTED == 'on' && github.event_name != 'merge_group' && ((github.actor == 'dependabot[bot]' || startsWith(github.head_ref, 'dependabot/') || startsWith(github.ref_name, 'dependabot/') || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository)) && 'ubuntu-24.04' || fromJSON('["self-hosted","linux","x64","balance"]')) || 'ubuntu-24.04' }}
+    timeout-minutes: 45
+    name: "API fuzz: every check (20 examples per operation)"
+    steps:
+      - name: Harden the runner (audit egress)
+        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: audit
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+
+      - name: Install uv
+        run: pip install --require-hashes -r .github/requirements/uv.txt
+
+      - name: Install backend deps
+        run: |
+          cd backend
+          uv sync --frozen --extra dev
+
+      - name: Every check, twenty examples each; red on a new 5xx only
+        env:
+          API_FUZZ_REPORT_DIR: api-fuzz-report
+          # Its throwaway database and session in the job's own temp dir: the runner's slots share /tmp.
+          TMPDIR: ${{ runner.temp }}
+        run: bash scripts/api_fuzz.sh --meter --checks all --max-examples 20
+
+      - name: Keep the report and the backend log
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: api-fuzz-weekly
+          path: api-fuzz-report/
+          retention-days: 30

@@ -1,0 +1,38 @@
+{
+  "_": "The most of a directory's non-empty lines that may be comments, in percent, as scripts/check_comment_share.py counts them (#1560). A run above it is red, and so is one more than 0.5 points under it. It only comes down: set ceiling to the value the run prints and append the same value to history with its date and why. A history that goes up, or a ceiling that is not its last value, is refused.",
+  "backend/app": {
+    "ceiling": 20.4,
+    "history": [
+      {
+        "on": "2026-09-30",
+        "ceiling": 21.9,
+        "why": "first measurement, after the dead code of #1560 went: 20,012 of 91,561 non-empty lines (21.86 %)"
+      },
+      {
+        "on": "2026-10-04",
+        "ceiling": 21.4,
+        "why": "the build run of 4 October shortened history comments while adding code: 21,615 of 101,034 non-empty lines (21.39 %)"
+      },
+      {
+        "on": "2026-10-05",
+        "ceiling": 20.9,
+        "why": "stops 12 and 13 of the build run of 4 October added code and shortened history comments: 21,637 of 103,570 non-empty lines (20.89 %)"
+      },
+      {
+        "on": "2026-10-06",
+        "ceiling": 20.4,
+        "why": "#2172 added code and shortened history comments, with its guarded edits applied: 21,640 of 106,109 non-empty lines (20.39 %)"
+      }
+    ]
+  },
+  "frontend/src": {
+    "ceiling": 25.1,
+    "history": [
+      {
+        "on": "2026-09-30",
+        "ceiling": 25.1,
+        "why": "first measurement, after the dead code of #1560 went: 30,709 of 122,516 non-empty lines (25.07 %), test files and src/test/ left out"
+      }
+    ]
+  }
+}

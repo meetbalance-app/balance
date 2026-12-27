@@ -1,0 +1,93 @@
+name: CI health
+
+# Server-side backstop for scripts/check_ci_health.py (#116).
+#
+# The local preflight runs the same script before every push, but it deliberately self-skips
+# inside GitHub Actions and only WARNs on a stale cron (a dead cron must never block the push
+# that fixes it). That leaves one blind spot: nobody pushing for a while means nobody notices a
+# workflow that silently stopped firing. This daily cron closes it — CI_HEALTH_SERVER=1 opts the
+# script back in AND hard-fails on stale crons, so the deadness turns into a red run here.
+#
+# NOT a required status check: like public-smoke, a red run means something ELSE needs fixing and
+# must never gate the fix (its check_ci_health POLICY entry is ancestor_warn for the same reason).
+
+on:
+  schedule:
+    # Daily; GitHub crons are best-effort (delayed under load, disabled after 60 days of repo
+    # inactivity) — the stale_days thresholds in the script allow for that slack.
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+  pull-requests: read
+  # The open code-scanning alerts `check_ci_health.py` reads (#1617): CodeQL's required checks
+  # prove the analysis ran, and this is where what it found is judged.
+  security-events: read
+
+concurrency:
+  # Never cancel an in-flight check: for monitoring, a completed run is the point.
+  group: ci-health
+  cancel-in-progress: false
+
+jobs:
+  ci-health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    name: CI health sweep
+    # The job's own set replaces the workflow's, so it repeats the reads. The one write is here and
+    # not at the top (#1771): the one comment `check_merged_unclosed.py` leaves on an issue a merge
+    # named and left open.
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
+      security-events: read
+      issues: write
+    steps:
+      - name: Harden the runner (audit egress)
+        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: audit
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Full history: the script runs merge-base ancestor checks against origin/main.
+          fetch-depth: 0
+
+      - name: CI health check (server mode — stale crons hard-fail)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CI_HEALTH_SERVER: "1"
+        run: python3 scripts/check_ci_health.py
+
+      # MERGED BUT NOT CLOSED — a comment on the issue is the alarm, the count is the report, and
+      # a FINDING is never red: an issue that is not closed is administration, not a defect, and a
+      # red sweep for administration makes red meaningless within a month. A CRASH is red (#1365):
+      # `continue-on-error` kept a crash green, and the script crashed on every run from
+      # 4 September on without anyone seeing it. `if: always()` runs it after a red health check
+      # too, because the two are unrelated.
+      - name: Merged but not closed (comment on the issue, report the count; red only on a crash)
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/check_merged_unclosed.py --since-days 1
+
+      # WHAT ONLY THE MERGE WRITES (#1571). A squash merge adds a `Co-authored-by:` line for every
+      # author in the pull request — on GitHub's side, after the pull request's own checks ran — so
+      # main, afterwards, is the one place that line can be read. Same checker, same wordlist (the
+      # secret), over the last 26 hours of main: a day and the cron's slack. A hit is red, because
+      # it is on main now; the name never enters public history twice without somebody seeing it.
+      - name: No internal names in what the merge wrote to main (last 26 hours)
+        if: always()
+        env:
+          WORDLIST_TEXT: ${{ secrets.PUBLIC_TREE_WORDLIST }}
+        run: |
+          if [ -n "$WORDLIST_TEXT" ]; then
+            printf '%s\n' "$WORDLIST_TEXT" > "$RUNNER_TEMP/public-tree-wordlist.txt"
+            export PUBLIC_TREE_WORDLIST="$RUNNER_TEMP/public-tree-wordlist.txt"
+          fi
+          base="$(git rev-list -1 --before='26 hours ago' HEAD)"
+          python3 scripts/check_public_tree.py --commit-range "${base:+$base..}HEAD"

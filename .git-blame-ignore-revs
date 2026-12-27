@@ -1,0 +1,6 @@
+# Revisions to skip in `git blame` — bulk, mechanical, no-behaviour-change reformats.
+# GitHub honours this file automatically. Locally, run once:
+#   git config blame.ignoreRevsFile .git-blame-ignore-revs
+#
+# One-time Prettier reformat of the frontend (printWidth 100).
+db63ee9ecc31f9fd89027cbe60f2679e80c02c02

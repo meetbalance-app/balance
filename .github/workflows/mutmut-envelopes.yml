@@ -1,0 +1,222 @@
+name: Mutation run (budget envelopes)
+
+# THE ENVELOPES' OWN MUTATION RUN, MONTHLY (#1789). `budget_envelopes` holds the board, the close and
+# the rollover, and it is too big for the money run in mutmut.yml: 3,371 mutants and about
+# 52,500 s of child time, where that job has 180 minutes for everything else. So it runs on
+# its own, once a month and by hand, on the same harness: scripts/mutmut_scope.py points the
+# [tool.mutmut] table of this checkout at the one module and every test file that imports it, and
+# every other setting (the Hypothesis profile, the copied tests, the reasoned skips) is the
+# money run's own.
+#
+# Read the same way as the money run: a survivor is a question for a person, a count above
+# scripts/mutmut_survivor_ceiling_envelopes.json is red, and so is a run that killed every mutant it
+# checked or none (scripts/mutmut_summary.py). The first counted run, 39872394327 on 23 October 2026,
+# set that ceiling to the 502 it left alive (#2370); from there it only comes down.
+#
+# FOUR SHARDS (#2370). One job needed some six hours (3,744 mutants at about 5.5 s on four cores) and
+# was cut off by its 350 minutes at 3,646. mutmut 3.8 has no shard option, but `mutmut run` takes a
+# list of mutant names: scripts/mutmut_shard.py deals the module's mutants to the shards and each
+# shard runs only its own names. The `summary` job puts the four listings back together (refusing a
+# missing shard, or a listing that does not name every mutant of the module exactly once) and reads
+# them as one run, against the one ceiling: the survivor count is the sum.
+#
+# ONE STATS RUN FOR THE FOUR SHARDS. The `stats` job generates the mutants and runs mutmut's stats
+# run once (`mutmut_shard.py stats`, mutmut's own first half of `mutmut run`) and hands `mutants/`
+# to the shards; a `mutmut run` that finds `mutants/mutmut-stats.json` loads it and does not run the
+# stats again. Each shard's tests, durations and so its time limits come from that one run. The
+# clean tests stay in every shard: mutmut 3.8 runs them on every `mutmut run`, a few minutes, and
+# they are the check that the shard's own copy runs green before a mutant is counted.
+#
+# DEALT BY EXPECTED TIME, MUTANT BY MUTANT. Dealt by mutant count in whole functions (13 October,
+# 936 each), shards 1 to 3 were cut off at 150 minutes while shard 4 was done in 58; dealt by
+# expected time in whole functions (19 October, 39237165322), two shards took 140 minutes and two 97,
+# because a function's mutants are not all alike: its survivors run every test that reaches it, and
+# the loop mutants of x_board_subtrees and x_shift_month_key run into the time limit. The `stats`
+# job now deals each MUTANT by what the stats run measured (`mutmut_shard.py deal`: the time of the
+# tests that reach its function, plus mutmut's second), heaviest first to the lightest shard; the
+# mutants of one function weigh the same and go round the shards in turn, so every function, its
+# survivors and its time-outs, is spread over all four. The deal is written to
+# `mutants/mutmut-deal.json`, which every shard reads: one deal for the run.
+
+on:
+  schedule:
+    # Monthly (#2377), on the first at 01:23 UTC. Every job takes ci.yml's one runs-on expression: a
+    # self-hosted slot when CI_SELF_HOSTED is `on`, GitHub's `ubuntu-24.04` otherwise (the fallback).
+    - cron: "23 1 1 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Split by trigger, as mutmut.yml's (#1363): a run by hand must not cancel the monthly one (#2111).
+concurrency:
+  group: mutmut-envelopes-${{ github.ref }}-${{ github.event_name == 'workflow_dispatch' && 'by-hand' || 'monthly' }}
+  cancel-in-progress: true
+
+jobs:
+  stats:
+    runs-on: ${{ vars.CI_SELF_HOSTED == 'on' && github.event_name != 'merge_group' && ((github.actor == 'dependabot[bot]' || startsWith(github.head_ref, 'dependabot/') || startsWith(github.ref_name, 'dependabot/') || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository)) && 'ubuntu-24.04' || fromJSON('["self-hosted","linux","x64","balance"]')) || 'ubuntu-24.04' }}
+    # The mutants (about a minute) and the stats run (about 4 minutes on a slot).
+    timeout-minutes: 30
+    name: Mutation run on budget_envelopes, the stats run
+    steps:
+      - name: Harden the runner (audit egress)
+        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: audit
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+
+      - name: Install uv
+        run: pip install --require-hashes -r .github/requirements/uv.txt
+
+      - name: Install backend deps
+        run: |
+          cd backend
+          uv sync --frozen --extra dev
+
+      - name: Point mutmut at budget_envelopes
+        run: python3 scripts/mutmut_scope.py backend/pyproject.toml app/services/budget_envelopes.py
+
+      - name: The mutants and the stats run, once for the four shards
+        run: |
+          cd backend
+          uv run python ../scripts/mutmut_shard.py stats "${PYTEST_XDIST_AUTO_NUM_WORKERS:-$(nproc)}"
+          uv run python ../scripts/mutmut_shard.py deal app/services/budget_envelopes.py 4 \
+            mutants/mutmut-stats.json mutants/mutmut-deal.json
+          tar -czf ../mutmut-mutants.tgz mutants
+        env:
+          TMPDIR: ${{ runner.temp }}
+
+      - name: Keep them for the shards
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mutmut-mutants
+          path: mutmut-mutants.tgz
+          if-no-files-found: error
+          retention-days: 1
+
+  mutmut:
+    # On a runner slot when CI_SELF_HOSTED is on (schedule and dispatch only; no secret, read token).
+    runs-on: ${{ vars.CI_SELF_HOSTED == 'on' && github.event_name != 'merge_group' && ((github.actor == 'dependabot[bot]' || startsWith(github.head_ref, 'dependabot/') || startsWith(github.ref_name, 'dependabot/') || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository)) && 'ubuntu-24.04' || fromJSON('["self-hosted","linux","x64","balance"]')) || 'ubuntu-24.04' }}
+    # About 4 minutes of set-up (the clean tests; the stats run is the stats job's) and 936 mutants
+    # per shard. Whole functions to a shard left the shards uneven (see DEALT BY EXPECTED TIME: 58
+    # against more than 150 minutes on 13 October, 97 against 140 on 19 October); one mutant at a
+    # time evens them out, each at about a quarter of the 455 minutes the four spent on mutants on
+    # 19 October. 240 minutes stays as the ceiling (a cut-off shard makes the whole run red and the
+    # counts job skipped).
+    needs: stats
+    timeout-minutes: 240
+    name: Mutation run on budget_envelopes, shard ${{ matrix.shard }} of 4
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - name: Harden the runner (audit egress)
+        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: audit
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+
+      - name: Install uv
+        run: pip install --require-hashes -r .github/requirements/uv.txt
+
+      - name: Install backend deps
+        run: |
+          cd backend
+          uv sync --frozen --extra dev
+
+      - name: Point mutmut at budget_envelopes
+        run: python3 scripts/mutmut_scope.py backend/pyproject.toml app/services/budget_envelopes.py
+
+      - name: The stats job's mutants
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: mutmut-mutants
+
+      # -m: the files get the time of extraction, later than the checkout's, so mutmut takes the
+      # mutants as made from this source and does not generate them again.
+      - name: Unpack them
+        run: tar -xzmf mutmut-mutants.tgz -C backend && rm mutmut-mutants.tgz
+
+      - name: mutmut run (this shard's mutants)
+        run: |
+          cd backend
+          uv run python ../scripts/mutmut_shard.py names app/services/budget_envelopes.py "$SHARD" 4 \
+            mutants/mutmut-deal.json > shard-names.txt
+          mapfile -t names < shard-names.txt
+          # On a slot nproc is the whole VM, shared by the other slots: the slot's own worker cap there.
+          uv run mutmut run --max-children "${PYTEST_XDIST_AUTO_NUM_WORKERS:-$(nproc)}" "${names[@]}"
+        env:
+          SHARD: ${{ matrix.shard }}
+          # mutmut runs pytest: its temp dirs under the job's own temp, as the slots share /tmp.
+          TMPDIR: ${{ runner.temp }}
+
+      - name: This shard's listing
+        run: |
+          cd backend
+          uv run mutmut results --all true > mutmut-results-all.txt
+          uv run python ../scripts/mutmut_shard.py keep app/services/budget_envelopes.py "$SHARD" 4 \
+            mutmut-results-all.txt "mutmut-results-$SHARD.txt" mutants/mutmut-deal.json
+        env:
+          SHARD: ${{ matrix.shard }}
+
+      - name: Keep the listing for the summary
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mutmut-results-${{ matrix.shard }}
+          path: backend/mutmut-results-${{ matrix.shard }}.txt
+          if-no-files-found: error
+          retention-days: 14
+
+  summary:
+    # On a slot too, as the shards (no secret, read token): GitHub's runner rounds it up to a minute.
+    runs-on: ${{ vars.CI_SELF_HOSTED == 'on' && github.event_name != 'merge_group' && ((github.actor == 'dependabot[bot]' || startsWith(github.head_ref, 'dependabot/') || startsWith(github.ref_name, 'dependabot/') || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository)) && 'ubuntu-24.04' || fromJSON('["self-hosted","linux","x64","balance"]')) || 'ubuntu-24.04' }}
+    needs: mutmut
+    timeout-minutes: 10
+    name: Mutation run on budget_envelopes, counts
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+
+      - name: Install uv
+        run: pip install --require-hashes -r .github/requirements/uv.txt
+
+      - name: Install backend deps
+        run: |
+          cd backend
+          uv sync --frozen --extra dev
+
+      - name: The four listings
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: mutmut-results-*
+          path: shard-results
+
+      - name: Counts, in the run summary
+        run: |
+          cd backend
+          uv run python ../scripts/mutmut_shard.py merge app/services/budget_envelopes.py 4 \
+            ../shard-results mutmut-results.txt
+          grep -v ': killed$' mutmut-results.txt || true
+          python3 ../scripts/mutmut_summary.py mutmut-results.txt "$GITHUB_STEP_SUMMARY" \
+            ../scripts/mutmut_survivor_ceiling_envelopes.json

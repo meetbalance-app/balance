@@ -1,0 +1,96 @@
+[Unit]
+Description=Balance Financial Dashboard API
+Documentation=https://github.com/meetbalance-app/balance
+After=network.target
+Wants=network.target balance-frontend.service
+StartLimitIntervalSec=60
+StartLimitBurst=5
+
+[Service]
+Type=simple
+User=balance
+Group=balance
+WorkingDirectory=/opt/balance/backend
+
+# Not from a development branch (#1362): the next step migrates the database from whatever this
+# tree holds, and a feature branch checked out here moved the live ledger to its schema. This
+# step refuses a named branch other than main and starts on everything it cannot name (a
+# detached HEAD, no .git) — see backend/scripts/check_live_branch.py. No leading `-`: a refusal
+# stops the start.
+ExecStartPre=/opt/balance/backend/.venv/bin/python -m scripts.check_live_branch
+
+# The frontend's settings file (#1765): the lines of .env the frontend service reads, and no
+# others, copied into backend/.env.frontend before the frontend (ordered after this unit) starts.
+# So a line edited by hand in .env reaches it at the next restart of both. `-`: an install whose
+# hardening step has not yet created the file starts as before.
+ExecStartPre=-/opt/balance/backend/.venv/bin/python -m scripts.write_frontend_env
+
+# Apply schema and baseline data (including the merchant fixture on an empty DB) idempotently
+# on every start. The project virtualenv is invoked directly (not `uv run`) so the non-root
+# service user needs no home-directory tooling — see docs/rules/security.md.
+ExecStartPre=/opt/balance/backend/.venv/bin/python -m scripts.init_db
+
+# Bind loopback only. The browser reaches the API through the frontend's /api proxy
+# (frontend/server.mjs), never :8000 directly, so the API needs no external exposure.
+ExecStart=/opt/balance/backend/.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000 --no-access-log
+
+# Restart automatically on crash (rate-limited by StartLimit* above).
+Restart=on-failure
+RestartSec=5
+
+# Environment — override via /etc/systemd/system/balance.service.d/override.conf.
+Environment=PATH=/opt/balance/backend/.venv/bin:/usr/local/bin:/usr/bin:/bin
+Environment=PYTHONUNBUFFERED=1
+# numpy's bundled OpenBLAS sizes its thread pool from the CPUs the box SHOWS (20 on both
+# deployment hosts), and those threads live for the life of the process. Nothing here multiplies
+# large dense matrices, so the pool only costs — 26 threads instead of 7, ~4 s of CPU at every
+# start, and, measured against the real 8593-row corpus, a categorisation retrain of 61 s wall /
+# 1114 s CPU instead of 19 s / 19 s. The models the two settings produce score identically and
+# agree on every row they were trained on.
+Environment=OPENBLAS_NUM_THREADS=1
+# glibc gives each thread its own malloc arena (up to 8x cores) and returns a freed arena to the
+# process rather than to the OS: a backend under traffic held 69 arenas after 2.6 hours against 3
+# at rest. Two arenas bound that retention. Nothing changes at idle — the evidence is an aging
+# measurement, taken a day after this lands.
+Environment=MALLOC_ARENA_MAX=2
+
+# ── Sandboxing (see docs/rules/security.md) ─────────────────────────────────
+# A compromised API process must not run as root on a host holding decrypted bank data.
+# Files this service writes are its own alone (#1352): the ledger, its backups, attachments and
+# report archives were created 0644 — readable by every other account on the host — while the
+# docs lean on filesystem permissions to protect them.
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+RestrictRealtime=yes
+LockPersonality=yes
+SystemCallFilter=@system-service
+SystemCallErrorNumber=EPERM
+# The only writable paths: the data directory (DB, backups, attachments, ML model, report
+# archives) and the .env file (rewritten by the system-config endpoint). Everything else,
+# including the application code, is read-only under ProtectSystem=strict.
+# `.env-backups` is the ring of `.env` copies (#1115): beside the file, outside `data/`, so a
+# copy of the data is not a copy of the keys. The service writes it before every rewrite.
+# Prefixed `-` (ignore when absent): an install that predates the ring starts without it and the
+# service falls back to `data/` with a warning; without the prefix systemd refuses to start the
+# unit at all over a path that is not there, which is what a fresh install hit on 20 September.
+# `.env.frontend` is the frontend's settings file (#1765), rewritten in place at start and after
+# every save; `-` for the same reason.
+ReadWritePaths=/opt/balance/backend/data /opt/balance/backend/.env -/opt/balance/backend/.env-backups -/opt/balance/backend/.env.frontend
+
+# Logging to journald.
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=balance
+
+[Install]
+WantedBy=multi-user.target

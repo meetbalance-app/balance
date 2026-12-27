@@ -1,0 +1,507 @@
+[project]
+name = "balance-backend"
+version = "0.1.0"
+description = "Balance brings your checking, savings and credit cards together, sorts your transactions and asks about the ones it can't be sure of, and shows what you can still spend this month."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "AGPL-3.0-only"
+
+dependencies = [
+    # Web framework
+    "fastapi>=0.141.1",
+    "uvicorn[standard]>=0.52.1",
+    # Database
+    "sqlalchemy[asyncio]>=2.0.52",
+    "aiosqlite>=0.20.0",
+    "alembic>=1.19.1",
+    # Validation & settings
+    "pydantic>=2.7.1",
+    "pydantic-settings>=2.15.0",
+    # HTTP client (Enable Banking API)
+    "httpx>=0.27.0",
+    "certifi>=2026.10.19",
+    "pyjwt[cryptography]>=2.13.0",
+    # Scheduler
+    "apscheduler>=3.11.3",
+    # Utilities
+    # Exact (#2365): the shell .env readers in install.sh, scripts/apply_update.sh,
+    # scripts/database_path.sh and scripts/smoke_check.sh copy how this version reads a line;
+    # a new version is taken together with those copies and tests/test_env_readers_read_as_the_app.py.
+    "python-dotenv==1.2.4",
+    "cryptography>=42.0.7",
+    "python-multipart>=0.0.30",
+    "prometheus-fastapi-instrumentator>=8.1.0",
+    "argon2-cffi>=23.1.0",
+    "pyotp>=2.10.0",
+    "webauthn>=3.0.0",
+    "openpyxl>=3.1.5",
+    "scikit-learn>=1.9.0",
+    "pywebpush>=2.4.0",
+    "pytesseract>=0.3.13",
+    "pillow>=13.0.0",
+    "pdf2image>=1.17.0",
+    "apprise>=2.0.1,<3",
+    "mt-940>=5.0.0",
+    "defusedxml>=0.7.1",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=9.1.1",
+    "pytest-asyncio>=0.23.7",
+    "pytest-cov>=5.0.0",
+    "hypothesis>=6.165.5",
+    "mutmut>=3.7.0",
+    "httpx>=0.27.0",
+    "ruff>=0.16.2",
+    "mypy>=2.3.0",
+    "types-python-dateutil>=2.9.0.20260807",
+    "time-machine>=3.4.0",
+    "pytest-xdist>=3.6.0",
+    "schemathesis>=4.28.0",
+    "atheris>=2.3,<3 ; python_full_version < '3.12' and platform_machine == 'x86_64' and sys_platform == 'linux'",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["app"]
+
+# ── Linting & formatting ──────────────────────────────────────────────────────
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+# S = flake8-bandit (security), UP = pyupgrade, C4 = flake8-comprehensions, ERA001 = commented-out
+# code (#1560). ERA001 has no autofix, so the pre-commit `--fix` cannot delete a comment it
+# misreads; a prose comment that happens to parse as Python is reworded instead.
+select = ["E", "F", "I", "B", "SIM", "S", "UP", "C4", "ERA001"]
+# S101 (assert): production never runs `python -O`, so asserts are never stripped; they are used
+# for mypy type-narrowing in app code and pervasively in tests — inline-noqa'ing each would be noise.
+ignore = ["E402", "E501", "B008", "B904", "S101"]
+
+[tool.ruff.lint.per-file-ignores]
+# Tests are not a production attack surface: they rely on asserts, dummy secrets and subprocess
+# fixtures. The security lint's value is in app/ and scripts/.
+"tests/**" = ["S"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["app"]
+
+# ── Type checking ─────────────────────────────────────────────────────────────
+[tool.mypy]
+python_version = "3.11"
+strict = false
+ignore_missing_imports = true
+plugins = ["pydantic.mypy"]
+# An ignore that ignores nothing is an error (#1371): 32 had outlived the error they silenced, and a
+# stale one hides the next real error on its line.
+warn_unused_ignores = true
+# `assignment`, `arg-type` and `attr-defined` are enabled repo-wide,
+# replacing the three GLOBAL `disable_error_code` entries that previously
+# silenced them everywhere — including on the money/aggregation/FX paths those checks exist
+# to protect. The remaining offenders are quarantined per-module below (grouped by the exact
+# codes each still needs). They are overwhelmingly SQLAlchemy stub friction (`Result.rowcount`,
+# `dict(Sequence[Row])`, `Sequence`-vs-`list`) and benign loop-variable name reuse — reviewed,
+# none are real bugs. Shrink this list as modules are typed toward `strict = true`; never widen
+# a code back to a global disable. Every module:code pair is pinned, a one-way ratchet — a pair may
+# only be removed — enforced by scripts/check_mypy_overrides.py (release preflight + CI, #1594).
+
+# arg-type only
+[[tool.mypy.overrides]]
+module = [
+    "app.core.config",
+    "app.api.v1.endpoints.dashboard_reports",
+    "app.services.assistant_agent",
+    "app.services.copilot_digest",
+    "app.services.insights",
+    "app.services.recurring_expenses",
+]
+disable_error_code = ["arg-type"]
+
+# attr-defined only
+[[tool.mypy.overrides]]
+module = [
+    "app.api.v1.endpoints.transactions",
+    "app.services.categorization_ml",
+    "app.services.category_memory",
+    "app.services.merchant_lookup",
+]
+disable_error_code = ["attr-defined"]
+
+# assignment + attr-defined
+[[tool.mypy.overrides]]
+module = [
+    "app.services.categorization",
+    "app.services.report_planner",
+]
+disable_error_code = ["assignment", "attr-defined"]
+
+# assignment + arg-type
+[[tool.mypy.overrides]]
+module = [
+    "app.services.assistant",
+    "app.services.categorization_governance",
+    "app.services.transfer_matcher",
+]
+disable_error_code = ["assignment", "arg-type"]
+
+# arg-type + attr-defined
+[[tool.mypy.overrides]]
+module = ["app.services.sync_service"]
+disable_error_code = ["arg-type", "attr-defined"]
+
+# assignment + arg-type + attr-defined (the app.main self-reference confuses mypy the most)
+[[tool.mypy.overrides]]
+module = ["app.main"]
+disable_error_code = ["assignment", "arg-type", "attr-defined"]
+
+# ── Testing ───────────────────────────────────────────────────────────────────
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+# --strict-markers: an unregistered/typo'd @pytest.mark.* is an error, not a silent no-op.
+# --strict-config: an unknown key in this table is an error (catches config typos).
+# Markers from pytest and its plugins register themselves; the suite's own, `wall_clock`,
+# `real_argon2`, `real_give_way` and `postgres`, are in `markers` below.
+# -n auto: one pytest-xdist worker per core, on every run that does not pass its own `-n` — the
+# Stop hook, CI (four on its runner) and a run by hand; the full gate passes half the cores, as the
+# frontend suite runs beside it. Measured 28 September 2026 on
+# the 20-core box, whole suite: 127 s without coverage at 20 workers, 238 s with it at both 12
+# and 20. For one small file the 20 worker starts cost more than they save: pass `-n 0` there.
+# -p no:schemathesis: the API fuzzer (#1752) is a dev dependency that registers a pytest plugin;
+# no test here uses it, and loaded it cost every pytest process about half a second.
+addopts = "--strict-markers --strict-config -n auto -p no:schemathesis"
+markers = [
+    "wall_clock(reason): the test reads a clock --travel-to does not move (SQLite's func.now(), a file's mtime, a child process, a date kept on the real calendar), named in the reason; skipped under --travel-to (tests/conftest.py, #1929)",
+    "real_argon2: the test measures Argon2 itself (its parameters or its cost), so it keeps the app's own hasher instead of the suite's cheapest one (tests/conftest.py, #2309)",
+    "real_give_way: the test runs a second writer beside a batched job, so the job keeps its 0.15 s pause between batches (app/core/write_turn.py) instead of the suite's none (tests/conftest.py, #2309)",
+    "postgres: the test runs on the PostgreSQL BALANCE_TEST_POSTGRES_URL names (tests/postgres_database.py) and skips without it; ci.yml's backend-postgres job runs `-m postgres` with BALANCE_TEST_POSTGRES_REQUIRED=1, where a skip fails (#2625)",
+]
+# A test still running after five minutes prints every thread's stack to stderr (pytest's own
+# faulthandler, stdlib) and runs on: a CI shard on main stood at 97 % until its 15-minute timeout
+# and named no test (#1745). Five minutes is longer than the whole suite takes on the box (above).
+faulthandler_timeout = 300
+# Ignore the third-party deprecation backlog, but ERROR on first-party (app.*) deprecations
+# so a newly-introduced deprecation in our own code fails CI (last matching filter wins).
+# The module field is a regex matched at the START of the name: a bare `app` also matched
+# `apprise`, so it is anchored to `app` and its submodules (#1784).
+filterwarnings = [
+    "ignore::DeprecationWarning",
+    'error::DeprecationWarning:app(\.|$)',
+]
+
+# ── Mutation testing ──────────────────────────────────────────────────────────
+# Test-suite-effectiveness check on the Float money paths (ADR-0008).
+# Too slow for a push gate, so it runs once a week (`.github/workflows/mutmut.yml`, which
+# publishes the survivor count — #1369: a PR checkbox had been ticked by none of the 11 PRs that
+# touched these modules since 24 July). It is red above the survivor ceiling in
+# `scripts/mutmut_survivor_ceiling.json`, which only comes down. By hand (one child per core):
+#   cd backend && uv run mutmut run   (then `uv run mutmut results`).
+# Scoped to the money-critical modules, exercised by the focused money test selection below so
+# each mutant runs in seconds rather than against the whole ~880-test suite. budget_envelopes has
+# a monthly run of its own (`.github/workflows/mutmut-envelopes.yml`, #1789): too big for this one.
+# net_worth_history and budget_rollover share a weekly one, with a survivor ceiling of its own
+# (`.github/workflows/mutmut-history-rollover.yml`, #1989).
+[tool.mutmut]
+# Copy the whole `app` package so intra-package imports resolve inside mutmut's sandbox, but
+# only mutate the money-critical modules (mutmut mutates files matched by `only_mutate`), the
+# month's forecast built from them (#1789), and the exact money core they move onto (#1846).
+source_paths = ["app"]
+only_mutate = [
+    "app/services/money_agg.py",
+    "app/services/fx.py",
+    "app/services/transfer_matcher.py",
+    "app/services/forecast.py",
+    "app/core/money.py",
+]
+# THE SAME HYPOTHESIS EXAMPLES ON EVERY RUN (#1645). `test_property_money.py` drew its examples at
+# random, so a mutant that only a lucky example killed could be dead one week and alive the next,
+# and the survivor ceiling cannot come down on a count that moves by itself. Hypothesis's own `ci`
+# profile seeds each test's examples from the test itself (derandomize) and keeps no example
+# database, so a failing example saved under one mutant is not replayed under the next. GitHub's
+# runner sets CI and loaded this profile already; a run by hand now draws the same examples. Only
+# the mutation run passes it: the normal suite is left as it was.
+# WITHOUT THE SHRINK PHASE (#1789): `mutmut` (backend/tests/conftest.py) is `ci` without it. A
+# property that fails under a mutant has killed it; shrinking the failing example on a database
+# took 90 to 300 s, past mutmut's timeout, and the kill was counted as a timeout. The profile is
+# chosen here rather than from mutmut's MUTANT_UNDER_TEST, which mutmut 3.8 keeps only as a
+# compatibility copy of its own state: these arguments reach every pytest session mutmut starts.
+# `-n 0` undoes the `-n auto` above: mutmut runs the tests in its own process to see which of
+# them reach a mutant, and an xdist worker is another process whose reach it cannot see. Its
+# parallelism is its own, one child per core.
+pytest_add_cli_args = ["--hypothesis-profile=mutmut", "-n", "0"]
+# THE TIME LIMIT OF ONE MUTANT (#2370). mutmut 3.8 adds up the stats run's durations of every test
+# that reaches the mutated function (est) and stops a mutant's tests after (est + constant) x
+# multiplier seconds of wall time (the fork mode's parent timer; the CPU limit beside it is twice
+# that), then counts it as a timeout. Its defaults, 1 s and 15, stopped a loop mutant (`while
+# stack` in board_subtrees) only after 15 x (est + 1), seven to eight minutes for functions most
+# of the suite reaches, and those mutants run last: they were the long tail of every envelopes
+# shard. A mutant that is not a loop runs at most its tests once, about est: killed ones far less
+# (the run stops at the first failure), surviving ones about est. 4 x (est + 10) still allows four
+# times est and 40 s more, room for a runner slower than the stats run's, and it is a longer limit
+# than the old one for a function under 2.3 s of tests. A change of either key makes mutmut redo
+# only its timeout verdicts.
+timeout_multiplier = 4.0
+timeout_constant = 10.0
+pytest_add_cli_args_test_selection = [
+    "tests/test_money_agg.py",
+    # What the first nightly run left alive in _category_totals and eur_grouped, condition by
+    # condition; the five that change nothing are named in its docstring (#1745).
+    "tests/test_money_agg_conditions.py",
+    # The exact fold against the float fold it replaced, and a second rounding (#1849).
+    "tests/test_money_agg_parity.py",
+    # The spread asked or not, merged or not, and the withheld fallback; the four mutants that
+    # change nothing are named in its docstring (19 October 2026).
+    "tests/test_money_agg_spread_conditions.py",
+    # The spread of a scope's total over its categories, V8 (#1849), of both signs (#2107).
+    "tests/test_lines_add_up_to_their_total.py",
+    "tests/test_lines_of_both_signs_add_up_to_their_total.py",
+    "tests/test_fx.py",
+    "tests/test_property_money.py",
+    "tests/test_transaction_splits.py",
+    "tests/test_transfer_matcher_tolerance.py",
+    "tests/test_transfer_matcher_block_tolerance.py",
+    # The matcher on the twins against the float rule it replaced: pairs, blocks, funding and the
+    # pot moves, each changed decision named (#1849).
+    "tests/test_transfer_matcher_parity.py",
+    "tests/test_transfer_matcher_name_min_length.py",
+    "tests/test_transfer_matcher_gaps.py",
+    # A rent paid to a stranger never takes the real transfer's credit (#2826, APP-8).
+    "tests/test_audit_finance_c_rent_keeps_spending.py",
+    "tests/test_transfer_matcher_oneside.py",
+    # A loan's instalment, however the matcher marked it, is one bill on Safe to spend (#2826, APP-6).
+    "tests/test_safe_to_spend_sets_a_loan_payment_aside_once.py",
+    # The forecast and the copilot set it aside too, at the new instalment after a rate reset (#2859).
+    "tests/test_loan_instalment_set_aside_by_every_reader.py",
+    # An extra repayment keeps the instalment's day; a reset that moved the day earlier is the new price (#2904).
+    "tests/test_loan_extra_repayment_keeps_the_instalment.py",
+    # The pot move in SQL writes the twin with the figure, triggers dropped (#1852).
+    "tests/test_core_writers_write_their_twins.py",
+    # fx helpers the above don't exercise (refresh_rates / has_foreign_currency / stale_currencies /
+    # _invalidate_rates_cache) — their existing tests, so ~125 mutants stop reporting "no tests".
+    "tests/test_perf_be_fx.py",
+    "tests/test_autodetect.py",
+    "tests/test_stale_fx_rate.py",
+    # stale_currencies over the coins of an active wallet (#1984).
+    "tests/test_fx_health.py",
+    # What the counted run left alive in refresh_rates and _easter_sunday, condition by condition;
+    # the three mutants that change nothing are named in the files' docstrings (#1652).
+    "tests/test_fx_refresh_rates_conditions.py",
+    "tests/test_fx_easter_sunday.py",
+    # The rate history of #1642 condition by condition: what the first nightly run left alive in
+    # _publications, _record_history, _backfill_history and rates_on; the eight that change
+    # nothing are named in its docstring (#1745).
+    "tests/test_fx_rate_history_conditions.py",
+    # The rate memo's expiry, and the four mutants of the memo that change nothing, named in its
+    # docstring (#1789).
+    "tests/test_fx_rate_memo_conditions.py",
+    # base_ratio against to_base, a quote to its last digit, the base once per session, a rate of
+    # zero, the upsert's column names.
+    "tests/test_fx_base_ratio_conditions.py",
+    # The exact rates beside the float ones (#1848): the quote a refresh keeps, its reading back,
+    # the recovery from a stored rate (money core) and to_base / sum_to_base, rounded once.
+    "tests/test_fx_quotes_and_to_base.py",
+    # The one read of the rates per transaction (#2696): `_rate_rows` shared by load_quotes,
+    # load_coin_prices and stale_currencies, read again after a flush that writes a rate, a commit
+    # and a rollback.
+    "tests/test_the_first_load_reads_less.py",
+    # Pins the matcher's exclusion filters (already-internal / manual-override / hidden-duplicate /
+    # inactive / non-own / contradictory-counterparty-IBAN) — the mutants these kill were survivors.
+    "tests/test_transfer_matcher_exclusions.py",
+    # A credit leg that syncs a run after its debit still pairs (#2826, APP-14).
+    "tests/test_audit_finance_c_late_credit_pairs.py",
+    "tests/test_a_one_sided_credit_pairs_again.py",
+    "tests/test_an_unchanged_one_sided_debit_is_not_walked_again.py",
+    # A payment service's funding pass (#1395, ADR-0036): the one-way link, its window and its
+    # lowering, whose mutants nothing else here reaches.
+    "tests/test_transfer_matcher_payment_service.py",
+    # Each condition of that pass on its own, with the links made and lowered it returns: what the
+    # first counted run left alive of it (#1645).
+    "tests/test_transfer_matcher_payment_service_conditions.py",
+    # The two passes walk their rows a batch at a time (`_walk`): the statement's order, named
+    # winners on a ledger written both against and with id order, the same ledger at batch sizes 1,
+    # 2, 3 and whole. A walk in another order, or one that drops its last row, fails it.
+    "tests/test_the_matcher_walks_rows_in_batches.py",
+    # Each condition of the main pass on its own, with what it logs and counts: what the counted
+    # run of 26 September 2026 left alive of match_internal_transfers (#1652).
+    "tests/test_transfer_matcher_conditions.py",
+    # What the run of 19 October 2026 left alive of the matcher: the query filters, the block's
+    # window and currency, the hand-over, the loan checks and the funding pass's choice.
+    "tests/test_transfer_matcher_conditions_more.py",
+    # A row the reader filed while a pass weighed it is written by none of them: the pair, the pair
+    # without an IBAN, and the one-sided pass with its pot (#1982).
+    "tests/test_a_choice_made_while_the_matcher_runs_stands.py",
+    # One payment moves a pot once: every path that hides, merges or replaces a row goes through
+    # reverse_manual_balance or hand_over_move (#1566).
+    "tests/test_one_payment_moves_a_pot_once.py",
+    # A pot leg booked by hand and the bank's leg a weekend later move the pot once (#2826, APP-10).
+    "tests/test_audit_finance_c_pot_legs.py",
+    # And a pot leg OUT booked by hand and the bank's credit for it (#2859, item 1).
+    "tests/test_audit_finance_c_pot_legs_out.py",
+    # The bank's leg synced before the hand-typed one, and a pair a hidden pending row holds (#2904).
+    "tests/test_pot_leg_typed_after_the_bank_and_hidden_pending_pairs.py",
+    "tests/test_pot_legs_foreign_currency_and_hidden_second_links.py",
+    # A pot's leg out that moved cash to another hand-kept account pairs with no bank row (#2924).
+    "tests/test_pot_cash_leg_is_a_move_of_its_own.py",
+    # The same steps rule by rule, with the two currency reads beside them: what the first counted
+    # run left alive in hand_over_move, reverse_pot_move, reverse_manual_balance, _in_pot_currency
+    # and _same_currency (#1645).
+    "tests/test_transfer_matcher_pot_steps.py",
+    # Two requests at once move a balance once (#1994): _shift moves it in SQL on the account's own
+    # grid. Single-session tests pass with either branch of _shift, so only these two-connection
+    # tests kill a mutant that picks the wrong one.
+    "tests/test_two_requests_move_a_hand_kept_balance_once.py",
+    # A move, its take-back and its put-back convert at the row's own day, and the refresh keeps
+    # each publication and fills ninety days once (#1642): rates_on and the history it reads.
+    "tests/test_a_move_converts_at_its_own_days_rate.py",
+    # The pass keeps the move on its row, and the take-back, the put-back and the hand-over to a
+    # booking give exactly that, never the row converted again at a rate published since (#1743).
+    "tests/test_a_pot_gets_back_what_it_was_moved.py",
+    "tests/test_transfer_matcher_card_settlement.py",
+    # The text fallback skips a card's number that is no IBAN, and still reads a card's IBAN (#1552).
+    "tests/test_transfer_matcher_card_number_in_text.py",
+    # The name fallback reads the name only when a row carries no counterparty IBAN (#1625).
+    "tests/test_transfer_matcher_external_iban_beats_name.py",
+    # A hand-kept loan never ends in credit, the transfer pass's move included (#1574).
+    "tests/test_a_loan_is_typed_negative.py",
+    # And on the paths that did not ask yet: the import that puts a row back, the double-import
+    # repair, lowering the flag (the pot's half alone) and the sync's own steps (#1952).
+    "tests/test_loan_question_paths.py",
+    # Lowering the transfer flag gives the pot back once, through the matcher's reversal (#1609).
+    "tests/test_lowering_the_flag_gives_the_pot_back.py",
+    # A hand-typed row and the matcher (#1388): its bank leg pairs with it, and it moves no other
+    # hand-kept balance — the owner's decision (b) of 24 September 2026.
+    "tests/test_a_hand_typed_row_without_a_category_goes_to_the_engine.py",
+    "tests/test_a_hand_typed_row_moves_no_other_balance.py",
+    # Step-2 kill-down (owner-confirmed specs): credit-flag candidate rule + one-sided
+    # manual-block + adjust_manual_balances default, and the T2/R1/R2/K2 clusters
+    # (window edges/symmetry, name-fallback uniqueness, resolution precedence, date tie-break).
+    "tests/test_transfer_matcher_credit_flag.py",
+    "tests/test_transfer_matcher_resolution_ranking.py",
+    # The ~150 matcher lines added since the last run (card settlement, the pot, the balance
+    # anchor) are pinned by these six; without them their mutants report "no tests" (#1369).
+    "tests/test_card_settlement_iban.py",
+    "tests/test_card_settlement_double_count.py",
+    "tests/test_manual_card_repayments.py",
+    "tests/test_balance_as_of_anchor.py",
+    "tests/test_settlement_follows_kind.py",
+    "tests/test_pot_lists_what_moved_it.py",
+    # Two matcher rules that landed right after those six: a pair is in one currency, and hiding a
+    # row reverses the matcher's move on a hand-kept account.
+    "tests/test_transfer_matcher_one_currency.py",
+    "tests/test_hiding_reverses_the_matchers_move.py",
+    # Two synced own accounts without an IBAN pair on the amount, the days and the words on both
+    # rows, and only when each has one partner (#1795, SimpleFIN).
+    "tests/test_transfer_matcher_without_iban.py",
+    # And its conditions one by one, with the small steps a pot is moved by (#1795, #1849).
+    "tests/test_transfer_matcher_without_iban_conditions.py",
+    # The booked filter's coalesce: a row without a status is booked (#2966; the SQLite half runs here).
+    "tests/test_json_readers_on_every_database.py",
+    # A credit the reader confirmed takes one debit, also over two runs (#2826, APP-9).
+    "tests/test_audit_finance_c_confirmed_credit_taken.py",
+    # And a second link main wrote to one credit before that comes down on the next run (#2859, item 2).
+    "tests/test_audit_finance_c_second_link_lowered.py",
+    # Every other file that calls the matcher or money_agg and was on no list: the Kruispost suite
+    # the matcher started with, the reconciliation that re-reads its result, the card through the
+    # endpoints, the matcher's query count, and the traces checked against money_agg. The list is
+    # no longer kept by memory: `tests/test_mutmut_selection.py` fails on a file that imports one
+    # of the three modules and is neither here nor on its list of reasons (#1369).
+    "tests/test_engine.py",
+    "tests/test_batch7_correctness.py",
+    "tests/test_batch8_coverage.py",
+    "tests/test_reconciliation.py",
+    "tests/test_card_through_the_endpoints.py",
+    "tests/test_transfer_matcher_perf.py",
+    "tests/test_buffer_trace.py",
+    "tests/test_cashflow_trace.py",
+    "tests/test_duplicate_merge_exclusion.py",
+    "tests/test_welzijn_and_reports_read_the_board.py",
+    # The month's forecast (#1789): what it is for, its confidence trace, and condition by condition
+    # what the first run over it left alive; the eight that change nothing are named in the
+    # docstring of test_forecast_conditions.py.
+    "tests/test_forecast.py",
+    "tests/test_forecast_conditions.py",
+    # The forecast in exact money against the float one it replaced, and its baselines (#1849).
+    "tests/test_forecast_parity.py",
+    # The income baseline's even median and one-unit edge, the default window, the refusal's
+    # words; the equivalents gone with their code are named in its docstring (19 October 2026).
+    "tests/test_forecast_baseline_conditions.py",
+    # The forecast's paydays for pay every two weeks and twice a month (#1863).
+    "tests/test_a_salary_twice_a_month_and_every_two_weeks.py",
+    # The bills and the pay still due on the month's last two days (#2007), and without history (#2106).
+    "tests/test_the_months_last_two_days_keep_its_bills_and_pay.py",
+    "tests/test_a_young_ledger_keeps_what_is_still_due.py",
+    "tests/test_derivation_trace.py",
+    # The database-backed walks of #1701 over the balances, the cashflow, the card and the buffer.
+    # Out of the run until the `mutmut` profile dropped the shrink phase (#1789). Measured on the 35
+    # mutants of `to_eur` and `sum_by_currency_in_eur` with these walks alone: `ci` killed 27 and
+    # timed out on 3 in 1,801 s of child time, `mutmut` killed those 30 in 73 s.
+    "tests/test_property_money_walks.py",
+    # The money core (#1846): Money, the one rounding rule, divide and allocate, and the two ways
+    # Money goes on the wire. What the run leaves alive is named in test_money_core.py's docstring.
+    "tests/test_money_core.py",
+    "tests/test_money_serializers.py",
+    # A non-finite stored rate is withheld by the rate readers (#1867).
+    "tests/test_fx_an_infinite_rate_is_withheld.py",
+    # The recurring cache filed under the write stamp, and every write it must not outlive (#2827, F2).
+    "tests/test_memos_keep_through_idle.py",
+]
+# Deliberately-not-killed mutations: none is skipped by a pattern (`do_not_mutate_patterns`, a
+# line-level regex that would skip every other mutant on that line, the killed ones included).
+# The one pattern there was matched no line of a mutated module once the tolerance left them, so
+# it is gone and `test_mutmut_selection.py` refuses a pattern that matches nothing (#1995).
+#   `_same_currency`'s "EUR" mutated to "eur", on the credit leg or on the debit leg, is the same
+#   currency once `.upper()` has read it: two equivalent mutants, left alive on purpose (#1645).
+# The sandbox mutmut builds under `mutants/` must be a runnable project: `source_paths` only copies
+# `app`, so without this the money tests aren't present there, none run, and every mutant "survives"
+# (0 kills — the harness gives no signal). Copy the tests (with their conftest) and the pytest config
+# (`asyncio_mode`/markers/`testpaths`) so the selected tests actually execute against the mutated app,
+# and `scripts`, which tests the envelopes' run selects import (`scripts._repair_backup`,
+# `scripts.money_parity`): mutmut takes backend/ off sys.path, so they would not import otherwise.
+# And `openapi.snapshot.json`, which test_base_currency_in_the_api.py (in the envelopes' selection)
+# reads beside `tests` (#2258); test_mutmut_selection.py refuses a selected test that reads a file
+# in backend/ that is not copied here.
+also_copy = ["tests", "pyproject.toml", "scripts", "openapi.snapshot.json"]
+
+# ── Coverage ──────────────────────────────────────────────────────────────────
+# Measured with `pytest --cov=app` (ADR-0008). `--cov` is
+# opt-in per invocation (CI + release_preflight pass it), so a single-file debug run
+# without it is not blocked by the floor.
+[tool.coverage.run]
+source = ["app"]
+# Branch coverage on: an untested conditional branch on a money/FX path now
+# lowers the measured %, matching the frontend's branch-aware vitest floor. NOTE: this is a
+# STRICTER metric than the previous line-only measure — the fail_under below is the branch-
+# inclusive baseline, NOT a loosening of the old line-only 67. Do not "restore" it to 67.
+branch = true
+# The async database session runs on greenlet, and without this the tracer loses its place at an
+# `await`: lines that ran after it are credited to another file, and the report lists them as
+# missed (#1593). `thread` keeps the default this setting replaces.
+concurrency = ["greenlet", "thread"]
+# File names relative to backend/, not absolute: CI's coverage shards run in the self-hosted
+# runner's slots, each checked out under its own path, and the job that combines them in another.
+# With absolute names the combine kept one copy of every file per slot, and the report stopped at
+# "No source for code" or measured 74% against the floor (every push to main, 14 October 2026).
+# tests/test_coverage_combine_across_checkouts.py holds it.
+relative_files = true
+
+[tool.coverage.report]
+show_missing = true
+# Ratchet floor set just below the measured branch-inclusive baseline (70.13% on 2026-08-18,
+# 1685 tests): it catches regressions, it is not a test-writing target. Raise it as coverage
+# climbs; never lower it. The previous floor of 66 was set against a 66.78% baseline and had gone
+# nearly four points stale — a floor that far below the actual stops catching the regression it
+# exists for, which is how the push service reached zero coverage without any gate objecting.
+# Raised to 74 on 2026-09-24 (#1368) against a measured 76.00%.
+# Raised to 85 on 2026-09-26 (#1593): with greenlet traced, CI's combined run measures 85.99% (the
+# coverage-backend artifact) and the local pytest -n 8 run 86.11%; CI holds it within 2 points.
+# Raised to 87 later that day (#1646) against the 87.15% CI's own run measured.
+# Raised to 88 on 30 September 2026 (#1822's run), against the 89.05% CI measured.
+# Raised to 90 on 2 October 2026 (#1392): taking scenario planning out left CI measuring 90.35%.
+# Raised to 91 on 6 October 2026 (stop 16, #2180): its tests took CI's measurement to 92.08%.
+# Raised to 92 on 23 November 2026: the nightly CI run measured 93.11%, more than 2 points over 91.
+fail_under = 92

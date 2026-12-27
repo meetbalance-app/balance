@@ -1,0 +1,182 @@
+#!/usr/bin/env bash
+# Run the QUICK release preflight before every push — measured at ~8s.
+#
+# NO STAGE COUNT HERE. This line read "54 of the 65 stages" and the run printed 61 of 72 on
+# 25 August: stages sit behind conditions, so a number counted off the script does not
+# reproduce a run, and the count moves whenever a stage is added. The run prints its own
+# `N of M` tally and names every stage it skipped; that is the only figure worth reading.
+#
+# IT WAS THE FULL GATE UNTIL 22 AUGUST 2026, and this file said so for a day after it stopped
+# being true on the box it runs on: the split edited the INSTALLED copy in `.git/hooks/` and left
+# this one, the one `make hooks` installs, still passing `--full`. Two authorities, no measurement
+# between them. The eleven stages this tier leaves out are named in the run's own NOT RUN block,
+# and CI enforces its own mirror of every one of them on the same push.
+#
+# The preflight's --fast mode is a LOCAL-LOOP convenience only and must never gate a push: it
+# SKIPS unchanged legs, which is a different thing from running a named tier. This hook passes
+# --quick and clears PREFLIGHT_FAST besides, so no local fast-path state can leak into the gate.
+#
+# ONE GATE PER PUSH, NOT ONE PER PUSHURL (#467). `origin` may carry two push URLs — GitHub and a
+# mirror — so git then invokes this hook TWICE for a single `git push`, once per URL. Running a
+# three-minute gate twice is not merely slow: the second run builds the frontend and stands up an
+# isolated E2E stack in the same tree as the first, and they collide. Measured on three consecutive
+# pushes, the second invocation failed every time — five unrelated specs plus
+# `PageNotFoundError: Cannot find module for page: /_document`, which is a stack that never came up.
+#
+# The result was worse than a slow push: GitHub took the commit, the mirror refused it, and the
+# error read as a failed push rather than a half-done one. A mirror that lags silently is the one
+# thing a mirror must not do.
+#
+# A short-lived marker keyed on the exact commit fixes it. This restores a short-circuit that used
+# to exist and was removed on the premise that the second push URL was gone; it is not.
+#
+# To skip in an emergency: git push --no-verify
+set -euo pipefail
+
+# Git exports GIT_DIR (and may export the others) to a hook run from a worktree. Every git command the
+# gate runs, its tests' throwaway repositories included, would then act on THIS repository: commits on
+# the branch, core.bare in the shared config (#2603, review). Git's own list of them, a `git -c`
+# setting of the push (GIT_CONFIG_PARAMETERS) included, dropped before the first rev-parse (#2610):
+# git starts a hook in the top of the working tree, so the repository is found without them.
+mapfile -t GIT_LOCAL_VARS < <(git rev-parse --local-env-vars)
+unset "${GIT_LOCAL_VARS[@]}"
+REPO_ROOT="$(git rev-parse --show-toplevel)"
+# THIS CHECKOUT'S GIT DIRECTORY, asked of git (#2603). In a `git worktree` `.git` is a FILE that
+# names the directory, so `$REPO_ROOT/.git/…` could not be written: `tee` failed and the push was
+# refused whatever the gate said. Per worktree (`--git-dir`, not the shared `--git-common-dir`):
+# the stamp and the log describe the tree that is checked out here. In a full clone it is `.git`.
+GIT_DIR_ABS="$(git rev-parse --absolute-git-dir)"
+REMOTE_NAME="${1:-?}"
+REMOTE_URL="${2:-?}"
+HOST="$(printf '%s' "$REMOTE_URL" | sed -E 's#^[a-z]+://([^/]+)/.*#\1#')"
+
+HEAD_SHA="$(git rev-parse HEAD)"
+checked_out="$(git rev-parse --abbrev-ref HEAD)"
+STAMP_DIR="$GIT_DIR_ABS/preflight-stamps"
+STAMP="$STAMP_DIR/pre-push-$HEAD_SHA"
+MAX_AGE=900  # seconds; one push's worth, not a session's
+
+# WHAT IS BEING PUSHED, read from stdin — the one place git says it (#1168). One line per ref:
+# `<local ref> <local sha> <remote ref> <remote sha>`. Until 15 September 2026 this hook read HEAD
+# instead: it gated whatever was checked out and stamped that sha. Measured that morning: a push
+# of `tests/1107-…` from a tree standing on `docs/1119-…` measured 1119, stamped 1119 and let 1107
+# through — and 1119's own push then found its stamp and skipped the gate. Green while measuring
+# something other than its name. The gate can only measure the tree that is checked out, so a ref
+# whose commit is not HEAD is REFUSED rather than measured wrong; a delete carries no code, skips
+# the gate and says so; a tag is resolved to its commit (`^{commit}`: git hands over the tag
+# object, not what it points at).
+#
+# WHAT STDIN DOES NOT SAY, so this hook does not claim it: whether the push is forced — `--force`
+# hands the hook the very same line as a plain push (measured) — or shallow. A non-fast-forward is
+# inferable when the remote's old tip is a local object; that is a different rule (never force-push
+# a shared branch, CLAUDE.md) and is not enforced here.
+pushed_branch=""
+refs_to_gate=0
+while read -r local_ref local_sha remote_ref remote_sha; do
+  [[ -z "${local_ref:-}" ]] && continue
+  if [[ "$local_ref" == "(delete)" ]]; then
+    echo "pre-push: ${remote_ref} is being deleted — no code travels, no gate."
+    continue
+  fi
+  commit="$(git rev-parse --verify --quiet "${local_sha}^{commit}" 2>/dev/null || echo '?')"
+  if [[ "$commit" != "$HEAD_SHA" ]]; then
+    {
+      echo "pre-push: REFUSED — pushing ${local_ref} (${commit:0:8}) to ${remote_ref} while ${checked_out} (${HEAD_SHA:0:8}) is checked out."
+      echo "          The gate measures the tree that is checked out, so it cannot measure this push."
+      echo "          Switch to what you are pushing and push again: git switch <branch> && git push …"
+    } >&2
+    exit 1
+  fi
+  refs_to_gate=$((refs_to_gate + 1))
+  if [[ "$remote_ref" == refs/heads/* ]]; then
+    pushed_branch="${remote_ref#refs/heads/}"
+  fi
+done
+if (( refs_to_gate == 0 )); then
+  exit 0
+fi
+
+# WHICH HOSTS ACTUALLY HAVE THIS BRANCH (#467). The real damage was never the wasted minutes: it
+# was that GitHub took the commit, the mirror refused it, and `git push` printed one error that
+# read as a total failure. Nothing said "one of the two has it". So say it, at the only moment
+# anybody is looking. Never blocks — a lagging mirror is fixed BY pushing, so failing here would
+# stop the cure.
+#
+# ABOVE THE STAMP CHECK, and that is the fix rather than the placement. `origin` has two push URLs,
+# so git runs this hook twice per push; the stamp makes the second invocation exit early, and this
+# block used to sit below that exit. So it printed on the invocation aimed at the host that was
+# about to receive the commit, and never on the mirror's — the one invocation that would reveal a
+# lagging mirror. It runs first now, on every invocation, and blocks nothing.
+# `pushed_branch` (from stdin, above), not the checked-out one: they are the same commit by now,
+# but a tag push has no branch and is skipped here.
+branch="${pushed_branch:-$checked_out}"
+mapfile -t urls < <(git remote get-url --push --all "$REMOTE_NAME" 2>/dev/null || true)
+if [[ -n "$pushed_branch" ]] && (( ${#urls[@]} > 1 )); then
+  for url in "${urls[@]}"; do
+    host="$(printf '%s' "$url" | sed -E 's#^[a-z]+://([^/]+)/.*#\1#')"
+    remote_sha="$(git ls-remote "$url" "refs/heads/$branch" 2>/dev/null | cut -f1)"
+    if [[ -z "$remote_sha" ]]; then
+      echo "  ${host}: branch not there yet, or host unreachable"
+    elif [[ "$remote_sha" == "$HEAD_SHA" ]]; then
+      echo "  ${host}: up to date"
+    else
+      behind="$(git rev-list --count "$remote_sha..$HEAD_SHA" 2>/dev/null || echo '?')"
+      echo "  ${host}: ${behind} commit(s) behind — at ${remote_sha:0:8}"
+    fi
+  done
+fi
+
+# THE MIRROR NEVER PRUNES ITSELF, so the push does it. A merge happens on GitHub alone:
+# `gh pr merge --delete-branch` removes the branch there and nothing tells the mirror. Measured
+# 3 September 2026: GitHub held 13 branches, the mirror 211, and the mirror had never lost one.
+# On the invocation aimed at the mirror — and only that one — delete every branch that GitHub no
+# longer has AND whose pull request GitHub records as merged. That second condition is the whole
+# safety of it: a branch on the mirror, absent from GitHub, with no merged PR behind it may be a
+# push that reached one host and not the other, and that is reported rather than deleted. Never
+# blocks, for the same reason the report above never blocks — a lagging mirror is fixed BY pushing.
+#
+# AFTER THE GATE, NEVER BEFORE. This block sat above the stamp check for one evening, which put it
+# in front of the gate: on a red gate the mirror had already been pruned. Harmless in effect — it
+# deletes only what GitHub records as merged — and wrong in principle: nothing that changes a remote
+# may happen before the gate has said yes. So it runs at the two points where the gate HAS said yes
+# for this commit: the stamped short-circuit (the gate passed minutes ago, and that is the mirror's
+# invocation) and the end of a fresh green run. `set -e` above means a red gate never reaches it.
+prune_mirror() {
+  if [[ "$HOST" != "github.com" ]] && (( ${#urls[@]} > 1 )); then
+    python3 "$REPO_ROOT/scripts/prune_mirror_branches.py" "$REMOTE_URL" --pushing "$branch" || true
+  fi
+}
+
+# A stamp only ever short-circuits the SAME commit within the same few minutes. It cannot carry a
+# green run across an edit: the sha is in the filename, so any new commit needs its own gate.
+if [[ -f "$STAMP" ]]; then
+  age=$(( $(date +%s) - $(stat -c %Y "$STAMP" 2>/dev/null || echo 0) ))
+  if (( age < MAX_AGE )); then
+    echo "Preflight already passed for ${HEAD_SHA:0:8} ${age}s ago — pushing to ${HOST} without re-running."
+    echo "(One gate per push, not one per push URL. See #467.)"
+    prune_mirror
+    exit 0
+  fi
+  rm -f "$STAMP"
+fi
+
+echo "Running QUICK release preflight before pushing ${HEAD_SHA:0:8} to ${HOST} (remote ${REMOTE_NAME})…"
+# THE RUN'S OWN RECORD (#1853). Each stage logs to a temporary directory the gate removes when it
+# ends, so a red push used to keep its reasons only in the terminal of whoever pushed, and one red
+# on the live checkout (30 September 2026) could not be read back at all. The whole run goes to
+# one fixed file now, overwritten by the next, and a red run names it. Root pushes on the live
+# checkout, which another user owns, so the file is handed to the owner of the git directory.
+LOG="$GIT_DIR_ABS/pre-push.log"
+status=0
+PREFLIGHT_FAST= bash "$REPO_ROOT/scripts/release_preflight.sh" --quick 2>&1 | tee "$LOG" || status=$?
+if [[ "$(id -u)" -eq 0 ]]; then
+  chown --reference="$GIT_DIR_ABS" "$LOG" 2>/dev/null || true
+fi
+if (( status != 0 )); then
+  echo "pre-push: the gate was red (exit $status). Its full output: $LOG" >&2
+  exit "$status"
+fi
+
+mkdir -p "$STAMP_DIR"
+: > "$STAMP"
+prune_mirror

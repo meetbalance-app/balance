@@ -1,0 +1,15 @@
+[Unit]
+Description=Balance — periodic check that the app is actually serving
+
+[Timer]
+# Every fifteen minutes, from five minutes after boot. Fifteen because the failure this catches is
+# silent and open-ended: the cost of noticing late is a day of a service nobody could use, and the
+# cost of checking is a handful of HTTP requests.
+OnBootSec=5min
+OnUnitActiveSec=15min
+# NOT Persistent: a missed run while the host was off says nothing about the app, and a catch-up
+# check the moment the box wakes would alert on a frontend that is still starting.
+RandomizedDelaySec=60
+
+[Install]
+WantedBy=timers.target

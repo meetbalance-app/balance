@@ -1,0 +1,16 @@
+[Unit]
+Description=Balance — copy the latest auto-backup off-host
+After=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/balance
+# Configure the destination here (or in an EnvironmentFile). The remote must be an rclone
+# *crypt* remote: backup_offsite.sh refuses anything else, BALANCE_BACKUP_RSYNC included (#1124).
+#   Environment=BALANCE_BACKUP_RCLONE=remote:bucket/balance
+# ROOT (no User=), for root's rclone.conf, which keeps the crypt password and the storage's
+# credentials out of the service user's reach; and from the root-owned copy install.sh puts in
+# /usr/local/sbin, because a root job never runs a file the service user can rewrite (#1930). The
+# argument is the install directory the copy reads the newest daily snapshot from.
+ExecStart=/usr/local/sbin/balance-backup-offsite /opt/balance
+Nice=10

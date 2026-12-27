@@ -1,0 +1,67 @@
+{
+  "compilerOptions": {
+    "target": "ES2017",
+    "lib": [
+      "dom",
+      "dom.iterable",
+      "esnext"
+    ],
+    "allowJs": true,
+    "skipLibCheck": true,
+    "strict": true,
+    // `@typescript-eslint/recommended` DISABLES eslint's `no-unreachable` on the
+    // assumption that TypeScript reports it — which it only does when this is false.
+    // It defaults to undefined, so neither tool was checking, and an unconditional
+    // `return` sat above a live branch in the report builder until someone read it.
+    // With this on, tsc reports TS7027 and the assumption holds.
+    "allowUnreachableCode": false,
+    "noUncheckedIndexedAccess": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noEmit": true,
+    "esModuleInterop": true,
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "jsx": "react-jsx",
+    "incremental": true,
+    "plugins": [
+      {
+        "name": "next"
+      }
+    ],
+    "paths": {
+      "@/*": [
+        "./src/*"
+      ]
+    }
+  },
+  "include": [
+    "**/*.ts",
+    "**/*.tsx",
+    ".next-dev/types/**/*.ts",
+    ".next-preflight/types/**/*.ts",
+    ".next-shots/types/**/*.ts",
+    ".next/types/**/*.ts",
+    "next-env.d.ts",
+    ".next-window/types/**/*.ts",
+    // NEXT 16 GENERATES A SECOND TYPES DIRECTORY PER BUILD, and `next typegen` ADDS the one it is
+    // using to this list — so every build into a dist dir not named here rewrites a tracked file.
+    // Measured after the 16.3.4 bump: a preflight run left `tsconfig.json` modified, which is
+    // enough to make `deploy-review.sh` refuse the tree it just gated. All five dist dirs this
+    // repo builds into are listed up front, so typegen finds its entry already present and writes
+    // nothing. Keep this list in step with the `types/**` block above it.
+    ".next/dev/types/**/*.ts",
+    ".next-dev/dev/types/**/*.ts",
+    ".next-preflight/dev/types/**/*.ts",
+    ".next-shots/dev/types/**/*.ts",
+    ".next-window/dev/types/**/*.ts",
+    ".next-probe/types/**/*.ts",
+    ".next-probe/dev/types/**/*.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    ".vitest-tmp"
+  ]
+}

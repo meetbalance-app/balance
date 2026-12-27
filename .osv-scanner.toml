@@ -1,0 +1,24 @@
+# osv-scanner ignore list — passed via `--config` in .github/workflows/dependency-audit.yml.
+#
+# THE LIST WAS EMPTY until 2026-10-03, and that is the point: every advisory this repo had met was fixed
+# rather than ignored. The five dev-only Vitest 2.x entries were cleared on 2026-07-24 by the
+# Vitest 4 + landing Vite 7 major bump, and the last one — brace-expansion GHSA-mh99-v99m-4gvg,
+# ignored until 2026-09-01 because no 1.x backport existed — was reported by osv-scanner itself
+# as an UNUSED ignore on 2026-08-07: the vulnerable instance is gone, so the entry was removed
+# rather than left to expire quietly. form-data GHSA-hmw2-7cc7-3qxx went the same way (pinned
+# >= 4.0.6), and so did js-yaml GHSA-5p4m-2wfm-xmqj (an `overrides` pin to ^4.3.1).
+#
+# Add an entry only with BOTH a reason and a hard `ignoreUntil` expiry, never open-ended — and
+# read osv-scanner's own "unused ignores" line on every run, because an ignore that no longer
+# matches anything is a claim about risk that stopped being true.
+
+# minimatch < 11.0.1 (GHSA-g3hv-75wg-m249, published 2026-10-30): a denial of service through globparts
+# amplification. Dev-only in the frontend lockfile: 3.1.5 pulled by eslint, @eslint/config-array,
+# @eslint/eslintrc and the import, jsx-a11y and react plugins (all ^3), and 10.2.6 by
+# @typescript-eslint/typescript-estree (^10); the fix exists only in 11.x, which none of them takes.
+# They match the repo's own lint globs; nothing that runs in production or reads a user's input carries
+# it. Ignored until 2026-11-30, by when an eslint release on minimatch 11 or a backport takes it.
+[[IgnoredVulns]]
+id = "GHSA-g3hv-75wg-m249"
+ignoreUntil = 2026-11-30T00:00:00Z
+reason = "Dev-only (eslint and its plugins, typescript-estree) matching the repo's own lint globs; fix only in 11.x, which they do not take"

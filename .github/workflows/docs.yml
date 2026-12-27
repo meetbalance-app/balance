@@ -1,0 +1,180 @@
+name: Docs
+
+# Markdown lint + link check. markdownlint and a relative-link
+# (offline) lychee check gate pull requests and the queue deterministically; a full network link check (`link-rot`,
+# always on GitHub's runner) runs weekly so a transient external failure never blocks a contributor's PR.
+#
+# On EVERY pull request since 15 September 2026, and in the merge group since it came. It used to
+# run only when a `.md` (or a config) changed, which is the wrong question for a link check: a
+# link breaks when its TARGET moves, and a renamed script, a deleted figure or a moved file under
+# .github/ changes no `.md`.
+# The check takes seconds; a path list that has to name every kind of target is dearer than that.
+#
+# NO PUSH TRIGGER (17 October 2026), as codeql.yml and dependency-audit.yml since #1854: a push
+# to main ran both jobs again on the tree its pull request and merge group had just passed, two
+# self-hosted slots per merge (15 pushes, 16 and 17 October: 30 jobs, 28 of them on the slots,
+# 22.7 job-minutes). The Monday run runs both checks on main (as does a dispatch on main), so a tree
+# that reached main another way is still checked within the week.
+#
+# The two job NAMES are required status checks in the main ruleset (#1950), listed in
+# check_ci_health.py's EXPECTED_REQUIRED_CHECKS: a renamed job leaves every pull request waiting.
+on:
+  # WEEKLY AND BY HAND ONLY (owner, 6 November 2026): a pull request and the merge queue are checked
+  # by `fast check` (fast.yml) alone.
+  schedule:
+    - cron: "41 6 * * 1" # Mondays 06:41 UTC — full external link-rot sweep
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docs-${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: true
+
+jobs:
+  markdownlint:
+    # The self-hosted runner, as in ci.yml (#2386): one expression, the draft guard, ready_for_review
+    # in the trigger; backend/tests/test_self_hosted_jobs_hold_no_secret.py holds the job to it.
+    if: github.event.pull_request.draft != true
+    runs-on: ${{ vars.CI_SELF_HOSTED == 'on' && github.event_name != 'merge_group' && ((github.actor == 'dependabot[bot]' || startsWith(github.head_ref, 'dependabot/') || startsWith(github.ref_name, 'dependabot/') || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository)) && 'ubuntu-24.04' || (vars.CI_FAST_POOL == 'on' && fromJSON('["self-hosted","linux","x64","balance-fast"]') || fromJSON('["self-hosted","linux","x64","balance"]'))) || 'ubuntu-24.04' }}
+    timeout-minutes: 6
+    name: markdownlint
+    steps:
+      - name: Harden the runner (audit egress)
+        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: audit
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Rules, globs and ignores come from .markdownlint-cli2.jsonc.
+      - name: Lint Markdown
+        uses: DavidAnson/markdownlint-cli2-action@696eb3f2509270d7b882d2aa68347bc676e7af34 # v25.0.0
+
+  link-check:
+    if: github.event.pull_request.draft != true
+    runs-on: ${{ vars.CI_SELF_HOSTED == 'on' && github.event_name != 'merge_group' && ((github.actor == 'dependabot[bot]' || startsWith(github.head_ref, 'dependabot/') || startsWith(github.ref_name, 'dependabot/') || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository)) && 'ubuntu-24.04' || (vars.CI_FAST_POOL == 'on' && fromJSON('["self-hosted","linux","x64","balance-fast"]') || fromJSON('["self-hosted","linux","x64","balance"]'))) || 'ubuntu-24.04' }}
+    timeout-minutes: 6
+    name: Link check
+    env:
+      LYCHEE_URL: https://github.com/lycheeverse/lychee/releases/download/lychee-v0.24.2/lychee-x86_64-unknown-linux-gnu.tar.gz
+      LYCHEE_SHA256: 1f4e0ef7f6554a6ed33dd7ac144fb2e1bbed98598e7af973042fc5cd43951c9a
+    steps:
+      - name: Harden the runner (audit egress)
+        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: audit
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # Relative/local links only (deterministic, no network flakiness), on every event: on the
+      # Monday run and a dispatch it is main's check, now that a push runs none.
+      # The pinned lychee from the cache under .git, as gitleaks and osv-scanner (#2707, #2711):
+      # lycheeverse/lychee-action downloaded it with no sha256 check. Bounded and never fatal: a miss
+      # or a slow cache means a download, and scripts/pinned_tool.sh checks the sha256 of whatever it
+      # uses, cache entry or download.
+      - name: Note when the cache restore starts
+        run: echo "PINNED_RESTORE_START=$(date +%s)" >> "$GITHUB_ENV"
+      - name: Restore the pinned lychee from the cache
+        id: lychee-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        timeout-minutes: 2
+        continue-on-error: true
+        with:
+          path: .git/pinned-cache/${{ env.LYCHEE_SHA256 }}
+          key: pinned-${{ env.LYCHEE_SHA256 }}
+      - name: Install lychee (pinned, sha256-verified, into the job's own temp)
+        id: lychee-install
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/bin"
+          bash scripts/pinned_tool.sh "$LYCHEE_URL" "$LYCHEE_SHA256" "$RUNNER_TEMP/lychee.tar.gz"
+          tar -xz -C "$RUNNER_TEMP/bin" --strip-components=1 -f "$RUNNER_TEMP/lychee.tar.gz" lychee-x86_64-unknown-linux-gnu/lychee
+          "$RUNNER_TEMP/bin/lychee" --version
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+      - name: Save the pinned lychee to the cache
+        if: steps.lychee-install.outputs.save == 'true' && steps.lychee-cache.outcome == 'success' && steps.lychee-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        timeout-minutes: 2
+        continue-on-error: true
+        with:
+          path: .git/pinned-cache/${{ env.LYCHEE_SHA256 }}
+          key: pinned-${{ env.LYCHEE_SHA256 }}
+      - name: Check relative links (offline)
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/lychee.md"
+          code=0
+          lychee --mode task --format markdown --output "$out" --offline README.md SECURITY.md CONTRIBUTING.md CODE_OF_CONDUCT.md docs .github || code=$?
+          cat "$out" && cat "$out" >> "$GITHUB_STEP_SUMMARY"
+          # As lychee-action's failIfEmpty: a check that found no link checked nothing.
+          if grep -Eq 'Total\s+\|\s+0\b' "$out"; then
+            echo "::error::lychee found no links: a configuration error"
+            exit 1
+          fi
+          exit "$code"
+
+  # Scheduled / manual: full external check (catches link rot in marketing + docs). Always on
+  # GitHub's runner: the self-hosted runner is cut off from the local network by design, and our
+  # own domains resolve to it there, so the sweep would time out on them. No `name:` — the two
+  # names above are the required checks, and this job is none.
+  link-rot:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      LYCHEE_URL: https://github.com/lycheeverse/lychee/releases/download/lychee-v0.24.2/lychee-x86_64-unknown-linux-gnu.tar.gz
+      LYCHEE_SHA256: 1f4e0ef7f6554a6ed33dd7ac144fb2e1bbed98598e7af973042fc5cd43951c9a
+    steps:
+      - name: Harden the runner (audit egress)
+        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: audit
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # The pinned lychee from the cache under .git, as gitleaks and osv-scanner (#2707, #2711):
+      # lycheeverse/lychee-action downloaded it with no sha256 check. Bounded and never fatal: a miss
+      # or a slow cache means a download, and scripts/pinned_tool.sh checks the sha256 of whatever it
+      # uses, cache entry or download.
+      - name: Note when the cache restore starts
+        run: echo "PINNED_RESTORE_START=$(date +%s)" >> "$GITHUB_ENV"
+      - name: Restore the pinned lychee from the cache
+        id: lychee-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        timeout-minutes: 2
+        continue-on-error: true
+        with:
+          path: .git/pinned-cache/${{ env.LYCHEE_SHA256 }}
+          key: pinned-${{ env.LYCHEE_SHA256 }}
+      - name: Install lychee (pinned, sha256-verified, into the job's own temp)
+        id: lychee-install
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/bin"
+          bash scripts/pinned_tool.sh "$LYCHEE_URL" "$LYCHEE_SHA256" "$RUNNER_TEMP/lychee.tar.gz"
+          tar -xz -C "$RUNNER_TEMP/bin" --strip-components=1 -f "$RUNNER_TEMP/lychee.tar.gz" lychee-x86_64-unknown-linux-gnu/lychee
+          "$RUNNER_TEMP/bin/lychee" --version
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+      - name: Save the pinned lychee to the cache
+        if: steps.lychee-install.outputs.save == 'true' && steps.lychee-cache.outcome == 'success' && steps.lychee-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        timeout-minutes: 2
+        continue-on-error: true
+        with:
+          path: .git/pinned-cache/${{ env.LYCHEE_SHA256 }}
+          key: pinned-${{ env.LYCHEE_SHA256 }}
+      - name: Check all links (network)
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/lychee.md"
+          code=0
+          lychee --mode task --format markdown --output "$out" README.md SECURITY.md CONTRIBUTING.md CODE_OF_CONDUCT.md docs .github || code=$?
+          cat "$out" && cat "$out" >> "$GITHUB_STEP_SUMMARY"
+          # As lychee-action's failIfEmpty: a check that found no link checked nothing.
+          if grep -Eq 'Total\s+\|\s+0\b' "$out"; then
+            echo "::error::lychee found no links: a configuration error"
+            exit 1
+          fi
+          exit "$code"

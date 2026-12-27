@@ -1,0 +1,167 @@
+name: Build ceiling
+
+# THE REQUIREMENT, AS A CHECK: a cold `next build` must fit 3 GB of RAM on 2 CPUs with no swap,
+# which is the box Balance must be installable on.
+#
+# It was 2 GB until 17 September 2026. Measured on a real 2 GB Debian VPS, a cold build passed 7 of
+# 10 there — and 70 % is not a requirement. Two build-time switches took it from 0/3 to 7/10 and
+# every remaining Turbopack option measured inside the noise, so 2 GB was abandoned rather than
+# engineered around.
+#
+# WHY THREE RUNS AND NOT ONE. The number that matters is not the peak, it is the SPREAD. Measured
+# 16 September 2026 on Next 16.3.4, cold, unconstrained: 2160 / 2257 / 2532 MB — a 372 MB band
+# straddling the 2 GB line, so the same build passed a hard 2 GB ceiling 2 times in 4. A machine
+# that fails intermittently is a worse thing to ship than one that fails every time, and a
+# single-run gate would have called that green half the time. Next 16.3.5 narrowed the band to
+# 253 MB and passed 12 of 12; three runs is what turns "it fitted once" into evidence.
+#
+# This is why the check exists at all: without it, a future Next bump could widen the band again
+# and nothing would notice until a self-hoster's install was OOM-killed on a 2 GB VPS.
+#
+# It deliberately does NOT assert a peak number. Under a ceiling the kernel reclaims page cache
+# instead of killing, so the unconstrained "peak" overstates what is required — 16.3.5 peaks at up
+# to 2108 MB and still passes the ceiling every time. Only the constrained run answers the
+# question, and it answers it as a pass or a kill.
+
+# MAIN EVERY NIGHT, NOT AFTER EVERY MERGE (#1854), for the reason in `install-test.yml`: measured
+# over September's 213 pushes to main, a scope job on every run would have cost more minutes than
+# the 120 skips it found saved. In the merge queue a scope job does run, on our own runner where it
+# is on (no billed minute): a group whose combined diff leaves the build's configuration alone skips
+# the ceiling (the owner, 16 October 2026: the frontend job builds the source in the same run), and
+# the night runs it whole.
+on:
+  # WEEKLY AND BY HAND ONLY (owner, 6 November 2026): a pull request and the merge queue are checked
+  # by `fast check` (fast.yml) alone.
+  schedule:
+    - cron: "47 3 * * 1" # Mondays 03:47 UTC: main's run
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-ceiling-${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: true
+
+env:
+  # No telemetry (#1961, #2121): `next build` reports usage to Vercel unless this is set.
+  NEXT_TELEMETRY_DISABLED: "1"
+
+jobs:
+  # WHAT A QUEUE ENTRY CAN CHANGE FOR THE BUILD CEILING: the group's combined diff against main
+  # (MERGE_GROUP_BASE_REF), read by scripts/ci_scope.py (`ceiling`). The build's configuration,
+  # this workflow, a change to what decides the skips, a path its list cannot place, or a diff it
+  # cannot read runs it; it is skipped only when this job
+  # SUCCEEDED and said so. In the queue only: the night and a dispatch run it whole. On our own
+  # runner where it is on, so it costs no billed minute.
+  scope:
+    if: ${{ github.event.pull_request.draft != true && github.event_name == 'merge_group' }}
+    # GitHub's runner: a ~18 s job that reads the diff with the read-only token and holds
+    # no secret; on the shared slots it waited minutes for one in the queue.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    name: Build ceiling scope
+    outputs:
+      ceiling: ${{ steps.scope.outputs.ceiling }}
+    steps:
+      - name: Harden the runner (audit egress)
+        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: audit
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The queue builds at most five entries, so ten commits reach where HEAD leaves main.
+          fetch-depth: 10
+      - name: Can this group reach it
+        id: scope
+        env:
+          MERGE_GROUP_BASE_REF: ${{ github.event.merge_group.base_ref }}
+        run: python3 -I scripts/ci_scope.py build-ceiling
+
+  cold-build-ceiling:
+    runs-on: ${{ vars.CI_DOCKER_LOCAL == 'on' && github.event_name != 'merge_group' && ((github.actor == 'dependabot[bot]' || startsWith(github.head_ref, 'dependabot/') || startsWith(github.ref_name, 'dependabot/') || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository)) && 'ubuntu-24.04' || fromJSON('["self-hosted","linux","x64","balance-docker"]')) || 'ubuntu-24.04' }}
+    timeout-minutes: 30
+    name: Cold build fits 3 GB on 2 CPUs
+    # A pull request builds nothing: the merge queue does (the owner, 15 October 2026), and a draft
+    # never did (#2305). A job skipped by its condition reports success, so the required name
+    # reports on every pull request; the job's name holds no expression, which a skipped job would
+    # report unexpanded. Its runner is the Docker knob's, `CI_DOCKER_LOCAL` (see install-test.yml).
+    needs: [scope]
+    if: ${{ github.event.pull_request.draft != true && github.event_name != 'pull_request' && !cancelled() && (needs.scope.result != 'success' || needs.scope.outputs.ceiling == 'true') }}
+    steps:
+      - name: Harden the runner (audit egress)
+        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: audit
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci --no-audit --no-fund
+
+      - name: Cold build under a hard 3 GB ceiling, three times
+        working-directory: frontend
+        # `.next` holds Turbopack's cache, so removing it is what makes each run COLD. A warm
+        # rebuild compiles in ~1 s and would prove nothing about a first install.
+        #
+        # A container gives a real cgroup: an over-run is an actual oom-kill, the same failure a
+        # low-memory VPS would produce, not a simulation. --memory-swap equal to --memory because
+        # the requirement says no swap, and --cpuset-cpus=0-1 because it says two CPUs. Docker
+        # rather than `sudo systemd-run --scope`: the self-hosted Docker slot runs with
+        # NoNewPrivileges, so sudo is refused there, and the docker group is all this needs on
+        # both runners. The build runs as the runner's own user, so `.next` stays removable.
+        run: |
+          # GitHub runs `run:` steps as `bash -e`, so a killed build would abort the step at the
+          # first failure and the other two runs would never happen — the job would report "failed"
+          # without ever measuring the pass RATE, which is the entire point of running it three
+          # times. Each run's status is captured instead of allowed to propagate.
+          set -u
+          # Node 24, as setup-node above, pinned by digest (bookworm: the glibc the native
+          # Turbopack binary in node_modules was installed for).
+          image=node:24-bookworm-slim@sha256:a5f4366e834695d5f363b920c104953a535d3a9864d1bdf74566a0ebe01daee5
+          docker pull --quiet "$image" > /dev/null
+          fails=0
+          for i in 1 2 3; do
+            rm -rf .next
+            start=$SECONDS
+            rc=0
+            docker run --rm --memory=3g --memory-swap=3g --cpuset-cpus=0-1 \
+              --user "$(id -u):$(id -g)" -e HOME=/tmp \
+              -v "$PWD:/w" -w /w \
+              -e NEXT_TELEMETRY_DISABLED=1 \
+              -e NEXT_PUBLIC_API_URL=http://127.0.0.1:8000 \
+              -e BALANCE_BUILD_ID=ceiling-$i \
+              "$image" ./node_modules/.bin/next build > "$RUNNER_TEMP/build-$i.log" 2>&1 || rc=$?
+            if [ $rc -eq 0 ]; then
+              echo "  run $i: PASS ($((SECONDS-start))s)  $(grep -oE 'Compiled successfully in [0-9.]+m?s' "$RUNNER_TEMP/build-$i.log" | head -1)"
+            else
+              fails=$((fails+1))
+              echo "  run $i: FAILED (exit $rc, $((SECONDS-start))s)"
+              tail -25 "$RUNNER_TEMP/build-$i.log"
+            fi
+          done
+          if [ "$fails" -ne 0 ]; then
+            echo ""
+            echo "A cold build no longer fits 3 GB on 2 CPUs in $fails of 3 runs."
+            echo "That is the machine Balance must install on, so this is a release blocker, not a"
+            echo "flake. The usual cause is a dependency bump: the memory lives in Turbopack's"
+            echo "native allocation, which no V8 flag or worker setting bounds — measured, moving"
+            echo "--max-old-space-size between 1536 and 768 changed the peak by 73 MB."
+            exit 1
+          fi
+          echo "All three cold builds fitted 3 GB."
+
+      - name: Diagnostics on failure
+        if: failure()
+        working-directory: frontend
+        run: |
+          free -m || true
+          journalctl --no-pager --since "-20 min" 2>/dev/null | grep -iE "oom|killed" | tail -20 || true

@@ -1,0 +1,122 @@
+{
+  "about": "The value one backend/.env text gives TRUSTED_PROXY_IPS, as the backend reads the file (python-dotenv without expansion, then pydantic-settings in any case; the last line wins) and as the frontend proxy reads it when it falls back to the file (#2241). 'value' null: the file sets nothing, so the environment or the default applies. 'refused' true: no line can carry the value so that python-dotenv, systemd's EnvironmentFile= and the proxy all read it, so backend/.env.frontend leaves the name out (#2260). backend/tests/test_the_harness_env_copy_drops_the_trust_line_as_the_app_reads_it.py and frontend/lib/proxy-headers.test.mjs walk the same list.",
+  "cases": [
+    {
+      "text": "export TRUSTED_PROXY_IPS=198.51.100.1\n",
+      "value": "198.51.100.1"
+    },
+    {
+      "text": "trusted_proxy_ips=198.51.100.2\n",
+      "value": "198.51.100.2"
+    },
+    {
+      "text": "TRUSTED_PROXY_IPS = 198.51.100.3\n",
+      "value": "198.51.100.3"
+    },
+    {
+      "text": "TRUSTED_PROXY_IPS=198.51.100.4\nTrusted_Proxy_Ips=198.51.100.5\n",
+      "value": "198.51.100.5"
+    },
+    {
+      "text": "  TRUSTED_PROXY_IPS=198.51.100.6 # the proxy\n",
+      "value": "198.51.100.6"
+    },
+    {
+      "text": "TRUSTED_PROXY_IPS='198.51.100.7, ::1'  # quoted\n",
+      "value": "198.51.100.7, ::1"
+    },
+    {
+      "text": "TRUSTED_PROXY_IPS=198.51.100.9\nTRUSTED_PROXY_IPS=\"198.51.100.10\" junk\n",
+      "value": "198.51.100.9"
+    },
+    {
+      "text": "TRUSTED_PROXY_IPS_OLD=198.51.100.11\n",
+      "value": null
+    },
+    {
+      "text": "# TRUSTED_PROXY_IPS=198.51.100.12\n",
+      "value": null
+    },
+    {
+      "text": "TRUSTED_PROXY_IPS=198.51.100.13\r\nSECRET_KEY=x\r\n",
+      "value": "198.51.100.13"
+    },
+    {
+      "text": "TRUSTED_PROXY_IPS=\n",
+      "value": ""
+    },
+    {
+      "text": "TRUSTED_PROXY_IPS=\"198.51.100.14, \\\"x\\\"\"\n",
+      "value": "198.51.100.14, \"x\"",
+      "refused": true
+    },
+    {
+      "text": "'TRUSTED_PROXY_IPS'=198.51.100.15\n",
+      "value": "198.51.100.15"
+    },
+    {
+      "text": "export\tTRUSTED_PROXY_IPS\t=\t198.51.100.16\n",
+      "value": "198.51.100.16"
+    },
+    {
+      "text": "TRUSTED_PROXY_IPS=198.51.100.17#no-space\n",
+      "value": "198.51.100.17#no-space"
+    },
+    {
+      "text": "TRUSTED_PROXY_IPS=198.51.100.18\nTRUSTED_PROXY_IPS\n",
+      "value": null
+    },
+    {
+      "text": "EXPORT TRUSTED_PROXY_IPS=198.51.100.19\n",
+      "value": null
+    },
+    {
+      "text": "TRUSTED_PROXY_IPS= #only a comment\n",
+      "value": ""
+    },
+    {
+      "text": "TRUSTED_PROXY_IPS=#198.51.100.17\n",
+      "value": "#198.51.100.17"
+    },
+    {
+      "text": "TRUSTED_PROXY_IPS='198.51.100.20\\'s'\n",
+      "value": "198.51.100.20's",
+      "refused": true
+    },
+    {
+      "text": "TRUSTED_PROXY_IPS=198.51.100.21\nTRUSTED_PROXY_IPS='198.51.100.22\n",
+      "value": "198.51.100.21"
+    },
+    {
+      "text": "﻿TRUSTED_PROXY_IPS=198.51.100.23\n",
+      "value": "198.51.100.23"
+    },
+    {
+      "text": "SECRET_KEY=x\n﻿TRUSTED_PROXY_IPS=198.51.100.24\n",
+      "value": null
+    },
+    {
+      "text": "TRUSTED_PROXY_IPS='198.51.100.25 #not a comment'\n",
+      "value": "198.51.100.25 #not a comment",
+      "refused": true
+    },
+    {
+      "text": "TRUSTED_PROXY_IPS=198.51.100.26$HOME\n",
+      "value": "198.51.100.26$HOME",
+      "refused": true
+    },
+    {
+      "text": "TRUSTED_PROXY_IPS=198.51.100.27\\,::1\n",
+      "value": "198.51.100.27\\,::1",
+      "refused": true
+    },
+    {
+      "text": "TRUSTED_PROXY_IPS=\"\"\n",
+      "value": ""
+    },
+    {
+      "text": "TRUSTED_PROXY_IPS=198.51.100.28\ntrusted_proxy_ips=198.51.100.29\n",
+      "value": "198.51.100.29"
+    }
+  ]
+}

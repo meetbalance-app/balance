@@ -1,0 +1,223 @@
+# Root-level hygiene
+.DS_Store
+Thumbs.db
+private/
+# Claude Code. The hooks and their wiring stay tracked: they are running code, not notes —
+# .github/workflows/ci.yml and scripts/release_preflight.sh execute their tests, and
+# check_frontend_money_guard.py reads guard_protected_paths.py to compare the money-path list.
+# The prompt library (agents/, commands/) is internal working method with nothing depending on
+# it, and stays on the development box.
+.claude/*
+!.claude/settings.json
+!.claude/hooks/
+
+# VS Code
+.vscode/
+
+# Python
+**/__pycache__/
+**/.pytest_cache/
+**/.mypy_cache/
+**/.ruff_cache/
+
+# Runtime caches created when HOME points at the repo (the non-root service user has no home dir,
+# so install/update scripts set HOME=<repo>; uv/npm/pip then write these here).
+/.cache/
+/.config/
+/.npm/
+
+# Backend virtual env + relocated uv-managed interpreter (readable by the non-root service user)
+backend/.venv/
+backend/.uv-python/
+backend/.uv-cache/
+backend/.uv-bin/
+
+# Frontend
+frontend/node_modules/
+# A `npx` run from the REPO ROOT rather than from `frontend/` makes one of these here, holding
+# nothing but a vitest cache -- and it was unignored, so `git add -A` staged it into a commit
+# twice in one session. The two package roots above are the only real ones.
+/node_modules/
+frontend/.next/
+frontend/.next-preflight/
+frontend/.next-shots/
+frontend/.next-dev/
+frontend/harness/design/local.config.json
+frontend/harness-out/
+frontend/next-env.d.ts
+frontend/out/
+frontend/.playwright-browsers/
+frontend/.npm-cache/
+
+# Landing page
+landing/node_modules/
+landing/node_modules/**
+landing/dist/
+landing/dist/**
+
+# Local env/secrets — ignore every .env sidecar (backups, the rotation stash, tmp writes),
+# keep only the tracked *.example templates. Plaintext SECRET_KEY must never reach a tracked path.
+**/.env
+**/.env.*
+# The `.env` backup ring (#1115): full copies of the secrets, beside the file, outside data/.
+backend/.env-backups/
+!**/.env*.example
+
+# Runtime data and backups
+backups/
+storage/
+report_archives/
+backend/storage/
+backend/storage/attachments/
+backend/data/report_archives/
+# Machine output, not source: the nightly restore drill writes its result here and the updater
+# writes its status beside it. One drill result was committed once by accident, which is how a
+# runtime artefact becomes a file people diff.
+backend/data/restore_drills/
+backend/data/update_status.json
+# EVERYTHING IN backend/data IS RUNTIME, with two named exceptions.
+#
+# This was a list of EXTENSIONS — *.db, *.db-shm, *.db-wal, eb_session*.json, *.pkl — and on
+# 13 August a 42 MB copy of the live database went in as `balance.db.incomesign.<stamp>.bak`,
+# past every one of them, because a repair script writes its backup beside the database it backs
+# up and `.bak` was not on the list. An extension list cannot be right: it has to be extended
+# every time something new is written here, by whoever writes it, and the cost of forgetting is
+# a database in a repository that is going public.
+#
+# So the rule is inverted. The directory holds nothing that belongs in git except the marker that
+# keeps it, and one fixture. Anything else appearing here is runtime by default.
+backend/data/*
+!backend/data/.gitkeep
+# One record per line since 22 September 2026, so the loader streams it (the single array cost
+# ~265 MB of resident memory to parse). The old array is no longer shipped; the loader still reads
+# one when an install has it.
+!backend/data/merchant_fixture.jsonl.gz
+# A places model (R9), when one is shipped: trained by backend/scripts/train_places_model.py on public place data.
+# Measured 22 September 2026 and NOT shipped — see docs/rules/backend-architecture.md.
+!backend/data/places_model.pkl
+# The fixture's own notices travel with it (Apache-2.0 §4 for the Foursquare share; the
+# Overture citation and the CDLA terms for the rest) — see NOTICE-places.md.
+!backend/data/NOTICE-places.md
+!backend/data/NOTICE-foursquare.txt
+!backend/data/LICENSE-apache-2.0.txt
+# The same artefact, one directory up, because the model is stored BESIDE the database and under
+# tests the database is `:memory:` — so `Path(":memory:").parent` is `.` and a 10 MB pickle lands
+# wherever pytest was started. Measured 14 August. The real fix is in backend/tests/conftest.py,
+# which points the path at a temporary directory; this line is the backstop, because the inversion
+# above only ever covered backend/data and this file never went there.
+backend/categorization_model.pkl
+backend/tests/fixtures/test_cert.pem
+
+# Logs
+**/*.log
+backend/logs/load_baseline_*.json
+backend/logs/restore_drill_*.json
+
+# Frontend test/build artifacts
+frontend/coverage/
+frontend/tsconfig.tsbuildinfo
+
+# Accidental shell-redirect / typo files in frontend
+frontend/Build
+frontend/next
+frontend/balance-frontend@*
+
+# Backend manual balance audit snapshots (contain account data)
+backend/logs/manual_balances_snapshot_*.json
+
+backend/data/logs/
+
+# CycloneDX SBOM build artifacts (generated in the release workflow, attached to the Release)
+sbom-*.cdx.json
+backend-requirements.txt
+
+# git-cliff release-notes scratch (generated in the release workflow)
+release-notes.md
+
+# graphify knowledge-graph output. Ignored because the corpus it is built from
+# includes the gitignored private/ tree — the graph, its HTML and its report would
+# otherwise carry that content into a public repository.
+graphify-out/
+
+# ── Type-level safety nets ────────────────────────────────────────────────────
+# Everything above is path-based, which is correct for the artefacts whose location is known.
+# The failure mode this section covers is the other one: a known-dangerous KIND of file landing
+# in a path nobody anticipated. That is exactly how the 42 MB database got in — the extension was
+# missing, but so was the path. These rules ignore the kind wherever it appears.
+#
+# None of these matched a tracked file when they were added (verified with git ls-files), so
+# nothing already in the repository is affected. If a legitimate file of one of these kinds is
+# ever needed, un-ignore that one path explicitly with a `!` line and say why.
+
+# Databases and their sidecars, anywhere
+**/*.db
+**/*.db-shm
+**/*.db-wal
+**/*.db-journal
+**/*.sqlite
+**/*.sqlite3
+
+# Backup and merge-conflict debris. `.bak` is the single most important line in this section:
+# it is the extension that a repair script chose on 13 August, and the one nobody had listed.
+*.bak
+*.orig
+*.rej
+
+# Keys and certificates, anywhere. backend/.gitignore already covers certs/ and data/certs/;
+# this is the catch-all for a key written somewhere else.
+**/*.pem
+**/*.key
+**/*.p12
+**/*.pfx
+
+# Serialised models and database dumps
+**/*.pkl
+**/*.joblib
+**/*.dump
+**/*.sql
+**/*.sql.gz
+
+# Real bank exports. These are user financial data by definition and belong nowhere in the tree.
+# Synthetic import fixtures must be committed under an explicit `!` exception, never by extension.
+**/*.ofx
+**/*.qfx
+**/*.qif
+**/*.mt940
+**/*.camt*.xml
+
+# Root virtualenv. Until now this was ignored only by the .gitignore that uv writes inside it,
+# which is uv's file and not ours to depend on.
+/.venv/
+
+# Editor and IDE leftovers not covered by the per-package ignore files
+.idea/
+*.swp
+*.swo
+*~
+
+# Coverage output outside the known frontend/backend paths
+**/htmlcov/
+**/.coverage
+**/.coverage.*
+
+# ── Internal documentation and tooling, untracked for the public repository ───
+# The audit trail, the process records and the guide to the slash commands: these document how
+# Balance gets built, not how it works or how it is run. Kept on the development box.
+docs/rules/audit-commands.md
+docs/audit/
+docs/records/
+
+
+
+# Scratch and temporary files
+*.tar.gz
+fix_yaml.py
+patch_*.sh
+issue_*_body.md
+
+# The hosting side of Balance Cloud lives in its own private repository; nothing of it
+# belongs in this tree (scripts/check_no_cloud_files.py refuses it).
+deploy/cloud/
+cloud-dashboard/
+stacks/
+cloud-image/

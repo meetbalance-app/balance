@@ -1,0 +1,64 @@
+# What vulture reports as unused in backend/app and is not (#1560): `path:name  # why`, the path
+# under backend/. `check_dead_code.py` fails on a line that excuses nothing any more, so an entry
+# goes when its code does. A new line names who calls the definition; "keep" is not a reason.
+
+# The framework calls it by name.
+app/core/config.py:_read_env_file  # pydantic-settings' per-file hook, overridden (security.md)
+app/core/config.py:settings_customise_sources  # pydantic-settings' source hook, overridden
+app/landing_static.py:handle_starttag  # HTMLParser calls it while it feeds
+app/landing_static.py:handle_data  # HTMLParser calls it while it feeds
+app/landing_static.py:handle_endtag  # HTMLParser calls it while it feeds
+app/main.py:render  # Starlette's JSONResponse calls render() to encode a body
+app/core/sql_functions.py:_byte_order  # SQLAlchemy's compiler, registered by @compiles
+app/core/sql_functions.py:_byte_order_postgresql  # SQLAlchemy's compiler, registered by @compiles
+app/core/sql_functions.py:_json_array_size  # SQLAlchemy's compiler, registered by @compiles
+app/core/sql_functions.py:_json_array_size_postgresql  # SQLAlchemy's compiler, registered by @compiles
+app/core/sql_functions.py:_json_elements  # SQLAlchemy's compiler, registered by @compiles
+app/core/sql_functions.py:_json_elements_postgresql  # SQLAlchemy's compiler, registered by @compiles
+app/core/sql_functions.py:_json_text_elements  # SQLAlchemy's compiler, registered by @compiles
+app/core/sql_functions.py:_json_text_elements_postgresql  # SQLAlchemy's compiler, registered by @compiles
+app/core/sql_functions.py:_json_integer_sqlite  # SQLAlchemy's compiler, registered by @compiles
+app/core/sql_functions.py:_json_integer_postgresql  # SQLAlchemy's compiler, registered by @compiles
+
+# A response model reads it through from_attributes, which vulture cannot follow.
+app/models/transaction.py:is_auto_categorized  # TransactionRead.is_auto_categorized
+app/services/bank_importers.py:adds_up  # BankImportTotals.adds_up, built from the parsed totals
+
+# Called from outside backend/app.
+app/services/categorization_governance.py:promote_rule_above_memory  # alembic 20260905_rule_before_memory
+app/services/category_palette.py:texture_for  # backend/scripts/recolor_categories.py
+app/services/merchant_fixture.py:load_fixture_records  # scripts/measure_categorisation.py
+app/services/merchant_fixture.py:fixture_entries  # scripts/measure_categorisation.py
+app/services/backup_cipher.py:rewrap_server_slot  # backend/scripts/rotate_secret.py wraps every copy again (#2081)
+app/services/backup_cipher.py:offsite_copy  # backend/scripts/backup_copy.py offsite, for scripts/backup_offsite.sh
+app/services/password_reset_service.py:issue  # backend/scripts/password_reset_token.py
+app/services/password_reset_service.py:end_setup_grant  # backend/scripts/password_reset_token.py, backend/scripts/reset_2fa.py
+
+# What the tests assert with, and deliberate test seams.
+app/schemas/figure_trace.py:reconciles  # the trace invariant the traced-figure tests hold every figure to
+app/schemas/figure_trace.py:recomputes  # the derivation invariant the traced-figure tests hold every figure to
+app/schemas/traced_figures.py:expected_figures  # test_traced_figures_registry.py reads the registry through it
+app/schemas/traced_figures.py:discover_trace_fields  # test_traced_figures_registry.py; open #728 names it
+app/services/budget_rollover.py:compare_with_stored  # B2's measurement beside the stored close; it goes with the close
+app/services/budget_rollover.py:decomposes  # the identity compare_with_stored's findings are held to
+app/services/demo_data.py:get_demo_sessionmaker  # the in-memory demo three test modules read
+app/services/money_nan.py:money_max  # the NaN-safe max check_nan_absorbers.py prescribes for a float money path; uncalled since the forecast moved onto Money (#1849), test_money_nan.py
+app/services/money_nan.py:floor_money  # the NaN-safe floor check_nan_absorbers.py prescribes for a float money path; uncalled since the forecast's stability moved onto Money (#1849), test_money_nan.py
+app/services/report_planner.py:_gross_by_category  # a category's two folded sides, read by test_report_planner_withheld_pair.py, test_report_says_what_it_did_not_measure.py and test_split_parts_counted_per_part_everywhere.py; its last app caller went when the cash-flow statement took the P&L's net (#1999)
+app/services/report_render_session.py:reset_render_sessions  # test seam: conftest clears the one-time ids
+app/services/task_queue.py:reset_for_tests  # test seam: empties the run registry between tests
+app/api/demo.py:reset_for_tests  # test seam: empties the per-visitor file counts between tests
+
+# The money core of #1846: the money paths move onto it from #1847 on (#1849 module by module);
+# until then its own tests are its callers, and each line goes with the first path that calls it.
+app/core/money.py:from_text  # test_money_core.py; the statement and bank readers from #1848
+
+# Exact variants and float leftovers of #1849's module-by-module conversion: an exact function waits
+# for the next module that calls it, and a float one has no app caller left until the contract step
+# (#1852) removes it with the float columns.
+app/services/card_balance.py:balance_from_wire_money  # test_card_balance_parity.py; the account endpoints when #1849 reaches them
+app/core/money.py:from_float  # test_unknown_stays_unknown.py and the twin tests build a figure from a float; goes with the float columns (#1852)
+app/services/fx_disclosure.py:spent_side_fx_fallback  # float leftover, no app caller since the budgets moved onto Money (#1849); test_fx_fallback_spent.py
+app/services/money_nan.py:any_unmeasured  # backend/scripts/check_nan_absorbers.py and test_money_nan.py; its last app caller moved onto Money (#1849)
+app/services/bank_importers.py:parse_text  # the whole detect-then-parse path in one call: eight test modules (test_bank_importers.py, test_import_readers_fuzz.py, test_pasted_rows_through_the_dialog.py among them) read a statement through it; the import service calls detect_parser and parser.parse itself, because it counts rows between the two
+app/services/statement_formats.py:is_nonconformant_entry_amount  # the line-level form of the MT940 amount guard that test_mt940_entry_amount_guard.py and test_transactions_import.py hold to its fail-closed contract; production judges the same text through _entry_amount_is_nonconformant

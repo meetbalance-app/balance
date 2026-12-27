@@ -1,0 +1,104 @@
+# Semgrep rules for this project's own conventions (#1755), not the registry rulesets: over this
+# tree those took minutes and found nothing real. Each rule holds one convention the docs state, and
+# its message names where it is stated.
+#
+# CI runs them in `ci.yml` (job `semgrep`), with the Semgrep pinned by hash in
+# `.github/requirements/semgrep.txt`, and fails on any finding. Locally, the same version:
+#   uvx semgrep==1.179.0 scan --config .semgrep/ --metrics off --error
+# Each rule names the directories it reads under `paths.include`, so the scan takes seconds.
+#
+# Every rule is green on the tree it was written against. An exception is a path under
+# `paths.exclude` with its reason on the line; the code the rule is not about is never changed to
+# make it pass.
+
+rules:
+  - id: balance-date-today-outside-timezone
+    languages: [python]
+    severity: ERROR
+    message: >-
+      This is the host's calendar day, not the reader's: the box may run on UTC, and between
+      midnight and 01:00 or 02:00 in Amsterdam it is still yesterday there. Use `today_local()`
+      from `app.core.timezone`. Source: docs/ARCHITECTURE.md, settled decisions ("`today_local()`
+      everywhere", "never naive `date.today()`"), and CLAUDE.md, architecture map ("never
+      `date.today()`").
+    paths:
+      include:
+        - "/backend/app/**"
+      exclude:
+        - "/backend/app/core/timezone.py" # the one module that defines today_local() itself
+    pattern-either:
+      - pattern: datetime.date.today # called, or handed on as a default_factory
+      - pattern: datetime.datetime.today().date()
+      - pattern: datetime.datetime.now().date()
+
+  - id: balance-sql-text-interpolates-a-value
+    languages: [python]
+    severity: ERROR
+    message: >-
+      `$VALUE` is written into the SQL of a `text()` statement. A value travels as a bound
+      parameter (`text("... WHERE id = :id")` with `{"id": ...}`); only a module constant
+      (ALL_CAPS) or a literal fragment may be written into the statement itself. Source:
+      docs/rules/security.md ("SQL text interpolates no value").
+    paths:
+      include:
+        - "/backend/app/**"
+    patterns:
+      - pattern-either:
+          - pattern: sqlalchemy.text(f"...{$VALUE}...")
+          - pattern: sqlalchemy.text($FMT % $VALUE)
+          - pattern: sqlalchemy.text($FMT.format(..., $VALUE, ...))
+          - pattern: sqlalchemy.text($FMT.format(..., $KEY=$VALUE, ...))
+          - pattern: sqlalchemy.text($FMT + $VALUE)
+          - pattern: sqlalchemy.text($VALUE + $FMT)
+          # The same SQL built into a name first and handed to text() after (#1995):
+          # `q = f"... {value}"; text(q)` passed every form above.
+          - patterns:
+              - pattern-inside: |
+                  $Q = $BUILT
+                  ...
+              - metavariable-pattern:
+                  metavariable: $BUILT
+                  pattern-either:
+                    - pattern: f"...{$VALUE}..."
+                    - pattern: $FMT % $VALUE
+                    - pattern: $FMT.format(..., $VALUE, ...)
+                    - pattern: $FMT.format(..., $KEY=$VALUE, ...)
+                    - pattern: $FMT + $VALUE
+                    - pattern: $VALUE + $FMT
+              - pattern: sqlalchemy.text($Q)
+      # Not a module constant, which says so by its ALL_CAPS name.
+      - metavariable-regex:
+          metavariable: $VALUE
+          regex: ^(?![A-Z][A-Z0-9_]*$)
+      # Not a literal, nor a name the same function set to one (Semgrep follows the assignment).
+      - metavariable-pattern:
+          metavariable: $VALUE
+          patterns:
+            - pattern-not: |
+                "..."
+
+  - id: balance-fetch-outside-api-client
+    languages: [typescript]
+    severity: ERROR
+    message: >-
+      A request to the backend goes through the verbs in `lib/api.ts`: they turn the backend's
+      `detail` into an `ApiError` with its code and request id, and give every read its deadline.
+      A bare `fetch` does neither. Source: docs/rules/frontend.md ("A failed API call keeps what
+      the backend said", "Every read has a deadline").
+    paths:
+      include:
+        - "/frontend/src/**"
+      exclude:
+        - "/frontend/src/lib/api.ts" # the client itself
+        # The client's first-load bundle (#2696): only api.ts's get() hands it reads, it gives the
+        # bundle its own deadline, and a bundle that fails in any way sends each read again through
+        # its own verb, which then meets the route's answer and the client's handling.
+        - "/frontend/src/lib/first-screen.ts"
+        # A server component, run by Node for the headless PDF renderer: it reads the one-time
+        # render payload over loopback with the machine token, where no browser and no cookie exist.
+        - "/frontend/src/app/render/report-template/**"
+    pattern-either:
+      - pattern: fetch(...)
+      - pattern: window.fetch(...)
+      - pattern: globalThis.fetch(...)
+      - pattern: self.fetch(...)

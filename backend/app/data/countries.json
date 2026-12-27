@@ -1,0 +1,1260 @@
+{
+ "source": "Unicode CLDR: common/validity/region.xml (regular regions with a numeric and an alpha-3 code), common/supplemental/supplementalData.xml (codeMappings, currencyData, weekData)",
+ "urls": [
+  "https://raw.githubusercontent.com/unicode-org/cldr/main/common/validity/region.xml",
+  "https://raw.githubusercontent.com/unicode-org/cldr/main/common/supplemental/supplementalData.xml"
+ ],
+ "licence": "Unicode License v3",
+ "retrieved": "2026-09-30",
+ "countries": {
+  "AD": {
+   "alpha3": "AND",
+   "first_day": "mon",
+   "currency": "EUR"
+  },
+  "AE": {
+   "alpha3": "ARE",
+   "first_day": "mon",
+   "currency": "AED"
+  },
+  "AF": {
+   "alpha3": "AFG",
+   "first_day": "sat",
+   "currency": "AFN"
+  },
+  "AG": {
+   "alpha3": "ATG",
+   "first_day": "sun",
+   "currency": "XCD"
+  },
+  "AI": {
+   "alpha3": "AIA",
+   "first_day": "mon",
+   "currency": "XCD"
+  },
+  "AL": {
+   "alpha3": "ALB",
+   "first_day": "mon",
+   "currency": "ALL"
+  },
+  "AM": {
+   "alpha3": "ARM",
+   "first_day": "mon",
+   "currency": "AMD"
+  },
+  "AO": {
+   "alpha3": "AGO",
+   "first_day": "mon",
+   "currency": "AOA"
+  },
+  "AQ": {
+   "alpha3": "ATA",
+   "first_day": "mon"
+  },
+  "AR": {
+   "alpha3": "ARG",
+   "first_day": "mon",
+   "currency": "ARS"
+  },
+  "AS": {
+   "alpha3": "ASM",
+   "first_day": "sun",
+   "currency": "USD"
+  },
+  "AT": {
+   "alpha3": "AUT",
+   "first_day": "mon",
+   "currency": "EUR"
+  },
+  "AU": {
+   "alpha3": "AUS",
+   "first_day": "mon",
+   "currency": "AUD"
+  },
+  "AW": {
+   "alpha3": "ABW",
+   "first_day": "mon",
+   "currency": "AWG"
+  },
+  "AX": {
+   "alpha3": "ALA",
+   "first_day": "mon",
+   "currency": "EUR"
+  },
+  "AZ": {
+   "alpha3": "AZE",
+   "first_day": "mon",
+   "currency": "AZN"
+  },
+  "BA": {
+   "alpha3": "BIH",
+   "first_day": "mon",
+   "currency": "BAM"
+  },
+  "BB": {
+   "alpha3": "BRB",
+   "first_day": "mon",
+   "currency": "BBD"
+  },
+  "BD": {
+   "alpha3": "BGD",
+   "first_day": "sun",
+   "currency": "BDT"
+  },
+  "BE": {
+   "alpha3": "BEL",
+   "first_day": "mon",
+   "currency": "EUR"
+  },
+  "BF": {
+   "alpha3": "BFA",
+   "first_day": "mon",
+   "currency": "XOF"
+  },
+  "BG": {
+   "alpha3": "BGR",
+   "first_day": "mon",
+   "currency": "EUR"
+  },
+  "BH": {
+   "alpha3": "BHR",
+   "first_day": "sat",
+   "currency": "BHD"
+  },
+  "BI": {
+   "alpha3": "BDI",
+   "first_day": "mon",
+   "currency": "BIF"
+  },
+  "BJ": {
+   "alpha3": "BEN",
+   "first_day": "mon",
+   "currency": "XOF"
+  },
+  "BL": {
+   "alpha3": "BLM",
+   "first_day": "mon",
+   "currency": "EUR"
+  },
+  "BM": {
+   "alpha3": "BMU",
+   "first_day": "mon",
+   "currency": "BMD"
+  },
+  "BN": {
+   "alpha3": "BRN",
+   "first_day": "mon",
+   "currency": "BND"
+  },
+  "BO": {
+   "alpha3": "BOL",
+   "first_day": "mon",
+   "currency": "BOB"
+  },
+  "BQ": {
+   "alpha3": "BES",
+   "first_day": "mon",
+   "currency": "USD"
+  },
+  "BR": {
+   "alpha3": "BRA",
+   "first_day": "sun",
+   "currency": "BRL"
+  },
+  "BS": {
+   "alpha3": "BHS",
+   "first_day": "sun",
+   "currency": "BSD"
+  },
+  "BT": {
+   "alpha3": "BTN",
+   "first_day": "sun",
+   "currency": "BTN"
+  },
+  "BV": {
+   "alpha3": "BVT",
+   "first_day": "mon",
+   "currency": "NOK"
+  },
+  "BW": {
+   "alpha3": "BWA",
+   "first_day": "sun",
+   "currency": "BWP"
+  },
+  "BY": {
+   "alpha3": "BLR",
+   "first_day": "mon",
+   "currency": "BYN"
+  },
+  "BZ": {
+   "alpha3": "BLZ",
+   "first_day": "sun",
+   "currency": "BZD"
+  },
+  "CA": {
+   "alpha3": "CAN",
+   "first_day": "sun",
+   "currency": "CAD"
+  },
+  "CC": {
+   "alpha3": "CCK",
+   "first_day": "mon",
+   "currency": "AUD"
+  },
+  "CD": {
+   "alpha3": "COD",
+   "first_day": "mon",
+   "currency": "CDF"
+  },
+  "CF": {
+   "alpha3": "CAF",
+   "first_day": "mon",
+   "currency": "XAF"
+  },
+  "CG": {
+   "alpha3": "COG",
+   "first_day": "mon",
+   "currency": "XAF"
+  },
+  "CH": {
+   "alpha3": "CHE",
+   "first_day": "mon",
+   "currency": "CHF"
+  },
+  "CI": {
+   "alpha3": "CIV",
+   "first_day": "mon",
+   "currency": "XOF"
+  },
+  "CK": {
+   "alpha3": "COK",
+   "first_day": "mon",
+   "currency": "NZD"
+  },
+  "CL": {
+   "alpha3": "CHL",
+   "first_day": "mon",
+   "currency": "CLP"
+  },
+  "CM": {
+   "alpha3": "CMR",
+   "first_day": "mon",
+   "currency": "XAF"
+  },
+  "CN": {
+   "alpha3": "CHN",
+   "first_day": "mon",
+   "currency": "CNY"
+  },
+  "CO": {
+   "alpha3": "COL",
+   "first_day": "sun",
+   "currency": "COP"
+  },
+  "CR": {
+   "alpha3": "CRI",
+   "first_day": "mon",
+   "currency": "CRC"
+  },
+  "CU": {
+   "alpha3": "CUB",
+   "first_day": "mon",
+   "currency": "CUP"
+  },
+  "CV": {
+   "alpha3": "CPV",
+   "first_day": "mon",
+   "currency": "CVE"
+  },
+  "CW": {
+   "alpha3": "CUW",
+   "first_day": "mon",
+   "currency": "XCG"
+  },
+  "CX": {
+   "alpha3": "CXR",
+   "first_day": "mon",
+   "currency": "AUD"
+  },
+  "CY": {
+   "alpha3": "CYP",
+   "first_day": "mon",
+   "currency": "EUR"
+  },
+  "CZ": {
+   "alpha3": "CZE",
+   "first_day": "mon",
+   "currency": "CZK"
+  },
+  "DE": {
+   "alpha3": "DEU",
+   "first_day": "mon",
+   "currency": "EUR"
+  },
+  "DJ": {
+   "alpha3": "DJI",
+   "first_day": "sat",
+   "currency": "DJF"
+  },
+  "DK": {
+   "alpha3": "DNK",
+   "first_day": "mon",
+   "currency": "DKK"
+  },
+  "DM": {
+   "alpha3": "DMA",
+   "first_day": "sun",
+   "currency": "XCD"
+  },
+  "DO": {
+   "alpha3": "DOM",
+   "first_day": "sun",
+   "currency": "DOP"
+  },
+  "DZ": {
+   "alpha3": "DZA",
+   "first_day": "sat",
+   "currency": "DZD"
+  },
+  "EC": {
+   "alpha3": "ECU",
+   "first_day": "mon",
+   "currency": "USD"
+  },
+  "EE": {
+   "alpha3": "EST",
+   "first_day": "mon",
+   "currency": "EUR"
+  },
+  "EG": {
+   "alpha3": "EGY",
+   "first_day": "sat",
+   "currency": "EGP"
+  },
+  "EH": {
+   "alpha3": "ESH",
+   "first_day": "mon",
+   "currency": "MAD"
+  },
+  "ER": {
+   "alpha3": "ERI",
+   "first_day": "mon",
+   "currency": "ERN"
+  },
+  "ES": {
+   "alpha3": "ESP",
+   "first_day": "mon",
+   "currency": "EUR"
+  },
+  "ET": {
+   "alpha3": "ETH",
+   "first_day": "sun",
+   "currency": "ETB"
+  },
+  "FI": {
+   "alpha3": "FIN",
+   "first_day": "mon",
+   "currency": "EUR"
+  },
+  "FJ": {
+   "alpha3": "FJI",
+   "first_day": "mon",
+   "currency": "FJD"
+  },
+  "FK": {
+   "alpha3": "FLK",
+   "first_day": "mon",
+   "currency": "FKP"
+  },
+  "FM": {
+   "alpha3": "FSM",
+   "first_day": "mon",
+   "currency": "USD"
+  },
+  "FO": {
+   "alpha3": "FRO",
+   "first_day": "mon",
+   "currency": "DKK"
+  },
+  "FR": {
+   "alpha3": "FRA",
+   "first_day": "mon",
+   "currency": "EUR"
+  },
+  "GA": {
+   "alpha3": "GAB",
+   "first_day": "mon",
+   "currency": "XAF"
+  },
+  "GB": {
+   "alpha3": "GBR",
+   "first_day": "mon",
+   "currency": "GBP"
+  },
+  "GD": {
+   "alpha3": "GRD",
+   "first_day": "mon",
+   "currency": "XCD"
+  },
+  "GE": {
+   "alpha3": "GEO",
+   "first_day": "mon",
+   "currency": "GEL"
+  },
+  "GF": {
+   "alpha3": "GUF",
+   "first_day": "mon",
+   "currency": "EUR"
+  },
+  "GG": {
+   "alpha3": "GGY",
+   "first_day": "mon",
+   "currency": "GBP"
+  },
+  "GH": {
+   "alpha3": "GHA",
+   "first_day": "mon",
+   "currency": "GHS"
+  },
+  "GI": {
+   "alpha3": "GIB",
+   "first_day": "mon",
+   "currency": "GIP"
+  },
+  "GL": {
+   "alpha3": "GRL",
+   "first_day": "mon",
+   "currency": "DKK"
+  },
+  "GM": {
+   "alpha3": "GMB",
+   "first_day": "mon",
+   "currency": "GMD"
+  },
+  "GN": {
+   "alpha3": "GIN",
+   "first_day": "mon",
+   "currency": "GNF"
+  },
+  "GP": {
+   "alpha3": "GLP",
+   "first_day": "mon",
+   "currency": "EUR"
+  },
+  "GQ": {
+   "alpha3": "GNQ",
+   "first_day": "mon",
+   "currency": "XAF"
+  },
+  "GR": {
+   "alpha3": "GRC",
+   "first_day": "mon",
+   "currency": "EUR"
+  },
+  "GS": {
+   "alpha3": "SGS",
+   "first_day": "mon",
+   "currency": "GBP"
+  },
+  "GT": {
+   "alpha3": "GTM",
+   "first_day": "sun",
+   "currency": "GTQ"
+  },
+  "GU": {
+   "alpha3": "GUM",
+   "first_day": "sun",
+   "currency": "USD"
+  },
+  "GW": {
+   "alpha3": "GNB",
+   "first_day": "mon",
+   "currency": "XOF"
+  },
+  "GY": {
+   "alpha3": "GUY",
+   "first_day": "mon",
+   "currency": "GYD"
+  },
+  "HK": {
+   "alpha3": "HKG",
+   "first_day": "sun",
+   "currency": "HKD"
+  },
+  "HM": {
+   "alpha3": "HMD",
+   "first_day": "mon",
+   "currency": "AUD"
+  },
+  "HN": {
+   "alpha3": "HND",
+   "first_day": "sun",
+   "currency": "HNL"
+  },
+  "HR": {
+   "alpha3": "HRV",
+   "first_day": "mon",
+   "currency": "EUR"
+  },
+  "HT": {
+   "alpha3": "HTI",
+   "first_day": "mon",
+   "currency": "HTG"
+  },
+  "HU": {
+   "alpha3": "HUN",
+   "first_day": "mon",
+   "currency": "HUF"
+  },
+  "ID": {
+   "alpha3": "IDN",
+   "first_day": "sun",
+   "currency": "IDR"
+  },
+  "IE": {
+   "alpha3": "IRL",
+   "first_day": "mon",
+   "currency": "EUR"
+  },
+  "IL": {
+   "alpha3": "ISR",
+   "first_day": "sun",
+   "currency": "ILS"
+  },
+  "IM": {
+   "alpha3": "IMN",
+   "first_day": "mon",
+   "currency": "GBP"
+  },
+  "IN": {
+   "alpha3": "IND",
+   "first_day": "sun",
+   "currency": "INR"
+  },
+  "IO": {
+   "alpha3": "IOT",
+   "first_day": "mon",
+   "currency": "USD"
+  },
+  "IQ": {
+   "alpha3": "IRQ",
+   "first_day": "sat",
+   "currency": "IQD"
+  },
+  "IR": {
+   "alpha3": "IRN",
+   "first_day": "sat",
+   "currency": "IRR"
+  },
+  "IS": {
+   "alpha3": "ISL",
+   "first_day": "sun",
+   "currency": "ISK"
+  },
+  "IT": {
+   "alpha3": "ITA",
+   "first_day": "mon",
+   "currency": "EUR"
+  },
+  "JE": {
+   "alpha3": "JEY",
+   "first_day": "mon",
+   "currency": "GBP"
+  },
+  "JM": {
+   "alpha3": "JAM",
+   "first_day": "sun",
+   "currency": "JMD"
+  },
+  "JO": {
+   "alpha3": "JOR",
+   "first_day": "sat",
+   "currency": "JOD"
+  },
+  "JP": {
+   "alpha3": "JPN",
+   "first_day": "sun",
+   "currency": "JPY"
+  },
+  "KE": {
+   "alpha3": "KEN",
+   "first_day": "sun",
+   "currency": "KES"
+  },
+  "KG": {
+   "alpha3": "KGZ",
+   "first_day": "mon",
+   "currency": "KGS"
+  },
+  "KH": {
+   "alpha3": "KHM",
+   "first_day": "sun",
+   "currency": "KHR"
+  },
+  "KI": {
+   "alpha3": "KIR",
+   "first_day": "mon",
+   "currency": "AUD"
+  },
+  "KM": {
+   "alpha3": "COM",
+   "first_day": "mon",
+   "currency": "KMF"
+  },
+  "KN": {
+   "alpha3": "KNA",
+   "first_day": "mon",
+   "currency": "XCD"
+  },
+  "KP": {
+   "alpha3": "PRK",
+   "first_day": "mon",
+   "currency": "KPW"
+  },
+  "KR": {
+   "alpha3": "KOR",
+   "first_day": "sun",
+   "currency": "KRW"
+  },
+  "KW": {
+   "alpha3": "KWT",
+   "first_day": "sat",
+   "currency": "KWD"
+  },
+  "KY": {
+   "alpha3": "CYM",
+   "first_day": "mon",
+   "currency": "KYD"
+  },
+  "KZ": {
+   "alpha3": "KAZ",
+   "first_day": "mon",
+   "currency": "KZT"
+  },
+  "LA": {
+   "alpha3": "LAO",
+   "first_day": "sun",
+   "currency": "LAK"
+  },
+  "LB": {
+   "alpha3": "LBN",
+   "first_day": "mon",
+   "currency": "LBP"
+  },
+  "LC": {
+   "alpha3": "LCA",
+   "first_day": "mon",
+   "currency": "XCD"
+  },
+  "LI": {
+   "alpha3": "LIE",
+   "first_day": "mon",
+   "currency": "CHF"
+  },
+  "LK": {
+   "alpha3": "LKA",
+   "first_day": "mon",
+   "currency": "LKR"
+  },
+  "LR": {
+   "alpha3": "LBR",
+   "first_day": "mon",
+   "currency": "LRD"
+  },
+  "LS": {
+   "alpha3": "LSO",
+   "first_day": "mon",
+   "currency": "ZAR"
+  },
+  "LT": {
+   "alpha3": "LTU",
+   "first_day": "mon",
+   "currency": "EUR"
+  },
+  "LU": {
+   "alpha3": "LUX",
+   "first_day": "mon",
+   "currency": "EUR"
+  },
+  "LV": {
+   "alpha3": "LVA",
+   "first_day": "mon",
+   "currency": "EUR"
+  },
+  "LY": {
+   "alpha3": "LBY",
+   "first_day": "sat",
+   "currency": "LYD"
+  },
+  "MA": {
+   "alpha3": "MAR",
+   "first_day": "mon",
+   "currency": "MAD"
+  },
+  "MC": {
+   "alpha3": "MCO",
+   "first_day": "mon",
+   "currency": "EUR"
+  },
+  "MD": {
+   "alpha3": "MDA",
+   "first_day": "mon",
+   "currency": "MDL"
+  },
+  "ME": {
+   "alpha3": "MNE",
+   "first_day": "mon",
+   "currency": "EUR"
+  },
+  "MF": {
+   "alpha3": "MAF",
+   "first_day": "mon",
+   "currency": "EUR"
+  },
+  "MG": {
+   "alpha3": "MDG",
+   "first_day": "mon",
+   "currency": "MGA"
+  },
+  "MH": {
+   "alpha3": "MHL",
+   "first_day": "sun",
+   "currency": "USD"
+  },
+  "MK": {
+   "alpha3": "MKD",
+   "first_day": "mon",
+   "currency": "MKD"
+  },
+  "ML": {
+   "alpha3": "MLI",
+   "first_day": "mon",
+   "currency": "XOF"
+  },
+  "MM": {
+   "alpha3": "MMR",
+   "first_day": "sun",
+   "currency": "MMK"
+  },
+  "MN": {
+   "alpha3": "MNG",
+   "first_day": "mon",
+   "currency": "MNT"
+  },
+  "MO": {
+   "alpha3": "MAC",
+   "first_day": "sun",
+   "currency": "MOP"
+  },
+  "MP": {
+   "alpha3": "MNP",
+   "first_day": "mon",
+   "currency": "USD"
+  },
+  "MQ": {
+   "alpha3": "MTQ",
+   "first_day": "mon",
+   "currency": "EUR"
+  },
+  "MR": {
+   "alpha3": "MRT",
+   "first_day": "mon",
+   "currency": "MRU"
+  },
+  "MS": {
+   "alpha3": "MSR",
+   "first_day": "mon",
+   "currency": "XCD"
+  },
+  "MT": {
+   "alpha3": "MLT",
+   "first_day": "sun",
+   "currency": "EUR"
+  },
+  "MU": {
+   "alpha3": "MUS",
+   "first_day": "mon",
+   "currency": "MUR"
+  },
+  "MV": {
+   "alpha3": "MDV",
+   "first_day": "fri",
+   "currency": "MVR"
+  },
+  "MW": {
+   "alpha3": "MWI",
+   "first_day": "mon",
+   "currency": "MWK"
+  },
+  "MX": {
+   "alpha3": "MEX",
+   "first_day": "sun",
+   "currency": "MXN"
+  },
+  "MY": {
+   "alpha3": "MYS",
+   "first_day": "mon",
+   "currency": "MYR"
+  },
+  "MZ": {
+   "alpha3": "MOZ",
+   "first_day": "sun",
+   "currency": "MZN"
+  },
+  "NA": {
+   "alpha3": "NAM",
+   "first_day": "mon",
+   "currency": "NAD"
+  },
+  "NC": {
+   "alpha3": "NCL",
+   "first_day": "mon",
+   "currency": "XPF"
+  },
+  "NE": {
+   "alpha3": "NER",
+   "first_day": "mon",
+   "currency": "XOF"
+  },
+  "NF": {
+   "alpha3": "NFK",
+   "first_day": "mon",
+   "currency": "AUD"
+  },
+  "NG": {
+   "alpha3": "NGA",
+   "first_day": "mon",
+   "currency": "NGN"
+  },
+  "NI": {
+   "alpha3": "NIC",
+   "first_day": "sun",
+   "currency": "NIO"
+  },
+  "NL": {
+   "alpha3": "NLD",
+   "first_day": "mon",
+   "currency": "EUR"
+  },
+  "NO": {
+   "alpha3": "NOR",
+   "first_day": "mon",
+   "currency": "NOK"
+  },
+  "NP": {
+   "alpha3": "NPL",
+   "first_day": "sun",
+   "currency": "NPR"
+  },
+  "NR": {
+   "alpha3": "NRU",
+   "first_day": "mon",
+   "currency": "AUD"
+  },
+  "NU": {
+   "alpha3": "NIU",
+   "first_day": "mon",
+   "currency": "NZD"
+  },
+  "NZ": {
+   "alpha3": "NZL",
+   "first_day": "mon",
+   "currency": "NZD"
+  },
+  "OM": {
+   "alpha3": "OMN",
+   "first_day": "sat",
+   "currency": "OMR"
+  },
+  "PA": {
+   "alpha3": "PAN",
+   "first_day": "sun",
+   "currency": "PAB"
+  },
+  "PE": {
+   "alpha3": "PER",
+   "first_day": "sun",
+   "currency": "PEN"
+  },
+  "PF": {
+   "alpha3": "PYF",
+   "first_day": "mon",
+   "currency": "XPF"
+  },
+  "PG": {
+   "alpha3": "PNG",
+   "first_day": "mon",
+   "currency": "PGK"
+  },
+  "PH": {
+   "alpha3": "PHL",
+   "first_day": "sun",
+   "currency": "PHP"
+  },
+  "PK": {
+   "alpha3": "PAK",
+   "first_day": "sun",
+   "currency": "PKR"
+  },
+  "PL": {
+   "alpha3": "POL",
+   "first_day": "mon",
+   "currency": "PLN"
+  },
+  "PM": {
+   "alpha3": "SPM",
+   "first_day": "mon",
+   "currency": "EUR"
+  },
+  "PN": {
+   "alpha3": "PCN",
+   "first_day": "mon",
+   "currency": "NZD"
+  },
+  "PR": {
+   "alpha3": "PRI",
+   "first_day": "sun",
+   "currency": "USD"
+  },
+  "PS": {
+   "alpha3": "PSE",
+   "first_day": "mon",
+   "currency": "ILS"
+  },
+  "PT": {
+   "alpha3": "PRT",
+   "first_day": "sun",
+   "currency": "EUR"
+  },
+  "PW": {
+   "alpha3": "PLW",
+   "first_day": "mon",
+   "currency": "USD"
+  },
+  "PY": {
+   "alpha3": "PRY",
+   "first_day": "sun",
+   "currency": "PYG"
+  },
+  "QA": {
+   "alpha3": "QAT",
+   "first_day": "sat",
+   "currency": "QAR"
+  },
+  "RE": {
+   "alpha3": "REU",
+   "first_day": "mon",
+   "currency": "EUR"
+  },
+  "RO": {
+   "alpha3": "ROU",
+   "first_day": "mon",
+   "currency": "RON"
+  },
+  "RS": {
+   "alpha3": "SRB",
+   "first_day": "mon",
+   "currency": "RSD"
+  },
+  "RU": {
+   "alpha3": "RUS",
+   "first_day": "mon",
+   "currency": "RUB"
+  },
+  "RW": {
+   "alpha3": "RWA",
+   "first_day": "mon",
+   "currency": "RWF"
+  },
+  "SA": {
+   "alpha3": "SAU",
+   "first_day": "sun",
+   "currency": "SAR"
+  },
+  "SB": {
+   "alpha3": "SLB",
+   "first_day": "mon",
+   "currency": "SBD"
+  },
+  "SC": {
+   "alpha3": "SYC",
+   "first_day": "mon",
+   "currency": "SCR"
+  },
+  "SD": {
+   "alpha3": "SDN",
+   "first_day": "sat",
+   "currency": "SDG"
+  },
+  "SE": {
+   "alpha3": "SWE",
+   "first_day": "mon",
+   "currency": "SEK"
+  },
+  "SG": {
+   "alpha3": "SGP",
+   "first_day": "sun",
+   "currency": "SGD"
+  },
+  "SH": {
+   "alpha3": "SHN",
+   "first_day": "mon",
+   "currency": "SHP"
+  },
+  "SI": {
+   "alpha3": "SVN",
+   "first_day": "mon",
+   "currency": "EUR"
+  },
+  "SJ": {
+   "alpha3": "SJM",
+   "first_day": "mon",
+   "currency": "NOK"
+  },
+  "SK": {
+   "alpha3": "SVK",
+   "first_day": "mon",
+   "currency": "EUR"
+  },
+  "SL": {
+   "alpha3": "SLE",
+   "first_day": "mon",
+   "currency": "SLE"
+  },
+  "SM": {
+   "alpha3": "SMR",
+   "first_day": "mon",
+   "currency": "EUR"
+  },
+  "SN": {
+   "alpha3": "SEN",
+   "first_day": "mon",
+   "currency": "XOF"
+  },
+  "SO": {
+   "alpha3": "SOM",
+   "first_day": "mon",
+   "currency": "SOS"
+  },
+  "SR": {
+   "alpha3": "SUR",
+   "first_day": "mon",
+   "currency": "SRD"
+  },
+  "SS": {
+   "alpha3": "SSD",
+   "first_day": "mon",
+   "currency": "SSP"
+  },
+  "ST": {
+   "alpha3": "STP",
+   "first_day": "mon",
+   "currency": "STN"
+  },
+  "SV": {
+   "alpha3": "SLV",
+   "first_day": "sun",
+   "currency": "USD"
+  },
+  "SX": {
+   "alpha3": "SXM",
+   "first_day": "mon",
+   "currency": "XCG"
+  },
+  "SY": {
+   "alpha3": "SYR",
+   "first_day": "sat",
+   "currency": "SYP"
+  },
+  "SZ": {
+   "alpha3": "SWZ",
+   "first_day": "mon",
+   "currency": "SZL"
+  },
+  "TC": {
+   "alpha3": "TCA",
+   "first_day": "mon",
+   "currency": "USD"
+  },
+  "TD": {
+   "alpha3": "TCD",
+   "first_day": "mon",
+   "currency": "XAF"
+  },
+  "TF": {
+   "alpha3": "ATF",
+   "first_day": "mon",
+   "currency": "EUR"
+  },
+  "TG": {
+   "alpha3": "TGO",
+   "first_day": "mon",
+   "currency": "XOF"
+  },
+  "TH": {
+   "alpha3": "THA",
+   "first_day": "sun",
+   "currency": "THB"
+  },
+  "TJ": {
+   "alpha3": "TJK",
+   "first_day": "mon",
+   "currency": "TJS"
+  },
+  "TK": {
+   "alpha3": "TKL",
+   "first_day": "mon",
+   "currency": "NZD"
+  },
+  "TL": {
+   "alpha3": "TLS",
+   "first_day": "mon",
+   "currency": "USD"
+  },
+  "TM": {
+   "alpha3": "TKM",
+   "first_day": "mon",
+   "currency": "TMT"
+  },
+  "TN": {
+   "alpha3": "TUN",
+   "first_day": "mon",
+   "currency": "TND"
+  },
+  "TO": {
+   "alpha3": "TON",
+   "first_day": "mon",
+   "currency": "TOP"
+  },
+  "TR": {
+   "alpha3": "TUR",
+   "first_day": "mon",
+   "currency": "TRY"
+  },
+  "TT": {
+   "alpha3": "TTO",
+   "first_day": "sun",
+   "currency": "TTD"
+  },
+  "TV": {
+   "alpha3": "TUV",
+   "first_day": "mon",
+   "currency": "AUD"
+  },
+  "TW": {
+   "alpha3": "TWN",
+   "first_day": "sun",
+   "currency": "TWD"
+  },
+  "TZ": {
+   "alpha3": "TZA",
+   "first_day": "mon",
+   "currency": "TZS"
+  },
+  "UA": {
+   "alpha3": "UKR",
+   "first_day": "mon",
+   "currency": "UAH"
+  },
+  "UG": {
+   "alpha3": "UGA",
+   "first_day": "mon",
+   "currency": "UGX"
+  },
+  "UM": {
+   "alpha3": "UMI",
+   "first_day": "sun",
+   "currency": "USD"
+  },
+  "US": {
+   "alpha3": "USA",
+   "first_day": "sun",
+   "currency": "USD"
+  },
+  "UY": {
+   "alpha3": "URY",
+   "first_day": "mon",
+   "currency": "UYU"
+  },
+  "UZ": {
+   "alpha3": "UZB",
+   "first_day": "mon",
+   "currency": "UZS"
+  },
+  "VA": {
+   "alpha3": "VAT",
+   "first_day": "mon",
+   "currency": "EUR"
+  },
+  "VC": {
+   "alpha3": "VCT",
+   "first_day": "mon",
+   "currency": "XCD"
+  },
+  "VE": {
+   "alpha3": "VEN",
+   "first_day": "sun",
+   "currency": "VES"
+  },
+  "VG": {
+   "alpha3": "VGB",
+   "first_day": "mon",
+   "currency": "USD"
+  },
+  "VI": {
+   "alpha3": "VIR",
+   "first_day": "sun",
+   "currency": "USD"
+  },
+  "VN": {
+   "alpha3": "VNM",
+   "first_day": "mon",
+   "currency": "VND"
+  },
+  "VU": {
+   "alpha3": "VUT",
+   "first_day": "mon",
+   "currency": "VUV"
+  },
+  "WF": {
+   "alpha3": "WLF",
+   "first_day": "mon",
+   "currency": "XPF"
+  },
+  "WS": {
+   "alpha3": "WSM",
+   "first_day": "sun",
+   "currency": "WST"
+  },
+  "XK": {
+   "alpha3": "XKK",
+   "first_day": "mon",
+   "currency": "EUR"
+  },
+  "YE": {
+   "alpha3": "YEM",
+   "first_day": "sun",
+   "currency": "YER"
+  },
+  "YT": {
+   "alpha3": "MYT",
+   "first_day": "mon",
+   "currency": "EUR"
+  },
+  "ZA": {
+   "alpha3": "ZAF",
+   "first_day": "sun",
+   "currency": "ZAR"
+  },
+  "ZM": {
+   "alpha3": "ZMB",
+   "first_day": "mon",
+   "currency": "ZMW"
+  },
+  "ZW": {
+   "alpha3": "ZWE",
+   "first_day": "sun",
+   "currency": "ZWG"
+  }
+ }
+}

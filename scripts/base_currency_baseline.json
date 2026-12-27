@@ -1,0 +1,83 @@
+{
+  "_": "Where the code assumes the base currency instead of reading it, per file and per kind, as scripts/check_base_currency_read.py counts it (#1845, ADR-0045). A count above its line fails the gate; a count below it passes and asks to be written down here with `python3 scripts/check_base_currency_read.py --lower`, which never writes a higher one. It only comes down: a line higher than where the branch left origin/main fails unless a commit says why (`Baseline-raised:`, #1995); the places where the euro stays on purpose are the gate's FIXED list, not this file.",
+  "files": {
+    "backend/app/core/redaction.py": {
+      "euro_sign": 2
+    },
+    "backend/app/models/account.py": {
+      "eur_literal": 1
+    },
+    "backend/app/models/investment.py": {
+      "eur_literal": 1
+    },
+    "backend/app/models/manual_asset.py": {
+      "eur_literal": 1
+    },
+    "backend/app/models/transaction.py": {
+      "eur_literal": 1
+    },
+    "backend/app/schemas/account.py": {
+      "eur_literal": 6
+    },
+    "backend/app/schemas/assistant.py": {
+      "eur_literal": 1,
+      "euro_sign": 6
+    },
+    "backend/app/schemas/investment.py": {
+      "eur_literal": 1
+    },
+    "backend/app/schemas/manual_asset.py": {
+      "eur_literal": 2
+    },
+    "backend/app/schemas/questions.py": {
+      "eur_literal": 3
+    },
+    "backend/app/schemas/report_template.py": {
+      "eur_literal": 2
+    },
+    "backend/app/schemas/tester.py": {
+      "eur_literal": 2
+    },
+    "backend/app/schemas/transaction.py": {
+      "eur_literal": 5
+    },
+    "backend/app/services/bank_importers.py": {
+      "eur_literal": 4,
+      "euro_sign": 1
+    },
+    "backend/app/services/bank_statement_import.py": {
+      "eur_literal": 1
+    },
+    "backend/app/services/fx.py": {
+      "base_currency": 1,
+      "eur_literal": 1
+    },
+    "backend/app/services/fx_disclosure.py": {
+      "eur_literal": 3
+    },
+    "backend/app/services/receipt_ocr.py": {
+      "eur_literal": 1
+    },
+    "backend/app/services/same_booking.py": {
+      "eur_literal": 1
+    },
+    "backend/app/services/session_store.py": {
+      "eur_literal": 1
+    },
+    "backend/app/services/statement_formats.py": {
+      "eur_literal": 2
+    },
+    "backend/app/services/sync_service.py": {
+      "eur_literal": 8
+    },
+    "backend/app/services/transfer_matcher.py": {
+      "eur_literal": 1
+    },
+    "frontend/src/components/dashboard/accounts/manual-account-form.tsx": {
+      "eur_literal": 1
+    },
+    "frontend/src/lib/installation-region.ts": {
+      "eur_literal": 1
+    }
+  }
+}

@@ -1,0 +1,1729 @@
+[
+  {
+    "q": "What is my net worth?",
+    "intent": "net_worth"
+  },
+  {
+    "q": "How much am I worth?",
+    "intent": "net_worth"
+  },
+  {
+    "q": "What's my total wealth?",
+    "intent": "net_worth"
+  },
+  {
+    "q": "How has my net worth changed?",
+    "intent": "net_worth_trend"
+  },
+  {
+    "q": "Is my net worth growing?",
+    "intent": "net_worth_trend"
+  },
+  {
+    "q": "How much did I earn last month?",
+    "intent": "income_total",
+    "period": "last_month"
+  },
+  {
+    "q": "What was my income last month?",
+    "intent": "income_total",
+    "period": "last_month"
+  },
+  {
+    "q": "How much money came in this month?",
+    "intent": "income_total"
+  },
+  {
+    "q": "How much did I spend this month?",
+    "intent": "expense_total",
+    "period": "this_month"
+  },
+  {
+    "q": "What did I spend this month?",
+    "intent": "expense_total"
+  },
+  {
+    "q": "How much have I spent this year?",
+    "intent": "expense_total",
+    "period": "this_year"
+  },
+  {
+    "q": "How much did I spend in the last 7 days?",
+    "intent": "expense_total",
+    "days": 7
+  },
+  {
+    "q": "How much did I spend in the past 30 days?",
+    "intent": "expense_total",
+    "days": 30
+  },
+  {
+    "q": "How much did I earn in the last 2 weeks?",
+    "intent": "income_total",
+    "days": 14
+  },
+  {
+    "q": "How much did I spend last quarter?",
+    "intent": "expense_total",
+    "from": "2026-01-01",
+    "to": "2026-03-31"
+  },
+  {
+    "q": "How much did I spend this quarter?",
+    "intent": "expense_total",
+    "from": "2026-04-01",
+    "to": "2026-06-20"
+  },
+  {
+    "q": "How much did I earn year to date?",
+    "intent": "income_total",
+    "period": "this_year"
+  },
+  {
+    "q": "How much did I save this month?",
+    "intent": "cashflow"
+  },
+  {
+    "q": "What is my savings rate?",
+    "intent": "savings_rate"
+  },
+  {
+    "q": "How much of my income do I save?",
+    "intent": "savings_rate"
+  },
+  {
+    "q": "Where did my money go this month?",
+    "intent": "top_categories"
+  },
+  {
+    "q": "What are my top spending categories?",
+    "intent": "top_categories"
+  },
+  {
+    "q": "What are my top expense categories this month?",
+    "intent": "top_categories"
+  },
+  {
+    "q": "Who did I pay the most this year?",
+    "intent": "top_merchants",
+    "period": "this_year"
+  },
+  {
+    "q": "Which shops did I spend the most at?",
+    "intent": "top_merchants"
+  },
+  {
+    "q": "What was my biggest expense this year?",
+    "intent": "biggest_expense",
+    "period": "this_year"
+  },
+  {
+    "q": "What was my largest purchase this month?",
+    "intent": "biggest_expense"
+  },
+  {
+    "q": "What was my biggest income last month?",
+    "intent": "biggest_income",
+    "period": "last_month"
+  },
+  {
+    "q": "How many transactions did I make this month?",
+    "intent": "transaction_count"
+  },
+  {
+    "q": "How many payments did I make this month?",
+    "intent": "transaction_count"
+  },
+  {
+    "q": "How many merchants did I pay this month?",
+    "intent": "merchant_count"
+  },
+  {
+    "q": "How much do my subscriptions cost?",
+    "intent": "subscriptions_total"
+  },
+  {
+    "q": "What do I pay for subscriptions?",
+    "intent": "subscriptions_total"
+  },
+  {
+    "q": "How many subscriptions do I have?",
+    "intent": "recurring_count"
+  },
+  {
+    "q": "What is my most expensive subscription?",
+    "intent": "biggest_subscription"
+  },
+  {
+    "q": "How am I doing financially?",
+    "intent": "financial_health"
+  },
+  {
+    "q": "How are my finances?",
+    "intent": "financial_health"
+  },
+  {
+    "q": "Am I within my budget?",
+    "intent": "budget_status"
+  },
+  {
+    "q": "Am I over budget?",
+    "intent": "budget_status"
+  },
+  {
+    "q": "What will be left at the end of the month?",
+    "intent": "forecast_month"
+  },
+  {
+    "q": "How much can I safely spend?",
+    "intent": "safe_to_spend"
+  },
+  {
+    "q": "What's safe to spend?",
+    "intent": "safe_to_spend"
+  },
+  {
+    "q": "Where can I save money?",
+    "intent": "save_tips"
+  },
+  {
+    "q": "How can I save money?",
+    "intent": "save_tips"
+  },
+  {
+    "q": "Summarize my month",
+    "intent": "month_summary"
+  },
+  {
+    "q": "What changed the most versus last month?",
+    "intent": "biggest_change"
+  },
+  {
+    "q": "Which bills are coming up?",
+    "intent": "upcoming_bills"
+  },
+  {
+    "q": "What bills do I have soon?",
+    "intent": "upcoming_bills"
+  },
+  {
+    "q": "How am I doing on my savings goal?",
+    "intent": "goal_progress"
+  },
+  {
+    "q": "Where does my income come from?",
+    "intent": "income_sources"
+  },
+  {
+    "q": "What are my income sources?",
+    "intent": "income_sources"
+  },
+  {
+    "q": "What is my average transaction?",
+    "intent": "average_transaction"
+  },
+  {
+    "q": "How much do I spend on average per month?",
+    "intent": "average_spend"
+  },
+  {
+    "q": "How much do I spend per day?",
+    "intent": "spending_per_day"
+  },
+  {
+    "q": "Compare my spending to the previous period",
+    "intent": "compare_spending"
+  },
+  {
+    "q": "Am I spending more than before?",
+    "intent": "compare_spending"
+  },
+  {
+    "q": "List my accounts",
+    "intent": "account_list"
+  },
+  {
+    "q": "Show me my accounts",
+    "intent": "account_list"
+  },
+  {
+    "q": "What is my balance?",
+    "intent": "account_balance"
+  },
+  {
+    "q": "How long until I reach my savings goal?",
+    "intent": "time_to_goal"
+  },
+  {
+    "q": "How much did I spend on groceries last month?",
+    "intent": "spend_by_category",
+    "entity": "Groceries",
+    "period": "last_month"
+  },
+  {
+    "q": "What did I spend on groceries this month?",
+    "intent": "spend_by_category",
+    "entity": "Groceries"
+  },
+  {
+    "q": "How much did I spend on transport?",
+    "intent": "spend_by_category",
+    "entity": "Transport"
+  },
+  {
+    "q": "How much went to rent this month?",
+    "intent": "spend_by_category",
+    "entity": "Rent"
+  },
+  {
+    "q": "How much did I spend on restaurants?",
+    "intent": "spend_by_category",
+    "entity": "Restaurants"
+  },
+  {
+    "q": "How much did I spend on energy this year?",
+    "intent": "spend_by_category",
+    "entity": "Energy",
+    "period": "this_year"
+  },
+  {
+    "q": "How much did I spend on grocaries last month?",
+    "intent": "spend_by_category",
+    "entity": "Groceries",
+    "period": "last_month"
+  },
+  {
+    "q": "How much have I spent at Netflix?",
+    "intent": "spend_at_merchant",
+    "entity": "Netflix"
+  },
+  {
+    "q": "How much did I spend at Albert Heijn?",
+    "intent": "spend_at_merchant",
+    "entity": "Albert Heijn"
+  },
+  {
+    "q": "How much have I paid Shell?",
+    "intent": "spend_at_merchant",
+    "entity": "Shell"
+  },
+  {
+    "q": "How much does my rent cost?",
+    "intent": "recurring_cost",
+    "entity": "Rent"
+  },
+  {
+    "q": "When did I last pay Netflix?",
+    "intent": "last_payment"
+  },
+  {
+    "q": "How much budget is left for Groceries?",
+    "intent": "remaining_budget",
+    "entity": "Groceries"
+  },
+  {
+    "q": "How often did I pay Shell?",
+    "intent": "payment_frequency"
+  },
+  {
+    "q": "What share of my spending is Groceries?",
+    "intent": "category_share",
+    "entity": "Groceries"
+  },
+  {
+    "q": "What is the biggest merchant in Groceries?",
+    "intent": "largest_merchant_in_category",
+    "entity": "Groceries"
+  },
+  {
+    "q": "What did I make this month?",
+    "intent": "income_total"
+  },
+  {
+    "q": "What are my total expenses this month?",
+    "intent": "expense_total"
+  },
+  {
+    "q": "Who do I pay the most?",
+    "intent": "top_merchants"
+  },
+  {
+    "q": "What's my forecast for this month?",
+    "intent": "forecast_month"
+  },
+  {
+    "q": "What's left to spend this month?",
+    "intent": "safe_to_spend"
+  },
+  {
+    "q": "What's my cash flow this month?",
+    "intent": "cashflow"
+  },
+  {
+    "q": "What was my largest deposit last month?",
+    "intent": "biggest_income",
+    "period": "last_month"
+  },
+  {
+    "q": "What do I spend each month on average?",
+    "intent": "average_spend"
+  },
+  {
+    "q": "How is my spending trending versus before?",
+    "intent": "compare_spending"
+  },
+  {
+    "q": "Hello there!",
+    "intent": null
+  },
+  {
+    "q": "Thanks for your help",
+    "intent": null
+  },
+  {
+    "q": "What's the weather like today?",
+    "intent": null
+  },
+  {
+    "q": "Tell me a joke",
+    "intent": null
+  },
+  {
+    "q": "asdfghjkl qwerty",
+    "intent": null
+  },
+  {
+    "q": "What is the meaning of life?",
+    "intent": null
+  },
+  {
+    "q": "Can you help me?",
+    "intent": null
+  },
+  {
+    "q": "When did I last pay Shell?",
+    "intent": "last_payment"
+  },
+  {
+    "q": "How often do I pay Netflix?",
+    "intent": "payment_frequency"
+  },
+  {
+    "q": "What percentage of my spending is Rent?",
+    "intent": "category_share",
+    "entity": "Rent"
+  },
+  {
+    "q": "How much of my spending goes to Groceries?",
+    "intent": "category_share",
+    "entity": "Groceries"
+  },
+  {
+    "q": "How much budget do I have left for Groceries?",
+    "intent": "remaining_budget",
+    "entity": "Groceries"
+  },
+  {
+    "q": "How much did I spend on transport this quarter?",
+    "intent": "spend_by_category",
+    "entity": "Transport",
+    "from": "2026-04-01",
+    "to": "2026-06-20"
+  },
+  {
+    "q": "How much did I spend on restaurants last quarter?",
+    "intent": "spend_by_category",
+    "entity": "Restaurants",
+    "from": "2026-01-01",
+    "to": "2026-03-31"
+  },
+  {
+    "q": "How much did I spend on groceries in the last 30 days?",
+    "intent": "spend_by_category",
+    "entity": "Groceries",
+    "days": 30
+  },
+  {
+    "q": "What's the biggest shop in Restaurants?",
+    "intent": "largest_merchant_in_category",
+    "entity": "Restaurants"
+  },
+  {
+    "q": "How much did I spend this week?",
+    "intent": "expense_total",
+    "period": "this_week"
+  },
+  {
+    "q": "What did I earn last week?",
+    "intent": "income_total",
+    "period": "last_week"
+  },
+  {
+    "q": "How much did I spend yesterday?",
+    "intent": "expense_total",
+    "period": "yesterday"
+  },
+  {
+    "q": "What did I spend in March?",
+    "intent": "expense_total",
+    "from": "2026-03-01",
+    "to": "2026-03-31"
+  },
+  {
+    "q": "Good evening",
+    "intent": null
+  },
+  {
+    "q": "ok",
+    "intent": null
+  },
+  {
+    "q": "How much did I spend on groceries this month?",
+    "intent": "spend_by_category",
+    "entity": "Groceries",
+    "period": "this_month"
+  },
+  {
+    "q": "What did I spend on transport last month?",
+    "intent": "spend_by_category",
+    "entity": "Transport",
+    "period": "last_month"
+  },
+  {
+    "q": "How much went to restaurants this year?",
+    "intent": "spend_by_category",
+    "entity": "Restaurants",
+    "period": "this_year"
+  },
+  {
+    "q": "Total energy spending last year",
+    "intent": "spend_by_category",
+    "entity": "Energy",
+    "period": "last_year"
+  },
+  {
+    "q": "How much have I paid in rent this month?",
+    "intent": "spend_by_category",
+    "entity": "Rent",
+    "period": "this_month"
+  },
+  {
+    "q": "What's my grocery spend over the last 3 months?",
+    "intent": "spend_by_category",
+    "period": "last_3_months"
+  },
+  {
+    "q": "How much did I drop on eating out last week?",
+    "intent": "spend_by_category",
+    "entity": "Restaurants",
+    "period": "last_week"
+  },
+  {
+    "q": "Show me transport costs this week",
+    "intent": "spend_by_category",
+    "entity": "Transport",
+    "period": "this_week"
+  },
+  {
+    "q": "How much on groceries today?",
+    "intent": "spend_by_category",
+    "entity": "Groceries",
+    "period": "today"
+  },
+  {
+    "q": "What did I spend on energy bills last month?",
+    "intent": "spend_by_category",
+    "entity": "Energy",
+    "period": "last_month"
+  },
+  {
+    "q": "Groceries spending in the last 30 days",
+    "intent": "spend_by_category",
+    "entity": "Groceries",
+    "days": 30
+  },
+  {
+    "q": "What was my rent expense last year?",
+    "intent": "spend_by_category",
+    "entity": "Rent",
+    "period": "last_year"
+  },
+  {
+    "q": "How much did I spend at restaurants yesterday?",
+    "intent": "spend_by_category",
+    "entity": "Restaurants",
+    "period": "yesterday"
+  },
+  {
+    "q": "Tell me my total grocery bill for last month",
+    "intent": "spend_by_category",
+    "period": "last_month"
+  },
+  {
+    "q": "How much am I spending on energy this year?",
+    "intent": "spend_by_category",
+    "entity": "Energy",
+    "period": "this_year"
+  },
+  {
+    "q": "What's my spend on transport this month?",
+    "intent": "spend_by_category",
+    "entity": "Transport",
+    "period": "this_month"
+  },
+  {
+    "q": "How much did I fork out for restaurants this week?",
+    "intent": "spend_by_category",
+    "entity": "Restaurants",
+    "period": "this_week"
+  },
+  {
+    "q": "Total I paid for rent over the last 3 months",
+    "intent": "spend_by_category",
+    "entity": "Rent",
+    "period": "last_3_months"
+  },
+  {
+    "q": "How much went on groceries last week?",
+    "intent": "spend_by_category",
+    "entity": "Groceries",
+    "period": "last_week"
+  },
+  {
+    "q": "My restaurant spending last month please",
+    "intent": "spend_by_category",
+    "entity": "Restaurants",
+    "period": "last_month"
+  },
+  {
+    "q": "How much did groceries set me back this year?",
+    "intent": "spend_by_category",
+    "entity": "Groceries",
+    "period": "this_year"
+  },
+  {
+    "q": "What's the total rent I've paid this year?",
+    "intent": "spend_by_category",
+    "entity": "Rent",
+    "period": "this_year"
+  },
+  {
+    "q": "How much on energy over the last two weeks?",
+    "intent": "spend_by_category",
+    "entity": "Energy"
+  },
+  {
+    "q": "Spend on transport last year",
+    "intent": "spend_by_category",
+    "entity": "Transport",
+    "period": "last_year"
+  },
+  {
+    "q": "How much income did I make this month?",
+    "intent": "income_total",
+    "period": "this_month"
+  },
+  {
+    "q": "What was my total income last month?",
+    "intent": "income_total",
+    "period": "last_month"
+  },
+  {
+    "q": "How much money came in this year?",
+    "intent": "income_total",
+    "period": "this_year"
+  },
+  {
+    "q": "Total earnings over the last 3 months?",
+    "intent": "income_total",
+    "period": "last_3_months"
+  },
+  {
+    "q": "How much did I earn last year?",
+    "intent": "income_total",
+    "period": "last_year"
+  },
+  {
+    "q": "What's my income this week?",
+    "intent": "income_total",
+    "period": "this_week"
+  },
+  {
+    "q": "How much did I bring in over the last 90 days?",
+    "intent": "income_total",
+    "period": "custom",
+    "days": 90
+  },
+  {
+    "q": "Show me my total income in May",
+    "intent": "income_total",
+    "period": "custom"
+  },
+  {
+    "q": "What are my main sources of income?",
+    "intent": "income_sources"
+  },
+  {
+    "q": "Break down my income by source this year",
+    "intent": "income_sources",
+    "period": "this_year"
+  },
+  {
+    "q": "Who pays me the most?",
+    "intent": "income_sources"
+  },
+  {
+    "q": "What was my biggest deposit?",
+    "intent": "biggest_income"
+  },
+  {
+    "q": "What's the largest amount of money I received this month?",
+    "intent": "biggest_income",
+    "period": "this_month"
+  },
+  {
+    "q": "Show me my biggest paycheck this year",
+    "intent": "biggest_income",
+    "period": "this_year"
+  },
+  {
+    "q": "What was the single largest payment into my account last month?",
+    "intent": "biggest_income",
+    "period": "last_month"
+  },
+  {
+    "q": "Find my biggest incoming transaction",
+    "intent": "biggest_income"
+  },
+  {
+    "q": "What's my take-home for last month?",
+    "intent": "income_total",
+    "period": "last_month"
+  },
+  {
+    "q": "How much income did I receive yesterday?",
+    "intent": "income_total",
+    "period": "yesterday"
+  },
+  {
+    "q": "Total deposits over the last 7 days",
+    "intent": "income_total",
+    "period": "custom",
+    "days": 7
+  },
+  {
+    "q": "Which income source is the biggest contributor?",
+    "intent": "income_sources"
+  },
+  {
+    "q": "How much have I earned this week from all sources?",
+    "intent": "income_total",
+    "period": "this_week"
+  },
+  {
+    "q": "Did I make more money than I love my job?",
+    "intent": null
+  },
+  {
+    "q": "How am I doing on my budget this month?",
+    "intent": "budget_status",
+    "period": "this_month"
+  },
+  {
+    "q": "Show me my overall budget usage",
+    "intent": "budget_status"
+  },
+  {
+    "q": "Did I stay within budget last month?",
+    "intent": "budget_status",
+    "period": "last_month"
+  },
+  {
+    "q": "How much of my budget have I used so far?",
+    "intent": "budget_status",
+    "period": "this_month"
+  },
+  {
+    "q": "What's left in my groceries budget?",
+    "intent": "remaining_budget",
+    "entity": "Groceries",
+    "period": "this_month"
+  },
+  {
+    "q": "How much do I still have to spend on Restaurants this month?",
+    "intent": "remaining_budget",
+    "entity": "Restaurants",
+    "period": "this_month"
+  },
+  {
+    "q": "How much room is left in my Energy budget?",
+    "intent": "remaining_budget",
+    "entity": "Energy",
+    "period": "this_month"
+  },
+  {
+    "q": "Remaining budget for Rent",
+    "intent": "remaining_budget",
+    "entity": "Rent",
+    "period": "this_month"
+  },
+  {
+    "q": "How much budget do I have left for groceries before the month ends?",
+    "intent": "remaining_budget",
+    "entity": "Groceries",
+    "period": "this_month"
+  },
+  {
+    "q": "How close am I to my savings goal?",
+    "intent": "goal_progress"
+  },
+  {
+    "q": "What's my progress toward my savings target?",
+    "intent": "goal_progress"
+  },
+  {
+    "q": "Show me how much of my goal I've reached",
+    "intent": "goal_progress"
+  },
+  {
+    "q": "What percentage of my savings goal have I completed?",
+    "intent": "goal_progress"
+  },
+  {
+    "q": "When will I reach my savings goal?",
+    "intent": "time_to_goal"
+  },
+  {
+    "q": "How long until I hit my savings target?",
+    "intent": "time_to_goal"
+  },
+  {
+    "q": "How many months until I reach my goal at this rate?",
+    "intent": "time_to_goal"
+  },
+  {
+    "q": "When am I going to be done saving up?",
+    "intent": "time_to_goal"
+  },
+  {
+    "q": "Estimate the time left to reach my savings goal",
+    "intent": "time_to_goal"
+  },
+  {
+    "q": "Which categories have I blown past their budget?",
+    "intent": "budget_status",
+    "period": "this_month"
+  },
+  {
+    "q": "Will I reach my goal before next year?",
+    "intent": "time_to_goal"
+  },
+  {
+    "q": "Tell me my budget standing for the year",
+    "intent": "budget_status"
+  },
+  {
+    "q": "What's my savings goal completion right now?",
+    "intent": "goal_progress"
+  },
+  {
+    "q": "What's my total subscription cost?",
+    "intent": "subscriptions_total"
+  },
+  {
+    "q": "Add up all my recurring payments for last month",
+    "intent": "recurring_cost",
+    "period": "last_month"
+  },
+  {
+    "q": "What do all my subscriptions add up to this year?",
+    "intent": "subscriptions_total",
+    "period": "this_year"
+  },
+  {
+    "q": "What's my most expensive subscription?",
+    "intent": "biggest_subscription"
+  },
+  {
+    "q": "Which subscription costs me the most?",
+    "intent": "biggest_subscription"
+  },
+  {
+    "q": "Show me the priciest recurring charge I have",
+    "intent": "biggest_subscription"
+  },
+  {
+    "q": "What's the biggest monthly subscription on my account?",
+    "intent": "biggest_subscription"
+  },
+  {
+    "q": "Count my active recurring payments",
+    "intent": "recurring_expense_count"
+  },
+  {
+    "q": "How many recurring services am I paying for right now?",
+    "intent": "recurring_expense_count"
+  },
+  {
+    "q": "Number of subscriptions I'm signed up to?",
+    "intent": "recurring_count"
+  },
+  {
+    "q": "How many recurring payments do I have?",
+    "intent": "recurring_expense_count"
+  },
+  {
+    "q": "What does my Netflix subscription cost me?",
+    "intent": "recurring_cost",
+    "entity": "Netflix"
+  },
+  {
+    "q": "Which of my recurring charges is the largest?",
+    "intent": "biggest_subscription"
+  },
+  {
+    "q": "Should I cancel Netflix?",
+    "intent": null
+  },
+  {
+    "q": "What's the average price of a Spotify subscription these days?",
+    "intent": null
+  },
+  {
+    "q": "What's my net worth right now?",
+    "intent": "net_worth"
+  },
+  {
+    "q": "How much am I worth in total?",
+    "intent": "net_worth"
+  },
+  {
+    "q": "Show me my current net worth",
+    "intent": "net_worth"
+  },
+  {
+    "q": "What is my total wealth at the moment?",
+    "intent": "net_worth"
+  },
+  {
+    "q": "How has my net worth changed over the past year?",
+    "intent": "net_worth_trend"
+  },
+  {
+    "q": "Is my net worth going up or down?",
+    "intent": "net_worth_trend"
+  },
+  {
+    "q": "Plot how my net worth has moved over time",
+    "intent": "net_worth_trend"
+  },
+  {
+    "q": "Did my net worth grow last month?",
+    "intent": "net_worth_trend",
+    "period": "last_month"
+  },
+  {
+    "q": "Show the trend of my total wealth over the last 3 months",
+    "intent": "net_worth_trend",
+    "period": "last_3_months"
+  },
+  {
+    "q": "How much did my net worth change over the last 90 days?",
+    "intent": "net_worth_trend",
+    "period": "custom",
+    "days": 90
+  },
+  {
+    "q": "What's the balance on my Main account?",
+    "intent": "account_balance"
+  },
+  {
+    "q": "How much money is in Main right now?",
+    "intent": "account_balance",
+    "entity": "Main"
+  },
+  {
+    "q": "Check the balance of the Main account for me",
+    "intent": "account_balance"
+  },
+  {
+    "q": "List all my accounts",
+    "intent": "account_list"
+  },
+  {
+    "q": "Which bank accounts do I have?",
+    "intent": "account_list"
+  },
+  {
+    "q": "Show me every account I've connected",
+    "intent": "account_list"
+  },
+  {
+    "q": "What accounts are linked here?",
+    "intent": "account_list"
+  },
+  {
+    "q": "How many accounts do I have set up?",
+    "intent": "account_list"
+  },
+  {
+    "q": "What was my net worth a week ago compared to now?",
+    "intent": "net_worth_trend"
+  },
+  {
+    "q": "Tell me the total value of all my holdings today",
+    "intent": "net_worth"
+  },
+  {
+    "q": "What's the current amount in Main?",
+    "intent": "account_balance",
+    "entity": "Main"
+  },
+  {
+    "q": "Roughly how much is everything I own worth?",
+    "intent": "net_worth"
+  },
+  {
+    "q": "Show my net worth progression month by month",
+    "intent": "net_worth_trend"
+  },
+  {
+    "q": "How does my spending this month compare to last month?",
+    "intent": "compare_spending"
+  },
+  {
+    "q": "Am I spending more or less than the previous month?",
+    "intent": "compare_spending"
+  },
+  {
+    "q": "Which category changed the most compared to last month?",
+    "intent": "biggest_change",
+    "period": "last_month"
+  },
+  {
+    "q": "Did I overspend compared to the month before?",
+    "intent": "compare_spending",
+    "period": "this_month"
+  },
+  {
+    "q": "Where did my spending jump the most since last month?",
+    "intent": "biggest_change",
+    "period": "last_month"
+  },
+  {
+    "q": "How has my net worth changed over time?",
+    "intent": "net_worth_trend"
+  },
+  {
+    "q": "Is my net worth trending up or down?",
+    "intent": "net_worth_trend"
+  },
+  {
+    "q": "Show me how my net worth has moved over the past year.",
+    "intent": "net_worth_trend"
+  },
+  {
+    "q": "Compare this month's expenses to the last one.",
+    "intent": "compare_spending"
+  },
+  {
+    "q": "What category had the biggest increase versus last month?",
+    "intent": "biggest_change",
+    "period": "last_month"
+  },
+  {
+    "q": "How much more did I spend this month than last?",
+    "intent": "compare_spending"
+  },
+  {
+    "q": "Which spending category dropped the most since last month?",
+    "intent": "biggest_change",
+    "period": "last_month"
+  },
+  {
+    "q": "Did I save more this month than last month?",
+    "intent": "compare_spending"
+  },
+  {
+    "q": "Is my net worth higher now than a few months ago?",
+    "intent": "net_worth_trend"
+  },
+  {
+    "q": "Which expense category grew the fastest lately?",
+    "intent": "biggest_change"
+  },
+  {
+    "q": "What changed the most in my budget this month?",
+    "intent": "biggest_change"
+  },
+  {
+    "q": "Has my net worth gone up over the last 30 days?",
+    "intent": "net_worth_trend",
+    "period": "custom",
+    "days": 30
+  },
+  {
+    "q": "Compared to last week, am I spending more?",
+    "intent": "compare_spending"
+  },
+  {
+    "q": "Is the weather going to change much next week?",
+    "intent": null
+  },
+  {
+    "q": "How are things going?",
+    "intent": null
+  },
+  {
+    "q": "What's my total spending this week?",
+    "intent": "expense_total",
+    "period": "this_week"
+  },
+  {
+    "q": "How much did I spend last week?",
+    "intent": "expense_total",
+    "period": "last_week"
+  },
+  {
+    "q": "Total income for this month so far?",
+    "intent": "income_total",
+    "period": "this_month"
+  },
+  {
+    "q": "How much money came in last month?",
+    "intent": "income_total",
+    "period": "last_month"
+  },
+  {
+    "q": "How much went to Restaurants last month?",
+    "intent": "spend_by_category",
+    "entity": "Restaurants",
+    "period": "last_month"
+  },
+  {
+    "q": "Total spending over the last 3 months?",
+    "intent": "expense_total",
+    "period": "last_3_months"
+  },
+  {
+    "q": "What did I earn this year?",
+    "intent": "income_total",
+    "period": "this_year"
+  },
+  {
+    "q": "How much did I spend last year?",
+    "intent": "expense_total",
+    "period": "last_year"
+  },
+  {
+    "q": "How much have I spent in the last 30 days?",
+    "intent": "expense_total",
+    "period": "custom",
+    "days": 30
+  },
+  {
+    "q": "What did I spend in the past 7 days?",
+    "intent": "expense_total",
+    "period": "custom",
+    "days": 7
+  },
+  {
+    "q": "How much on Transport in the last 90 days?",
+    "intent": "spend_by_category",
+    "entity": "Transport",
+    "period": "custom",
+    "days": 90
+  },
+  {
+    "q": "What was my spending in March?",
+    "intent": "expense_total",
+    "period": "custom"
+  },
+  {
+    "q": "How much did I spend on Energy in January?",
+    "intent": "spend_by_category",
+    "entity": "Energy",
+    "period": "custom"
+  },
+  {
+    "q": "What's my income this quarter?",
+    "intent": "income_total",
+    "period": "custom"
+  },
+  {
+    "q": "How much have I earned year to date?",
+    "intent": "income_total",
+    "period": "this_year"
+  },
+  {
+    "q": "What did I spend on Rent last month?",
+    "intent": "spend_by_category",
+    "entity": "Rent",
+    "period": "last_month"
+  },
+  {
+    "q": "How much did I spend today?",
+    "intent": "expense_total",
+    "period": "today"
+  },
+  {
+    "q": "Total expenses for last week please",
+    "intent": "expense_total",
+    "period": "last_week"
+  },
+  {
+    "q": "How much did I spend over the past two weeks?",
+    "intent": "expense_total"
+  },
+  {
+    "q": "What was my income last year?",
+    "intent": "income_total",
+    "period": "last_year"
+  },
+  {
+    "q": "How much on Restaurants in the last 60 days?",
+    "intent": "spend_by_category",
+    "entity": "Restaurants",
+    "period": "custom",
+    "days": 60
+  },
+  {
+    "q": "What did I spend in Q1?",
+    "intent": "expense_total"
+  },
+  {
+    "q": "How much did I spend on Groceries in the last 3 months?",
+    "intent": "spend_by_category",
+    "entity": "Groceries",
+    "period": "last_3_months"
+  },
+  {
+    "q": "Total spend in December?",
+    "intent": "expense_total",
+    "period": "custom"
+  },
+  {
+    "q": "How much did I spend at Albert Heijn this month?",
+    "intent": "spend_at_merchant",
+    "entity": "Albert Heijn",
+    "period": "this_month"
+  },
+  {
+    "q": "What did I pay Shell last month?",
+    "intent": "spend_at_merchant",
+    "entity": "Shell",
+    "period": "last_month"
+  },
+  {
+    "q": "Total spent at Netflix this year",
+    "intent": "spend_at_merchant",
+    "entity": "Netflix",
+    "period": "this_year"
+  },
+  {
+    "q": "How much money has gone to Albert Heijn in the last 3 months?",
+    "intent": "spend_at_merchant",
+    "entity": "Albert Heijn",
+    "period": "last_3_months"
+  },
+  {
+    "q": "How much have I dropped at Shell so far?",
+    "intent": "spend_at_merchant",
+    "entity": "Shell"
+  },
+  {
+    "q": "What's my Netflix spend over the last 30 days?",
+    "intent": "spend_at_merchant",
+    "entity": "Netflix",
+    "period": "custom",
+    "days": 30
+  },
+  {
+    "q": "When did I last pay Albert Heijn?",
+    "intent": "last_payment",
+    "entity": "Albert Heijn"
+  },
+  {
+    "q": "What was my most recent payment to Shell?",
+    "intent": "last_payment",
+    "entity": "Shell"
+  },
+  {
+    "q": "Show me the last time Netflix charged me",
+    "intent": "last_payment",
+    "entity": "Netflix"
+  },
+  {
+    "q": "When was the last transaction with Albert Heijn?",
+    "intent": "last_payment",
+    "entity": "Albert Heijn"
+  },
+  {
+    "q": "When did I first pay Netflix?",
+    "intent": "first_payment",
+    "entity": "Netflix"
+  },
+  {
+    "q": "What was my very first payment to Shell?",
+    "intent": "first_payment",
+    "entity": "Shell"
+  },
+  {
+    "q": "When did I start paying Albert Heijn?",
+    "intent": "first_payment",
+    "entity": "Albert Heijn"
+  },
+  {
+    "q": "How frequently do I shop at Albert Heijn?",
+    "intent": "payment_frequency",
+    "entity": "Albert Heijn"
+  },
+  {
+    "q": "How many times a month do I fill up at Shell?",
+    "intent": "payment_frequency",
+    "entity": "Shell"
+  },
+  {
+    "q": "What's the frequency of my Netflix charges?",
+    "intent": "payment_frequency",
+    "entity": "Netflix"
+  },
+  {
+    "q": "Who's the biggest merchant in my Groceries category?",
+    "intent": "largest_merchant_in_category",
+    "entity": "Groceries"
+  },
+  {
+    "q": "Which shop do I spend the most on for Transport?",
+    "intent": "largest_merchant_in_category",
+    "entity": "Transport"
+  },
+  {
+    "q": "Top merchant within Restaurants",
+    "intent": "largest_merchant_in_category",
+    "entity": "Restaurants"
+  },
+  {
+    "q": "How much did I spend at Shell this week?",
+    "intent": "spend_at_merchant",
+    "entity": "Shell",
+    "period": "this_week"
+  },
+  {
+    "q": "How regularly does Albert Heijn show up on my statement?",
+    "intent": "payment_frequency",
+    "entity": "Albert Heijn"
+  },
+  {
+    "q": "Date of my latest Netflix payment",
+    "intent": "last_payment",
+    "entity": "Netflix"
+  },
+  {
+    "q": "How much have I given Albert Heijn today?",
+    "intent": "spend_at_merchant",
+    "entity": "Albert Heijn",
+    "period": "today"
+  },
+  {
+    "q": "How's my financial health looking?",
+    "intent": "financial_health"
+  },
+  {
+    "q": "Give me an overall health check on my finances",
+    "intent": "financial_health"
+  },
+  {
+    "q": "Am I in good financial shape right now?",
+    "intent": "financial_health"
+  },
+  {
+    "q": "What's my savings rate this month?",
+    "intent": "savings_rate",
+    "period": "this_month"
+  },
+  {
+    "q": "What percentage of my income am I actually saving?",
+    "intent": "savings_rate"
+  },
+  {
+    "q": "How much of last month's income did I manage to save?",
+    "intent": "savings_rate",
+    "period": "last_month"
+  },
+  {
+    "q": "How much can I safely spend right now?",
+    "intent": "safe_to_spend"
+  },
+  {
+    "q": "What's safe for me to spend before payday?",
+    "intent": "safe_to_spend"
+  },
+  {
+    "q": "Where could I cut back to save some money?",
+    "intent": "save_tips"
+  },
+  {
+    "q": "Any tips on how I can save more each month?",
+    "intent": "save_tips"
+  },
+  {
+    "q": "Give me a recap of my month",
+    "intent": "month_summary",
+    "period": "this_month"
+  },
+  {
+    "q": "Summarize how last month went financially",
+    "intent": "month_summary",
+    "period": "last_month"
+  },
+  {
+    "q": "How is this month going to end up?",
+    "intent": "forecast_month",
+    "period": "this_month"
+  },
+  {
+    "q": "Project where I'll land by month end",
+    "intent": "forecast_month"
+  },
+  {
+    "q": "What's my average monthly spending?",
+    "intent": "average_spend"
+  },
+  {
+    "q": "On average how much do I spend per month?",
+    "intent": "average_spend"
+  },
+  {
+    "q": "What's the typical size of one of my transactions?",
+    "intent": "average_transaction"
+  },
+  {
+    "q": "What's my average transaction amount?",
+    "intent": "average_transaction"
+  },
+  {
+    "q": "How much am I spending per day?",
+    "intent": "spending_per_day"
+  },
+  {
+    "q": "What's my daily spending this month?",
+    "intent": "spending_per_day",
+    "period": "this_month"
+  },
+  {
+    "q": "How many payments went out last week?",
+    "intent": "transaction_count",
+    "period": "last_week"
+  },
+  {
+    "q": "How many different merchants did I pay this month?",
+    "intent": "merchant_count",
+    "period": "this_month"
+  },
+  {
+    "q": "How many distinct shops have I paid this year?",
+    "intent": "merchant_count",
+    "period": "this_year"
+  },
+  {
+    "q": "What's the weather going to be like tomorrow?",
+    "intent": null
+  },
+  {
+    "q": "Hey there, how are you doing today?",
+    "intent": null
+  },
+  {
+    "q": "Can you help me with my taxes and stuff?",
+    "intent": null
+  },
+  {
+    "q": "how am I doing",
+    "intent": null
+  },
+  {
+    "q": "is that good?",
+    "intent": null
+  },
+  {
+    "q": "what should I do",
+    "intent": null
+  },
+  {
+    "q": "tell me about my money",
+    "intent": null
+  },
+  {
+    "q": "anything I should know?",
+    "intent": null
+  },
+  {
+    "q": "give me the numbers",
+    "intent": null
+  },
+  {
+    "q": "hey there",
+    "intent": null
+  },
+  {
+    "q": "thanks!",
+    "intent": null
+  },
+  {
+    "q": "what can you do",
+    "intent": null
+  },
+  {
+    "q": "show me everything",
+    "intent": null
+  },
+  {
+    "q": "and the rest?",
+    "intent": null
+  },
+  {
+    "q": "wait, what?",
+    "intent": null
+  },
+  {
+    "q": "asdf jkl;",
+    "intent": null
+  },
+  {
+    "q": "explain",
+    "intent": null
+  },
+  {
+    "q": "do the thing",
+    "intent": null
+  },
+  {
+    "q": "what's up with all this",
+    "intent": null
+  },
+  {
+    "q": "is everything fine",
+    "intent": null
+  },
+  {
+    "q": "tell me something interesting",
+    "intent": null
+  },
+  {
+    "q": "compared to what",
+    "intent": null
+  },
+  {
+    "q": "how much?",
+    "intent": null
+  },
+  {
+    "q": "why is it like that",
+    "intent": null
+  },
+  {
+    "q": "good morning",
+    "intent": null
+  },
+  {
+    "q": "Hey there, how's it going?",
+    "intent": null
+  },
+  {
+    "q": "What's the weather like in Amsterdam today?",
+    "intent": null
+  },
+  {
+    "q": "Can you write me a poem about my cat?",
+    "intent": null
+  },
+  {
+    "q": "Who won the football match last night?",
+    "intent": null
+  },
+  {
+    "q": "asdkfj qwponvc zzz",
+    "intent": null
+  },
+  {
+    "q": "What's the meaning of life?",
+    "intent": null
+  },
+  {
+    "q": "Should I buy Bitcoin or Ethereum?",
+    "intent": null
+  },
+  {
+    "q": "Thanks, you're awesome!",
+    "intent": null
+  },
+  {
+    "q": "What time is it right now?",
+    "intent": null
+  },
+  {
+    "q": "Can you book me a flight to Barcelona?",
+    "intent": null
+  },
+  {
+    "q": "How do I cook a perfect risotto?",
+    "intent": null
+  },
+  {
+    "q": "lol",
+    "intent": null
+  },
+  {
+    "q": "Are you a real person or a robot?",
+    "intent": null
+  },
+  {
+    "q": "What's the capital of Australia?",
+    "intent": null
+  },
+  {
+    "q": "Recommend a good Netflix series to watch tonight",
+    "intent": null
+  },
+  {
+    "q": "money",
+    "intent": null
+  },
+  {
+    "q": "Help me write an email to my landlord",
+    "intent": null
+  },
+  {
+    "q": "Do you think the stock market will crash this year?",
+    "intent": null
+  },
+  {
+    "q": "What's your favorite color?",
+    "intent": null
+  },
+  {
+    "q": "Translate 'good evening' into Japanese for me",
+    "intent": null
+  },
+  {
+    "q": "Why is the sky blue?",
+    "intent": null
+  },
+  {
+    "q": "Set a reminder to call mom tomorrow",
+    "intent": null
+  },
+  {
+    "q": "Sing me a song",
+    "intent": null
+  },
+  {
+    "q": "How tall is the Eiffel Tower?",
+    "intent": null
+  },
+  {
+    "q": "what's my total stack worth right now",
+    "intent": "net_worth"
+  },
+  {
+    "q": "how much am I worth all in",
+    "intent": "net_worth"
+  },
+  {
+    "q": "how much did I rake in last month",
+    "intent": "income_total",
+    "period": "last_month"
+  },
+  {
+    "q": "how much money came my way this month",
+    "intent": "income_total",
+    "period": "this_month"
+  },
+  {
+    "q": "what was left over after the bills last month",
+    "intent": "cashflow",
+    "period": "last_month"
+  },
+  {
+    "q": "how much did I manage to put aside this month",
+    "intent": "cashflow",
+    "period": "this_month"
+  },
+  {
+    "q": "what's my typical monthly outgoings",
+    "intent": "average_spend"
+  },
+  {
+    "q": "on a normal month how much do I blow through",
+    "intent": "average_spend"
+  },
+  {
+    "q": "how much do I drop at Albert Heijn",
+    "intent": "spend_at_merchant",
+    "entity": "Albert Heijn"
+  },
+  {
+    "q": "how much have I been feeding Shell at the pump",
+    "intent": "spend_at_merchant",
+    "entity": "Shell"
+  },
+  {
+    "q": "what's the damage on groceries this month",
+    "intent": "spend_by_category",
+    "entity": "Groceries",
+    "period": "this_month"
+  },
+  {
+    "q": "how much is eating out costing me",
+    "intent": "spend_by_category",
+    "entity": "Restaurants"
+  },
+  {
+    "q": "which shops are getting most of my money",
+    "intent": "top_merchants"
+  },
+  {
+    "q": "how am I doing financially overall",
+    "intent": "financial_health"
+  },
+  {
+    "q": "give me the lay of the land on my finances",
+    "intent": "financial_health"
+  },
+  {
+    "q": "Why was last month so expensive?",
+    "intent": "explain_period",
+    "period": "last_month"
+  },
+  {
+    "q": "What drove my spending last month?",
+    "intent": "explain_period",
+    "period": "last_month"
+  },
+  {
+    "q": "Why did I spend so much this month?",
+    "intent": "explain_period",
+    "period": "this_month"
+  },
+  {
+    "q": "Explain my spending last month",
+    "intent": "explain_period",
+    "period": "last_month"
+  },
+  {
+    "q": "What made my spending so high last month?",
+    "intent": "explain_period",
+    "period": "last_month"
+  },
+  {
+    "q": "What caused my spending to go up last month?",
+    "intent": "explain_period",
+    "period": "last_month"
+  },
+  {
+    "q": "Why did my expenses increase last month?",
+    "intent": "explain_period",
+    "period": "last_month"
+  }
+]

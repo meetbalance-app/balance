@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+# Say so when a commit lands on `main` that `origin/main` does not have.
+#
+# WHY THIS EXISTS (#592). An apply script ends with `git commit`. `main` accepts no direct push —
+# required checks, an empty bypass list — so the work has to reach the repository through a
+# branch and a pull request. Nothing said that. The maintainer ran the script, saw `committed:
+# <sha>`, and the commit sat on his machine until somebody measured it.
+#
+# Three times in one day (2026-08-30): two scripts in the morning left local main two ahead and it
+# surfaced only when something else needed pushing; one in the afternoon left it one ahead and
+# reached the remote solely as a side effect of a later branch being based on it — where the
+# rebase-merge rewrote it, leaving a stale duplicate on local main to clean up. That last one is
+# not a forgotten push any more, it is tidying work.
+#
+# A HOOK, NOT A LINE IN EACH SCRIPT. The mistake happens in the MAINTAINER's terminal, so no
+# `.claude/hooks/` guard can reach it — those see the assistant's commands. And a line printed by
+# each apply script is a habit: apply scripts are thrown away after use, so nothing accumulates for
+# the next author to copy. This fires for every commit on main in anybody's terminal, whoever wrote
+# the script.
+#
+# THE HONEST LIMIT, and it cannot be polished away: a clone that never ran `make hooks` has no hook
+# to warn it. That is the same class as the problem itself — a mechanism that exists but does not
+# run — and it is why `scripts/check_installed_hooks_match.py` covers this file too, so the copy
+# that IS installed can never quietly drift from this one.
+#
+# It never fails. A post-commit hook that exits non-zero looks like a broken commit, and the commit
+# has already happened by the time this runs.
+
+set -uo pipefail  # deliberately not -e
+
+branch="$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo '?')"
+[[ "$branch" == "main" ]] || exit 0
+
+# No fetch here: this must not put the network in the path of a commit. It compares against the
+# `origin/main` this clone already knows, which is exactly the ref the maintainer would look at.
+git rev-parse --verify --quiet origin/main >/dev/null 2>&1 || exit 0
+
+ahead="$(git rev-list --count origin/main..HEAD 2>/dev/null || echo 0)"
+[[ "$ahead" =~ ^[0-9]+$ ]] || exit 0
+(( ahead > 0 )) || exit 0
+
+plural=""
+(( ahead > 1 )) && plural="s"
+
+cat <<EOF
+
+  ┌──────────────────────────────────────────────────────────────────────────┐
+  │  main is ${ahead} commit${plural} ahead of origin/main.
+  └──────────────────────────────────────────────────────────────────────────┘
+
+  main takes no direct push — required checks, no bypass — so this work
+  reaches the repository through a branch and a pull request:
+
+      git switch -c <branch-name>
+      git push -u origin HEAD
+      gh pr create
+
+  Nothing else will remind you: the commit is on this machine only.
+
+EOF
+
+exit 0

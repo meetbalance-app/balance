@@ -1,0 +1,32 @@
+[Unit]
+Description=Balance: renew the dashboard's certificate before it runs out
+Documentation=https://github.com/meetbalance-app/balance/blob/main/docs/self-hosting/expose.md
+# Only where install.sh made the installation's own certificate authority (#1764); a box with local
+# TLS switched off has none, and this unit then does nothing.
+ConditionPathExists=/etc/balance/tls/ca.key
+
+[Service]
+Type=oneshot
+# ROOT, and from the root-owned copy install.sh put in /usr/local/sbin: the authority's key is
+# root's alone (0600), and a root job never runs a file the service user can rewrite. The
+# certificate is replaced 30 days before it runs out (it lives 397 days); the authority never is.
+# The frontend restarts while the dashboard's port serves one this authority replaced (#1997):
+# after a renewal, and on every later run a restart did not take.
+ExecStart=/usr/local/sbin/balance-local-tls renew --dir /etc/balance/tls --key-group balance-frontend --restart balance-frontend.service --served 127.0.0.1:3000
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/etc/balance/tls
+ProtectHome=yes
+PrivateTmp=yes
+# Loopback only, where it reads the served certificate: a private network has a loopback of its own.
+IPAddressDeny=any
+IPAddressAllow=localhost
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=balance-tls-renew

@@ -1,0 +1,69 @@
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: check-merge-conflict
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+
+  # Entropy-aware secret scanning (complements scripts/scan_secret_patterns.py). Uses the
+  # repo-root .gitleaks.toml allowlist.
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.1
+    hooks:
+      - id: gitleaks
+
+  # `ruff-format` is deliberately ABSENT. Preflight is the authority on what this repo enforces,
+  # and it runs `ruff check` but never `ruff format` — so a pre-commit hook that formats would be
+  # a second authority enforcing something the gate does not. That is the same defect as a gate
+  # that silently skips, pointed the other way. Removed 2026-08-21; parity is gated by #491.
+  # The rev must equal the ruff that `backend/uv.lock` resolves — the one preflight executes, not
+  # the `ruff>=0.16.2` floor in pyproject.toml, which has not moved since February. It sat on
+  # v0.7.4 while the project ran 0.16.3, so the hook enforced UP038 — a rule newer ruff no longer
+  # has — and blocked a commit over four lines the project's own `ruff check` passes. A lint hook
+  # that disagrees with the gate trains people to reach for --no-verify.
+  #
+  # `check_precommit_parity.py` now fails on that difference, because it reopens by itself:
+  # Dependabot bumps the lock and has no idea this file exists. It reopened within the hour of
+  # #749 going green on 4 September 2026, which is how this line came to be rewritten.
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.5
+    hooks:
+      - id: ruff
+        args: [--fix]
+        # NOT the agent hooks — in THIS hook. The gate lints them since #1860: `/ruff.toml` no
+        # longer excludes `.claude/hooks/`, and the preflight's `repo: ruff outside backend/`
+        # stage and its CI step run `ruff check scripts .claude/hooks`, so the gate is the
+        # stricter of the two authorities and cannot pass what this hook would refuse. Widening
+        # this `--fix` hook to them is its own change: `scripts/check_file_hygiene.py` reads this
+        # exclusion too, and nine of those files carry a shebang without the executable bit.
+        # NOR THE RECORDS. `docs/records/` holds scripts that have already RUN and letters that
+        # have already been SENT (#685). Ruff's `--fix` rewrote 48 lines of them on the first
+        # commit that touched the directory — turning a record of what happened into a tidied
+        # paraphrase of it, which is the one property a record may not lose. Same reason the
+        # markdownlint config ignores the same directory.
+        exclude: ^(\.claude/hooks/|docs/records/)
+
+  - repo: local
+    hooks:
+      - id: gen-env-example
+        name: Sync backend/.env.example + docs/self-hosting/configuration.md with config.py
+        # `python3`, not `python`. Debian-family boxes ship no `python` alias, so this hook died
+        # with "Executable `python` not found" on every commit that touched config.py — silently,
+        # in the sense that it looked like the CHECK failing rather than the runner being absent.
+        # The preflight's own stage for the same script runs it through uv and was green throughout.
+        entry: python3 backend/scripts/gen_env_example.py
+        language: system
+        pass_filenames: false
+        files: ^(backend/(app/core/config\.py|app/services/settings_store\.py|\.env\.example|scripts/gen_env_example\.py)|docs/self-hosting/configuration\.md)$
+
+      - id: openapi-snapshot-check
+        name: Verify OpenAPI snapshot is up to date
+        entry: >-
+          bash -lc 'cd backend && ENABLE_BANKING_APP_ID=ci-openapi-dummy
+          SECRET_KEY=ci-openapi-secret-key-0123456789abcdef
+          ENVIRONMENT=development
+          uv run python scripts/export_openapi_snapshot.py --check'
+        language: system
+        pass_filenames: false
+        files: ^backend/(app/.*|scripts/export_openapi_snapshot\.py|openapi\.snapshot\.json)$

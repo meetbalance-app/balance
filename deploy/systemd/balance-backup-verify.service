@@ -1,0 +1,20 @@
+[Unit]
+Description=Balance — verify the latest auto-backup is restorable
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=balance
+Group=balance
+WorkingDirectory=/opt/balance
+ExecStart=/usr/bin/env bash /opt/balance/scripts/verify_latest_backup.sh
+# Matches the main app services (docs/rules/security.md): non-root 'balance' user. The
+# restore-drill report (backend/logs/restore_drill_<timestamp>.json, dir auto-created) and
+# its scratch work (a hidden folder beside the copy it drills, under backend/data/backups/auto/;
+# never /tmp, #2171) are both writable by 'balance' without needing root -- the auto-backup
+# files it reads there are themselves written by balance.service, already running as
+# this same user. Output goes to the journal:
+#   journalctl -u balance-backup-verify.service
+Nice=10
+# No uv here (#1364): the script runs the venv's Python, never `uv run`, so the cache directory the
+# unit used to give uv (#564) is gone with it. The service user stays home-less.

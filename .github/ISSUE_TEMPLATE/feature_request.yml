@@ -1,0 +1,33 @@
+name: Feature request
+description: Suggest an improvement or a new feature
+labels: ["type:enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Two things Balance is by design, so a request in the other direction will be closed
+        with a pointer here rather than built: it is **single-user and self-hosted** (one
+        household per instance, no tenants), and its bank link is **read-only** (PSD2 AIS —
+        it never initiates a payment).
+
+        Please check the open issues first; if one is close, comment there instead.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does this solve?
+      description: Describe the need or the use case — what you are trying to do, not the button you want.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Including what you do today, in Balance or elsewhere, to get by.
+    validations:
+      required: false

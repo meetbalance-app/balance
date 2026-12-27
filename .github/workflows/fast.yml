@@ -1,0 +1,322 @@
+name: Fast check
+
+# THE ONE CHECK A PULL REQUEST WAITS FOR (owner, 6 November 2026: "BALANCE TURBO MODE"). A normal
+# pull request is checked in at most five minutes by this one job, `fast check`; nothing heavy runs
+# per pull request any more. The full backend and frontend suites, the E2E run, the install test,
+# CodeQL, the audits, the fuzzers and the mutation runs moved to their weekly schedule and to
+# `workflow_dispatch` (their own files say when). The job NAME is load-bearing: it is the required
+# status check of the main ruleset.
+#
+# On a pull request and in the merge queue only, never again on the push to main: the queue's run
+# tested the very commit that lands there. The push to main runs main.yml, the one run a deploy that
+# follows the app's main waits for.
+#
+# The secret pattern scan and gitleaks over the change's commits (the whole history when the change's
+# base cannot be read), with the ruleset's own self-check, run in the job `secret scan` on GitHub's runner
+# (14 October 2026), also required. What `fast check` runs, in one job on the self-hosted runner (ci.yml's one `runs-on` expression; Dependabot,
+# forks and the merge queue fall back to ubuntu-24.04), with ci.yml's own commands, over the whole tree where that
+# fits in five minutes:
+# - backend, whole tree: ruff (backend, scripts, hooks), mypy, every module compiles, the app
+#   imports; a short fixed regression set;
+# - the tests of a critical area, only when the change touches it: billing and payments, auth and
+#   2FA, export, backup and restore;
+# - frontend, only when the change touches frontend/: Prettier and the type-check over the whole
+#   tree, ESLint over the changed files (the whole tree took 237 s alone on a slot, 5 November 2026;
+#   the whole tree when the base is unknown), and the production build, started in the background
+#   at the top of the job so it runs beside the backend steps;
+# - on a pull request, the body's checks (what it closes, and that it credits no tool).
+#
+# FAIL-CLOSED: a base that cannot be read runs every optional part. An `edited` pull request runs
+# everything again, not the body alone: a run of the body alone that cancelled the push's run would
+# report this check green without its tests.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, edited]
+  merge_group:
+
+permissions:
+  contents: read
+  # The body check reads the pull request's commits and every issue it names; it posts nothing.
+  pull-requests: read
+  issues: read
+
+concurrency:
+  group: fast-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  NEXT_TELEMETRY_DISABLED: "1"
+
+jobs:
+  fast:
+    # A draft runs nothing here; `ready_for_review` runs it once the draft is marked ready.
+    if: github.event.pull_request.draft != true
+    name: fast check
+    runs-on: ${{ vars.CI_SELF_HOSTED == 'on' && github.event_name != 'merge_group' && ((github.actor == 'dependabot[bot]' || startsWith(github.head_ref, 'dependabot/') || startsWith(github.ref_name, 'dependabot/') || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository)) && 'ubuntu-24.04' || fromJSON('["self-hosted","linux","x64","balance"]')) || 'ubuntu-24.04' }}
+    timeout-minutes: 8
+    steps:
+      - name: Harden the runner (audit egress)
+        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: audit
+      - name: Checkout (full history, for the change's commits)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      # The base the change is read from: a pull request's merge commit sits on its base (HEAD^1), a
+      # merge group names its base. One that does not resolve leaves the base empty, and an empty
+      # base runs every optional part.
+      - name: What the change touches
+        id: what
+        env:
+          MERGE_GROUP_BASE_SHA: ${{ github.event.merge_group.base_sha }}
+        run: |
+          set -euo pipefail
+          base=""
+          case "$GITHUB_EVENT_NAME" in
+            pull_request) base=$(git rev-parse --verify -q 'HEAD^1' || true) ;;
+            merge_group) base="$MERGE_GROUP_BASE_SHA" ;;
+          esac
+          if [ -n "$base" ] && ! git cat-file -e "${base}^{commit}" 2>/dev/null; then base=""; fi
+          changed="$RUNNER_TEMP/changed.txt"
+          if [ -n "$base" ]; then
+            git diff --name-only "$base" HEAD > "$changed"
+            all=false
+          else
+            : > "$changed"
+            all=true
+          fi
+          echo "base: ${base:-unknown (every optional part runs)}; $(wc -l < "$changed") changed file(s)"
+          touches() { [ "$all" = true ] || grep -Eq "$1" "$changed"; }
+          area() { if touches "$2"; then echo "$1=true"; else echo "$1=false"; fi >> "$GITHUB_OUTPUT"; }
+          echo "base=$base" >> "$GITHUB_OUTPUT"
+          echo "all=$all" >> "$GITHUB_OUTPUT"
+          area frontend '^frontend/'
+          area billing '(founding|waitlist|billing|payment|stripe)'
+          area auth '^backend/app/(api/deps\.py|api/v1/endpoints/auth\.py|core/(security|password_policy|pending_totp|session|totp|webauthn|step_up|recovery)[^/]*\.py|services/(session|webauthn|totp|auth|recovery|step_up)[^/]*\.py)|^backend/scripts/reset_2fa\.py|2fa|totp|webauthn'
+          area backup '(export|backup|restore|erase|crypto_service|key_rotation)'
+
+      # FRONTEND, IN THE BACKGROUND, beside every step below; the last step waits for it and fails
+      # the job on its exit code. One ESLint thread on a slot (ci.yml's frontend-static says why).
+      - name: Setup Node
+        if: steps.what.outputs.frontend == 'true'
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: "Frontend: start format and type-check, lint of the change and build"
+        if: steps.what.outputs.frontend == 'true'
+        env:
+          ALL: ${{ steps.what.outputs.all }}
+          ESLINT_CONCURRENCY: ${{ runner.environment == 'self-hosted' && 'off' || '' }}
+        run: |
+          set -euo pipefail
+          lane() {
+            set -euo pipefail
+            cd frontend
+            npm ci --no-audit --no-fund
+            npm run format:check
+            npm run type-check
+            if [ "$ALL" = true ]; then
+              npm run lint
+            else
+              files=()
+              while read -r f; do
+                if [ -f "$f" ]; then files+=("$f"); fi
+              done < <(sed -n 's#^frontend/##p' "$RUNNER_TEMP/changed.txt" | grep -E '^(src|scripts)/.*\.(ts|tsx|js|mjs)$' || true)
+              if [ "${#files[@]}" -gt 0 ]; then
+                npx eslint --max-warnings=0 --concurrency="${ESLINT_CONCURRENCY:-auto}" -- "${files[@]}"
+              else
+                echo "no changed file ESLint reads"
+              fi
+            fi
+            npm run build
+          }
+          # The exit code lands in a file of its own only once the lane is done; the wait step reads it.
+          ( rc=0; (lane) > "$RUNNER_TEMP/frontend.log" 2>&1 || rc=$?; echo "$rc" > "$RUNNER_TEMP/frontend.rc.part"; mv "$RUNNER_TEMP/frontend.rc.part" "$RUNNER_TEMP/frontend.rc" ) &
+          echo "frontend lane started"
+
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+      - name: Install uv
+        run: pip install --require-hashes -r .github/requirements/uv.txt
+      - name: Install backend deps
+        run: |
+          cd backend
+          uv sync --frozen --extra dev
+      - name: "Backend: ruff (backend, scripts, hooks)"
+        run: |
+          cd backend
+          uv run --no-sync ruff check .
+          .venv/bin/ruff check ../scripts ../.claude/hooks
+      - name: "Backend: mypy"
+        run: |
+          cd backend
+          uv run --no-sync mypy app
+      - name: "Backend: every module compiles and the app imports"
+        env:
+          ENABLE_BANKING_APP_ID: ci-openapi-dummy
+          SECRET_KEY: ci-openapi-secret-key-0123456789abcdef
+          ENVIRONMENT: development
+        run: |
+          cd backend
+          uv run --no-sync python -m compileall -q app scripts alembic
+          uv run --no-sync python -c "import app.main; assert app.main.app"
+
+      # A FIXED SHORT SET, about 15 s on the dev box: the app starts and answers, the settings it
+      # refuses, the rule engine, the money core and its aggregation, an import, cashflow and net
+      # worth, the guard of the self-hosted jobs and `.env.example` in step with the settings. Then each
+      # critical area's own files, only when the change touches that area, and the amount-sign gate's
+      # test when it touches frontend/ (it runs node, which only that case sets up; #2716: both reached
+      # main red, seen only by the weekly run). The whole suite runs in ci.yml's weekly run and on dispatch.
+      - name: "Backend: short regression set, and the critical areas the change touches"
+        env:
+          TMPDIR: ${{ runner.temp }}
+          BILLING: ${{ steps.what.outputs.billing }}
+          AUTH: ${{ steps.what.outputs.auth }}
+          BACKUP: ${{ steps.what.outputs.backup }}
+          FRONTEND: ${{ steps.what.outputs.frontend }}
+        run: |
+          set -euo pipefail
+          cd backend
+          tests=(
+            tests/test_health.py tests/test_config_validation.py tests/test_engine.py
+            tests/test_money_core.py tests/test_money_agg.py tests/test_import_no_duplicates.py
+            tests/test_cashflow_trace.py tests/test_net_worth_entries.py
+            tests/test_self_hosted_jobs_hold_no_secret.py tests/test_env_example_sync.py
+          )
+          if [ "$FRONTEND" = true ]; then
+            echo "frontend: touched"
+            tests+=(tests/test_amount_sign_gate.py)
+          fi
+          if [ "$BILLING" = true ]; then
+            echo "billing and payments: touched"
+            tests+=(tests/test_founding.py tests/test_waitlist.py tests/test_waitlist_security.py)
+          fi
+          if [ "$AUTH" = true ]; then
+            echo "auth and 2FA: touched"
+            tests+=(tests/test_auth_flow.py tests/test_login_security.py tests/test_session_expiry.py
+              tests/test_reset_2fa.py tests/test_step_up_covers_sensitive_acts.py
+              tests/test_recovery_codes_api.py tests/test_webauthn_service.py)
+          fi
+          if [ "$BACKUP" = true ]; then
+            echo "export, backup and restore: touched"
+            tests+=(tests/test_data_export.py tests/test_database_backup.py tests/test_backup_cipher.py
+              tests/test_encrypted_restore_is_bounded.py tests/test_restore_drill.py)
+          fi
+          uv run --no-sync pytest -q "${tests[@]}"
+
+      # THE BODY'S CHECKS live here alone since 8 November 2026 (pr-body.yml only repeated them):
+      # this workflow hears `edited` too, so a corrected body or title runs them again (#544: a check
+      # whose purpose is to make the author fix the body must hear the fix). The body names the issues
+      # it closes, or says it closes none and why: a closing keyword was in 7 of 25 merged pull
+      # requests, and two issues were built, merged and left open by that gap (#488, #432). `--pr`
+      # reads what the pull request touches too (its commits and added lines) and refuses an open
+      # issue it names without closing or explaining it (#758). And it credits no tool: the body is
+      # edited from a browser, out of every local hook's reach, and on 5 September 2026 twenty-two of
+      # them carried a generated-by footer. A merge group has no body; its pull request's was read.
+      # PR_AUTHOR: a generated body has nobody who could forget the line (EXEMPT_AUTHORS in the script).
+      # Each runs after a red step too, so one run reports the body beside the tests. Through the
+      # environment, never interpolated into the shell: a pull request's body and title are
+      # attacker-supplied text, and `${{ }}` inside a `run:` would execute whatever they contain.
+      - name: The body carries a Closes line
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/check_pr_closes_line.py --pr "$PR_NUMBER"
+      - name: The body credits no tool
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/check_no_ai_attribution.py --pr "$PR_NUMBER"
+
+      - name: "Frontend: wait for the lane"
+        if: ${{ !cancelled() && steps.what.outputs.frontend == 'true' }}
+        run: |
+          set -euo pipefail
+          until [ -f "$RUNNER_TEMP/frontend.rc" ]; do sleep 2; done
+          rc=$(cat "$RUNNER_TEMP/frontend.rc")
+          cat "$RUNNER_TEMP/frontend.log"
+          echo "frontend lane exit code: $rc"
+          test "$rc" = 0
+
+  secrets:
+    # GITHUB-HOSTED ON PURPOSE: a required security check (the owner and the security review,
+    # 14 October 2026). The runner's slots run as one user and keep their home and tools between
+    # jobs, so a job in another slot could change what this one runs and turn its verdict green.
+    # About one billed minute per change.
+    if: github.event.pull_request.draft != true
+    name: secret scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GITLEAKS_URL: https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
+      GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+    steps:
+      - name: Harden the runner (audit egress)
+        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: audit
+      - name: Checkout (full history, for the change's commits)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Secret pattern scan
+        run: python3 scripts/scan_secret_patterns.py
+
+      # The pinned gitleaks from the cache under .git, so an outage of the release host does not
+      # redden this check (#2707). Bounded (one minute: the job has five) and never fatal: a miss or
+      # a slow cache means a download, and scripts/pinned_tool.sh checks the sha256 of whatever it
+      # uses, cache entry or download.
+      - name: Note when the cache restore starts
+        run: echo "PINNED_RESTORE_START=$(date +%s)" >> "$GITHUB_ENV"
+      - name: Restore the pinned gitleaks from the cache
+        id: gitleaks-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        timeout-minutes: 1
+        continue-on-error: true
+        with:
+          path: .git/pinned-cache/${{ env.GITLEAKS_SHA256 }}
+          key: pinned-${{ env.GITLEAKS_SHA256 }}
+      - name: Install gitleaks (pinned, sha256-verified, into the job's own temp)
+        id: gitleaks-install
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/bin"
+          bash scripts/pinned_tool.sh "$GITLEAKS_URL" "$GITLEAKS_SHA256" "$RUNNER_TEMP/gitleaks.tar.gz"
+          tar -xz -C "$RUNNER_TEMP/bin" -f "$RUNNER_TEMP/gitleaks.tar.gz" gitleaks
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+      - name: Save the pinned gitleaks to the cache
+        if: steps.gitleaks-install.outputs.save == 'true' && steps.gitleaks-cache.outcome == 'success' && steps.gitleaks-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        timeout-minutes: 1
+        continue-on-error: true
+        with:
+          path: .git/pinned-cache/${{ env.GITLEAKS_SHA256 }}
+          key: pinned-${{ env.GITLEAKS_SHA256 }}
+      - name: "gitleaks: the change's commits"
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
+        run: |
+          set -euo pipefail
+          gitleaks version
+          if [ -n "$BASE" ]; then
+            gitleaks git . --redact --no-banner --verbose --log-opts="$BASE..HEAD"
+          else
+            gitleaks git . --redact --no-banner --verbose
+          fi
+      - name: "gitleaks catches every secret shape, and nothing else"
+        env:
+          TMPDIR: ${{ runner.temp }}
+        run: bash scripts/check_secret_shapes.sh

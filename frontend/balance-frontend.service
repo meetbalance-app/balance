@@ -1,0 +1,128 @@
+[Unit]
+Description=Balance Financial Dashboard Frontend
+Documentation=https://github.com/meetbalance-app/balance
+# After the backend (#1765): its start rewrites backend/.env.frontend, the file this unit loads, so
+# a restart of both hands this one the lines as they are now.
+After=network.target balance.service
+PartOf=balance.service
+
+[Service]
+Type=simple
+# A USER OF ITS OWN (#1765), not the backend's. This process serves the LAN and runs the PDF
+# renderer's Chromium; as `balance-frontend` it cannot open backend/.env (0600, the backend's) or
+# backend/data (0700), and InaccessiblePaths below removes both from its view as well.
+User=balance-frontend
+Group=balance-frontend
+WorkingDirectory=/opt/balance/frontend
+
+# NOTE: we deliberately do NOT `npm install` / `npm run build` on every start. The build is
+# memory-hungry and overlapping it with the running backend OOM-kills a 1GB host. The build
+# happens once per deploy (install.sh / apply_update.sh); `server.mjs` then serves the
+# prebuilt .next, so a bare restart is instant and low-RAM. Frontend code changes therefore
+# apply via install.sh / apply_update.sh (which build), not a bare `systemctl restart`.
+# Kill any stale demo frontend process that may be holding port 3001.
+ExecStartPre=-/usr/bin/fuser -k 3001/tcp
+# Ensure the Playwright Chromium browser AND its OS libraries are present for the
+# /render/report-pdf route (PDF report export). Non-blocking ("-" prefix). The browser directory
+# is the backend user's, filled by install.sh and apply_update.sh; from here this checks it and
+# reports, and installs only into a directory this user may write.
+ExecStartPre=-/opt/balance/scripts/install_pdf_renderer_deps.sh
+# Serve the prebuilt standalone Next.js server. The bind host comes from EXPOSE_HOST
+# (default 0.0.0.0 → reachable on the LAN); set EXPOSE_HOST=127.0.0.1 in backend/.env to
+# restrict the dashboard to loopback (e.g. when fronting it with your own reverse proxy) — the
+# backend copies that line into backend/.env.frontend at its next start.
+#
+# THE DEPLOYMENT BUNDLE, which is what the comment above has always claimed. Both routes produce
+# it: a source build packs it on every `npm run build`, and the prebuilt route unpacks it here. A
+# tree deployed from a release artefact has no `node_modules` at all, so the server in the tree
+# could not start there — and running the bundle in both cases keeps ONE runtime path rather than
+# a branch nobody exercises. The build runs before the units are installed, on install and on
+# update alike, so the bundle is in place before this line is ever read.
+ExecStart=/usr/bin/node .next/standalone/server.mjs
+
+Restart=on-failure
+RestartSec=5
+
+Environment=NODE_ENV=production
+Environment=NEXT_PUBLIC_API_URL=http://127.0.0.1:8000
+# READ AT RUNTIME, unlike NEXT_PUBLIC_API_URL, which Next inlines when the build runs. The
+# report-render route prefers this one, so a bundle built on another machine still reaches the
+# backend on THIS one.
+Environment=BACKEND_URL=http://127.0.0.1:8000
+Environment=DASHBOARD_PORT=3000
+Environment=EXPOSE_HOST=0.0.0.0
+Environment=PLAYWRIGHT_BROWSERS_PATH=/opt/balance/frontend/.playwright-browsers
+Environment=PATH=/usr/local/bin:/usr/bin:/bin
+# Bound glibc's per-thread malloc arenas — the measurement is in balance.service. This is the C
+# allocator underneath Node; V8's own heap is untouched.
+Environment=MALLOC_ARENA_MAX=2
+# V8 sizes both of its generations from the memory the box SHOWS, which on the deployment hosts is
+# 2-4 GB of container: the old space is allowed 1120 MB on a 2 GB box — more than half the machine
+# for a process whose heap has never been observed above 44 MB (29 MB used at rest, 38 MB after
+# rendering a page). The young generation is the one that costs at rest: capping a semi-space at
+# 2 MB took idle RSS from 110 MB to 105 MB, and the old-space cap took it to 107 MB — both measured
+# side by side against an unflagged server on the same build.
+#
+# 256 MB leaves roughly six times the largest heap measured. NOT measured: the heap during a PDF
+# export, where this process peaks at ~196 MB RSS (most of it native, outside the heap). If an
+# export ever dies with a heap out-of-memory, raise this in a drop-in rather than removing it —
+# /etc/systemd/system/balance-frontend.service.d/override.conf.
+# QUOTED, and that is load-bearing: `Environment=` splits on whitespace, so the unquoted form made
+# the second flag a separate assignment that systemd reported invalid and dropped.
+Environment="NODE_OPTIONS=--max-old-space-size=256 --max-semi-space-size=2"
+# The file server.mjs re-reads TRUSTED_PROXY_IPS from, so a save in Settings reaches the proxy
+# without a restart.
+Environment=BALANCE_FRONTEND_ENV_FILE=/opt/balance/backend/.env.frontend
+# NOT backend/.env (#1765), which holds SECRET_KEY, the VAPID private key and the assistant and
+# mail keys. This file holds the lines of it this service reads — the allowlist in
+# backend/app/core/frontend_env.py (API_TOKEN, EXPOSE_HOST, TRUSTED_PROXY_IPS, DEMO_INSTANCE, and
+# the paths TLS_CERT_FILE / TLS_KEY_FILE / TLS_CA_FILE of the dashboard's certificate, #1764) —
+# and the backend rewrites it at every start and after every save. Every name this unit sets is
+# recorded in scripts/check_systemd_hardening.py, which refuses any other.
+# Loaded AFTER the Environment= lines above so a user-set EXPOSE_HOST in backend/.env wins.
+EnvironmentFile=-/opt/balance/backend/.env.frontend
+
+# ── Sandboxing (see docs/rules/security.md) ─────────────────────────────────
+# NOTE: SystemCallFilter / RestrictNamespaces are intentionally omitted here — the PDF export
+# route launches a headless Chromium and those filters can break it. The high-value target is
+# the backend (bank data); the frontend still drops root and all capabilities, runs as its own
+# user, and cannot see the backend's secrets or data (below).
+# Files this service writes are its own alone (#1352): the ledger, its backups, attachments and
+# report archives were created 0644 — readable by every other account on the host — while the
+# docs lean on filesystem permissions to protect them.
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+RestrictRealtime=yes
+LockPersonality=yes
+# The backend's files are not in this unit's view at all (#1765): its .env, the ring of .env
+# copies and the data directory, whatever their modes; nor is the key of the installation's own
+# certificate authority (#1764) — this unit reads its certificate and key, never the authority's.
+# `-`: a path that is not there is skipped.
+InaccessiblePaths=-/opt/balance/backend/.env -/opt/balance/backend/.env-backups -/opt/balance/backend/data -/etc/balance/tls/ca.key
+# Other users' processes are not listed in this unit's /proc, the backend's among them.
+ProtectProc=invisible
+# Writable: the Next.js runtime cache and the Playwright browser directory.
+# `-` MEANS "IF IT EXISTS", and without it a prebuilt install never starts. Deployed from a
+# release artefact, frontend/.next holds only `standalone/` — nothing built here, so there is no
+# cache directory — and ProtectSystem=strict makes systemd refuse to set up the mount namespace
+# over a missing path. Every process in the unit then exits 226/NAMESPACE, ExecStartPre included,
+# so the failure names the sandbox rather than the thing that is missing. The bundle keeps its
+# own cache inside itself, so on that route this path is not wanted, only tolerated.
+ReadWritePaths=-/opt/balance/frontend/.next/cache /opt/balance/frontend/.playwright-browsers
+
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=balance-frontend
+
+[Install]
+WantedBy=balance.service

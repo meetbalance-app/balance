@@ -1,0 +1,270 @@
+[
+  {
+    "name": "Albert Heijn 1234 Amsterdam",
+    "amount": -34.21,
+    "expected": "cat_groceries"
+  },
+  {
+    "name": "Jumbo Supermarkt Tilburg",
+    "amount": -52.9,
+    "expected": "cat_groceries"
+  },
+  {
+    "name": "Lidl",
+    "amount": -18.4,
+    "expected": "cat_groceries"
+  },
+  {
+    "name": "Aldi",
+    "amount": -21.0,
+    "expected": "cat_groceries"
+  },
+  {
+    "name": "Picnic",
+    "amount": -61.15,
+    "expected": "cat_groceries"
+  },
+  {
+    "name": "Deliveroo",
+    "amount": -22.5,
+    "expected": "cat_dining"
+  },
+  {
+    "name": "Uber Eats",
+    "amount": -19.99,
+    "expected": "cat_dining"
+  },
+  {
+    "name": "Bolt Food Amsterdam",
+    "amount": -17.4,
+    "expected": "cat_dining"
+  },
+  {
+    "name": "Shell",
+    "amount": -71.2,
+    "expected": "cat_transport"
+  },
+  {
+    "name": "Swapfiets",
+    "amount": -18.0,
+    "expected": "cat_transport"
+  },
+  {
+    "name": "Netflix.com",
+    "amount": -13.99,
+    "expected": "cat_subscriptions"
+  },
+  {
+    "name": "Spotify",
+    "amount": -10.99,
+    "expected": "cat_subscriptions"
+  },
+  {
+    "name": "Onbekende Partij",
+    "description": "tankstation totaal",
+    "amount": -55.0,
+    "expected": "cat_transport"
+  },
+  {
+    "name": "Losse Betaling",
+    "description": "restaurant de kroon",
+    "amount": -46.0,
+    "expected": "cat_dining"
+  },
+  {
+    "name": "Diverse",
+    "description": "kapper knippen",
+    "amount": -25.0,
+    "expected": "cat_personal_care"
+  },
+  {
+    "name": "Betaling",
+    "description": "parkeren centrum",
+    "amount": -3.5,
+    "expected": "cat_transport"
+  },
+  {
+    "name": "Bakkerij De Vries",
+    "amount": -5.4,
+    "expected": "cat_groceries"
+  },
+  {
+    "name": "Slagerij Jansen",
+    "amount": -14.2,
+    "expected": "cat_groceries"
+  },
+  {
+    "name": "Slijterij De Kroon",
+    "amount": -21.5,
+    "expected": "cat_groceries"
+  },
+  {
+    "name": "Kapsalon Marieke",
+    "amount": -32.5,
+    "expected": "cat_personal_care"
+  },
+  {
+    "name": "Fysiotherapie Centrum",
+    "amount": -38.0,
+    "expected": "cat_health"
+  },
+  {
+    "name": "Dierenarts Noord",
+    "amount": -45.0,
+    "expected": "cat_pets"
+  },
+  {
+    "name": "Q8 Tankstation 4711",
+    "amount": -60.0,
+    "expected": "cat_transport"
+  },
+  {
+    "name": "Kinderopvang De Bron",
+    "amount": -800.0,
+    "expected": "cat_childcare"
+  },
+  {
+    "name": "C&A 101 VOORBEELDSTAD",
+    "amount": -39.99,
+    "expected": "cat_clothing"
+  },
+  {
+    "name": "PayPal (Europe) S.a r.l. et Cie, S.C.A.",
+    "description": "SEPA iDEAL",
+    "amount": -25.0,
+    "expected": "cat_uncategorized"
+  },
+  {
+    "name": "AAB RETAIL INZ TIKKIE",
+    "description": "SEPA iDEAL",
+    "amount": -12.5,
+    "expected": "cat_uncategorized"
+  },
+  {
+    "name": "Notaris Pieters",
+    "amount": 5000.0,
+    "expected": "cat_uncategorized",
+    "why": "Money in from a party nothing knows is the fallback's guess (Overige inkomsten), and the fallback sits outside the automatic cut of #1310: 58 % right on the DEV stick, 33 % on production. The row waits and the guess becomes the question's proposal."
+  },
+  {
+    "name": "VGZ Zorgverzekeraar",
+    "description": "premie september",
+    "amount": -140.0,
+    "expected": "cat_insurance"
+  },
+  {
+    "name": "VGZ Zorgverzekeraar",
+    "description": "declaratie fysiotherapie",
+    "amount": 38.0,
+    "expected": "cat_health"
+  },
+  {
+    "name": "Athlon Car Lease",
+    "amount": -450.0,
+    "expected": "cat_transport"
+  },
+  {
+    "name": "ABN AMRO Bank N.V.",
+    "description": "Debetrente rekening-courant",
+    "amount": -4.5,
+    "expected": "cat_loans"
+  },
+  {
+    "name": "GEA, Betaalpas",
+    "description": "GEA NR:1234 22.09.26/14.02 SCHIPHOL",
+    "amount": -100.0,
+    "expected": "cat_cash"
+  },
+  {
+    "name": "Vishandel De Zee",
+    "amount": -18.5,
+    "expected": "cat_groceries"
+  },
+  {
+    "name": "BEA, Betaalpas | Basisschool De Regenboog,PAS301 | NR:1",
+    "amount": -3.5,
+    "expected": "cat_dining"
+  },
+  {
+    "name": "Zalando Payments GmbH",
+    "description": "Retour bestelling 4412",
+    "amount": 39.99,
+    "expected": "cat_clothing"
+  },
+  {
+    "name": "Onbekende webshop",
+    "description": "Retour bestelling 998",
+    "amount": 24.95,
+    "expected": "cat_uncategorized"
+  },
+  {
+    "name": "Gall Gall 1001 VOORBEELDSTAD",
+    "description": "BEA, Betaalpas",
+    "amount": -23.45,
+    "expected": "cat_groceries"
+  },
+  {
+    "name": "GALL & GALL",
+    "description": "SEPA iDEAL",
+    "amount": -65.34,
+    "expected": "cat_groceries"
+  },
+  {
+    "name": "INFORMATIE BEHEER GROEP",
+    "description": "19.23.21.900",
+    "amount": -150.0,
+    "expected": "cat_loans"
+  },
+  {
+    "name": "Dienst Uitvoering Onderwijs",
+    "description": "studiefinanciering september",
+    "amount": 312.0,
+    "expected": "cat_income_other"
+  },
+  {
+    "name": "FLORIUS",
+    "description": "SEPA Overboeking",
+    "amount": 6500.0,
+    "expected": "cat_construction_deposit"
+  },
+  {
+    "name": "Florius Hypotheek B.V.",
+    "description": "SEPA Incasso algemeen doorlopend | hypotheek 12345",
+    "amount": -1200.0,
+    "expected": "cat_housing"
+  },
+  {
+    "name": "Vesteda",
+    "description": "terugbetaling servicekosten",
+    "amount": 120.0,
+    "expected": "cat_housing"
+  },
+  {
+    "name": "9456 ZP Kiosk",
+    "description": "BEA, Betaalpas",
+    "amount": -4.25,
+    "expected": "cat_dining"
+  },
+  {
+    "name": "Diverse",
+    "description": "kapper knippen",
+    "amount": -25.0,
+    "code": "POS NATIONAL",
+    "expected": "cat_personal_care",
+    "why": "A card payment at the terminal: the type-of-business word decides, and (description, POS NATIONAL) is inside the automatic cut of #1310, so the answer is filed."
+  },
+  {
+    "name": "Netflix.com",
+    "amount": -13.99,
+    "code": "SDD-CREDITOR",
+    "expected": "cat_subscriptions",
+    "why": "A direct debit from a party the shop list knows: (dictionary, SDD-CREDITOR) measured inside the cut, so the dictionary's answer is filed."
+  },
+  {
+    "name": "Picnic",
+    "amount": -61.15,
+    "code": "SEPA IDEAL TRANSFERS",
+    "expected": "cat_uncategorized",
+    "why": "The dictionary gives the same answer as the uncoded Picnic case above (Boodschappen), but paid by iDEAL: (dictionary, SEPA IDEAL TRANSFERS) is outside the cut, so the row waits in Uncategorized and the answer becomes the question's proposal."
+  }
+]

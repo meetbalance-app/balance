@@ -1,0 +1,125 @@
+# Suppressions without a reason: one line per suppression, its file and the suppression as written.
+#
+# NOT AN ALLOWLIST — a ratchet (#1371, #1594). `check_suppression_reasons.py` fails on a bare
+# suppression this list does not hold, and on a line here the tree no longer has, so a repair
+# deletes its line in the same change. A file that carries one suppression twice has it twice here.
+# Never add a line: give the suppression its reason instead.
+
+.claude/hooks/guard_protected_paths_bash.py: # noqa: S607
+.claude/hooks/guard_protected_paths_bash.py: # noqa: S607
+.claude/hooks/test_notice_protected_changed.py: # noqa: S603
+backend/alembic/versions/018_merchant_enrichment.py: # type: ignore[import]
+backend/alembic/versions/022_add_loans_category.py: # noqa: F401
+backend/app/api/v1/endpoints/notifications.py: # noqa: BLE001
+backend/app/api/v1/endpoints/reports.py: # noqa: BLE001
+backend/app/api/v1/endpoints/reports.py: # noqa: BLE001
+backend/app/api/v1/endpoints/reports.py: # noqa: BLE001
+backend/app/api/v1/endpoints/system.py: # noqa: RUF006
+backend/app/api/v1/endpoints/system.py: # noqa: S310
+backend/app/api/v1/endpoints/system_merchants.py: # noqa: F401
+backend/app/api/v1/endpoints/transactions.py: # type: ignore[return-value]
+backend/app/api/v1/endpoints/transactions.py: # type: ignore[return-value]
+backend/app/main.py: # noqa: BLE001
+backend/app/main.py: # noqa: BLE001
+backend/app/main.py: # noqa: BLE001
+backend/app/main.py: # noqa: F401
+backend/app/models/transaction_attachment.py: # noqa: BLE001
+backend/app/schemas/investment.py: # type: ignore[assignment]
+backend/app/schemas/transaction.py: # type: ignore[prop-decorator]
+backend/app/services/assistant_agent.py: # noqa: BLE001
+backend/app/services/assistant_agent.py: # noqa: BLE001
+backend/app/services/assistant_agent.py: # noqa: BLE001
+backend/app/services/assistant_agent.py: # noqa: BLE001
+backend/app/services/assistant_agent.py: # noqa: BLE001
+backend/app/services/assistant_agent.py: # noqa: BLE001
+backend/app/services/assistant_agent.py: # noqa: BLE001
+backend/app/services/brand_colors.py: # noqa: E402
+backend/app/services/categorization_governance.py: # noqa: ANN001
+backend/app/services/categorization_ml.py: # noqa: PLR2004
+backend/app/services/categorization_ml.py: # type: ignore[arg-type]
+backend/app/services/categorization_ml.py: # type: ignore[index]
+backend/app/services/copilot_digest.py: # type: ignore[index]
+backend/app/services/demo_data.py: # noqa: C901
+backend/app/services/notification_channels.py: # noqa: BLE001
+backend/app/services/receipt_ocr.py: # noqa: BLE001
+backend/app/services/receipt_ocr.py: # noqa: BLE001
+backend/app/services/receipt_ocr.py: # noqa: BLE001
+backend/app/services/statement_formats.py: # noqa: BLE001
+backend/app/services/sync_service.py: # noqa: BLE001
+backend/app/services/sync_service.py: # noqa: BLE001
+backend/app/services/sync_service.py: # noqa: BLE001
+backend/scripts/erase_instance.py: # noqa: ANN001
+backend/scripts/erase_instance.py: # noqa: E402
+backend/scripts/erase_instance.py: # noqa: E402
+backend/scripts/erase_instance.py: # noqa: E402
+backend/scripts/erase_instance.py: # noqa: S608
+backend/scripts/erase_instance.py: # noqa: S608
+backend/scripts/load_baseline.py: # noqa: BLE001
+backend/scripts/load_baseline.py: # noqa: BLE001
+backend/scripts/reset_2fa.py: # noqa: E402
+backend/scripts/reset_2fa.py: # noqa: E402
+backend/scripts/reset_2fa.py: # noqa: E402
+backend/scripts/reset_manual_balances.py: # noqa: E402
+backend/scripts/restore_drill.py: # noqa: BLE001
+backend/scripts/rotate_secret.py: # noqa: E402
+backend/scripts/rotate_secret.py: # noqa: E402
+backend/scripts/rotate_secret.py: # noqa: E402
+backend/scripts/rotate_secret.py: # noqa: E402
+backend/scripts/rotate_secret.py: # noqa: E402
+backend/scripts/train_places_model.py: # noqa: E402
+backend/scripts/train_places_model.py: # noqa: E402
+backend/tests/conftest.py: # noqa: E402,F401
+backend/tests/test_assistant.py: # noqa: ANN001
+backend/tests/test_assistant.py: # noqa: ANN001
+backend/tests/test_assistant.py: # noqa: ANN001
+backend/tests/test_assistant.py: # noqa: ANN001
+backend/tests/test_assistant.py: # noqa: ANN001
+backend/tests/test_assistant.py: # noqa: ANN001
+backend/tests/test_assistant_privacy.py: # noqa: ANN001, ARG001
+backend/tests/test_assistant_privacy.py: # noqa: ANN001, ARG001
+backend/tests/test_assistant_privacy.py: # noqa: ANN001, ARG001
+backend/tests/test_assistant_privacy.py: # noqa: ANN001, ARG001
+backend/tests/test_auth_flow.py: # noqa: F811
+backend/tests/test_broad_excepts_say_why.py: # noqa: BLE001
+backend/tests/test_broad_excepts_say_why.py: # noqa: BLE001, S110
+backend/tests/test_budget_envelopes.py: # noqa: ANN001
+backend/tests/test_capability_health.py: # noqa: ANN002, ANN003, ANN202
+backend/tests/test_check_dependency_licenses.py: # noqa: E402
+backend/tests/test_check_i18n_variant_siblings.py: # noqa: S603, S607
+backend/tests/test_check_mypy_overrides.py: # noqa: E402
+backend/tests/test_check_source_language.py: # noqa: E402
+backend/tests/test_duplicate_suspects_bounds.py: # noqa: E731
+backend/tests/test_erase_instance.py: # noqa: S608
+backend/tests/test_landing_proxy.py: # noqa: ANN001
+backend/tests/test_safe_to_spend.py: # noqa: ANN001
+backend/tests/test_shard_tests.py: # noqa: E402
+backend/tests/test_stamp_source_line_hashes.py: # noqa: E402
+backend/tests/test_stamp_source_line_hashes.py: # noqa: E402
+backend/tests/test_stamp_source_line_hashes.py: # noqa: E402
+backend/tests/test_stamp_source_line_hashes.py: # noqa: E402
+backend/tests/test_stamp_source_line_hashes.py: # noqa: E402
+backend/tests/test_stamp_source_line_hashes.py: # noqa: E402
+backend/tests/test_transactions_import.py: # noqa: ANN001, ANN002, ANN003
+backend/tests/test_transfer_matcher_perf.py: # noqa: ANN001
+frontend/src/components/connect-bank-dialog.tsx: eslint-disable-next-line react-hooks/exhaustive-deps
+frontend/src/components/dashboard/transaction-parsing.ts: eslint-disable-next-line @typescript-eslint/no-explicit-any
+frontend/src/components/questions/questions-page.tsx: eslint-disable-next-line react-hooks/exhaustive-deps
+frontend/src/components/reports/builder/report-autosave.test.ts: eslint-disable-next-line @typescript-eslint/no-explicit-any
+frontend/src/components/reports/builder/report-builder-studio.tsx: eslint-disable-next-line react-hooks/exhaustive-deps
+frontend/src/components/reports/builder/use-report-autosave.ts: eslint-disable-next-line react-hooks/exhaustive-deps
+frontend/src/components/reports/builder/use-report-autosave.ts: eslint-disable-next-line react-hooks/exhaustive-deps
+frontend/src/components/settings/rules-section.tsx: eslint-disable-next-line react-hooks/exhaustive-deps
+frontend/src/components/settings/rules-section.tsx: eslint-disable-next-line react-hooks/exhaustive-deps
+frontend/src/components/settings/rules-section.tsx: eslint-disable-next-line react-hooks/exhaustive-deps
+frontend/src/components/settings/rules-section.tsx: eslint-disable-next-line react-hooks/exhaustive-deps
+frontend/src/components/settings/sections/categorization-governance.tsx: eslint-disable-next-line react-hooks/exhaustive-deps
+frontend/src/components/settings/sections/notification-channels.tsx: eslint-disable-line react-hooks/exhaustive-deps
+frontend/src/components/settings/settings-chrome.tsx: eslint-disable-next-line react-hooks/exhaustive-deps
+frontend/src/components/ui/bank-logo.tsx: eslint-disable-next-line @next/next/no-img-element
+frontend/src/hooks/use-open-plan-from-url.ts: eslint-disable-next-line react-hooks/exhaustive-deps
+scripts/check_systemd_hardening.py: # noqa: S104
+scripts/test_font_stacks.py: # noqa: E402
+scripts/test_help_capabilities.py: # noqa: E402
+scripts/test_measure_categorisation.py: # noqa: E402
+scripts/test_prune_mirror_branches.py: # noqa: E402
+scripts/test_prune_mirror_branches.py: # noqa: E402

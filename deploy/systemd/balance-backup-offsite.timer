@@ -1,0 +1,11 @@
+[Unit]
+Description=Balance — daily off-host backup copy
+
+[Timer]
+# Daily 05:00 local time (after the daily auto-backup at 02:30).
+OnCalendar=*-*-* 05:00:00
+Persistent=true
+RandomizedDelaySec=600
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,29 @@
+# Normalise line endings: treat everything git detects as text with LF in the repo, so a
+# checkout on any OS is consistent and diffs stay clean.
+* text=auto eol=lf
+
+# Windows batch files, if ever added, must keep CRLF.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Binary assets — never diffed or EOL-touched.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.webp binary
+*.avif binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.otf binary
+*.pdf binary
+*.db binary
+*.sqlite binary
+*.sqlite3 binary
+
+# Generated lockfiles: keep as text but mark generated so review tools collapse them and
+# they don't dominate diffs/linguist stats.
+package-lock.json linguist-generated=true
+uv.lock linguist-generated=true

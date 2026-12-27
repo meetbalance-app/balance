@@ -1,0 +1,78 @@
+{
+  "_comment": [
+    "Copy to local.config.json (gitignored) and fill in this box's values.",
+    "These paths and addresses live outside the public tree on purpose:",
+    "scripts/check_public_tree.py rejects private/* paths and RFC-1918 literals",
+    "in committed files, so they must not be hardcoded in the harness itself."
+  ],
+  "refHtml": "/absolute/path/to/the/delivered/dashboard.html",
+  "refVars": "/absolute/path/to/the/extracted/theme-variables.css",
+  "appUrl": "http://127.0.0.1:3010",
+  "_reviewDatabase": [
+    "The review backend's own database — a throwaway that exists for screenshots and",
+    "holds no production data. Named here rather than in the README because it lives",
+    "outside the public tree; check_public_tree.py rejects such a path in a committed",
+    "file. Used by the session-provisioning sequence in README.md."
+  ],
+  "reviewDatabase": "/absolute/path/to/the/review/screenshot.db",
+  "_reviewAccessNote": [
+    "The note that names the review instance's operator. The app is single-user, so the",
+    "harness and the owner share one login: provisioning means RE-ENROLLING that account,",
+    "never creating a second one. provision_review_session.py reads the username from here",
+    "and refuses to run without it, because the setup endpoint renames silently."
+  ],
+  "reviewAccessNote": "/absolute/path/to/the/review/access-note.md",
+  "distDir": ".next-shots",
+  "locale": "nl",
+  "monthSteps": 1,
+  "expectValue": "€ 24,4K",
+  "_refFontMap": [
+    "A DELIBERATE substitution on the reference side, so both sides render the same face.",
+    "The delivered tokens name a sans the app does not ship; measuring her mock in one face",
+    "against an app in another reports the TYPEFACE on every height and width and buries",
+    "everything else. Applied to her own variable block, printed by every entry point, and a",
+    "mapping that matches nothing throws. Record the deviation in the design docs — do not",
+    "let a font swap arrive silently through a token import."
+  ],
+  "refFontMap": {
+    "Instrument Sans": "Hanken Grotesk"
+  },
+  "_components": [
+    "One entry per COMPONENT case for `npm run design:component`. Lives here rather than in the",
+    "harness because it names delivered files by name and click paths by localised label — both",
+    "box-specific. `refDir` is the delivered directory; the harness serves it over loopback HTTP",
+    "because the runtime resolves <dc-import> with fetch(), which file:// blocks SILENTLY.",
+    "`refRootWidth`/`refRootIndex` are for a delivered file that is a document rather than an",
+    "importable component: which box on the page is the component, and which themed copy."
+  ],
+  "refDir": "/absolute/path/to/the/delivered/handoff/directory",
+  "refComponentVars": "/absolute/path/to/the/component-frame-variables-light.css",
+  "refComponentVarsDark": "/absolute/path/to/the/component-frame-variables-dark.css",
+  "components": {
+    "some-menu": {
+      "component": "Delivered file name without .dc.html",
+      "probe": "menu",
+      "surfaceRole": "menu",
+      "openPath": ["header button[aria-haspopup=\"true\"]"]
+    },
+    "some-panel": {
+      "component": "Delivered panel file name",
+      "props": {
+        "geval": "accounts"
+      },
+      "frameVars": {
+        "--paneel-breedte": "640px"
+      },
+      "probe": "panel",
+      "openPath": ["header button[aria-haspopup=\"true\"]", "[role=\"menu\"] [role=\"menuitem\"]"]
+    }
+  },
+  "_session": [
+    "Balance is single-user, so the owner and this harness share one account.",
+    "Paste the live `balance_session` cookie value here (DevTools > Application > Cookies —",
+    "it is HttpOnly, so document.cookie will NOT show it). The harness builds Playwright's",
+    "storageState from it, with the domain derived from appUrl. Leave it out to fall back to",
+    "an e2e/.auth/state.json written by global-setup."
+  ],
+  "sessionToken": ""
+}

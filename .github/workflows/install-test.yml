@@ -1,0 +1,1302 @@
+name: Install test
+
+# Run the REAL install.sh in a fresh systemd container and assert the running system, not the
+# code: a real SECRET_KEY was minted (not the placeholder), the SEO prerender actually produced
+# populated pages, both hardened services come up healthy, and a re-run neither clobbers a
+# hand-edited .env nor rotates an already-real key. This exercises the code↔running-system seam
+# that unit tests can't reach — the layer where a whole day of prod breakage hid while ~1009
+# tests stayed green.
+#
+# Heavy + network-bound (apt, NodeSource, GitHub for uv, npm, the Playwright CDN), ~6 minutes, and
+# EVERY pull request wakes it since 15 September 2026 (it runs in the queue since 15 October, see
+# below) — it used to be path-filtered on the installer files. The job's subject is "does a fresh
+# install come up", and the set of files that decides that is the transitive closure of what
+# install.sh runs: `uv sync` (the lock), `alembic upgrade head` (every migration, and config.py
+# through env.py), init_db and the seed,
+# the Next build, the landing build, systemd. Functionally the whole repo minus docs and tests.
+# A path list can only approximate that set, and every approximation aged on the next line of
+# install.sh: #1154 changed config.py and .env.example — none of the fifteen paths — and every
+# fresh install failed at its first get_settings() for a day, with no red run anywhere, until
+# #1170 happened to touch install.sh; three scripts install.sh calls directly (init_db,
+# reset_categorisation, check_node_floor) were never on the list at all. Two minutes of wall
+# clock per PR (it runs beside ci.yml's four) is what makes this check requirable; a
+# path-filtered check cannot be required, because a PR that does not wake it stays "Expected"
+# forever.
+#
+# MAIN EVERY NIGHT, NOT AFTER EVERY MERGE (#1854). The queue ran it on the merge commit; main's
+# own run catches only the case where main moved between that run and the merge. Measured over
+# September's 251 pushes to main: 141 had a tree their pull request had passed, and a scope job on
+# every run to find them would have cost about as many minutes as it saved. One run a night costs
+# a sixth of what the pushes did and finds the same breakage the next morning.
+#
+# A QUEUE ENTRY THAT CANNOT REACH THE INSTALLER SKIPS IT (#2297). At about 21 minutes a push, this
+# was the dearest check a pull request ran. The answer is not a `paths:` filter, for the reasons
+# above: the `scope` job asks `scripts/ci_scope.py` whether any changed path can reach the
+# installer, and the list there names what CANNOT (the backend's tests, the frontend's unit and E2E
+# tests, `.claude/`, the other workflows, the root Markdown, `docs/` but the release
+# notes and the help source, and in the queue the backend's services, routes and schemas unless
+# the path is install-relevant: the owner, 16 October 2026), so a path nobody listed runs the
+# test, as #1154's config.py would have. Both jobs keep their names and run unless `scope` succeeded and said `install=false`: a job
+# skipped by its condition reports success, so the required check still reports on every pull
+# request; a failed or cancelled scope runs them. backend/tests/test_ci_scope.py holds the list
+# and the conditions.
+#
+# IN THE QUEUE, NOT ON THE PULL REQUEST (the owner, 15 October 2026). A pull request, draft or
+# not, skips all three jobs by their own condition, as the build ceiling does, and the two tests
+# report success; the merge queue, the night and a run by hand run them. `scope` would answer
+# `install=false` there anyway, and asking it took a billed GitHub-runner job on every push to a
+# pull request (257 in the week to 25 October 2026). Where it is on, `scope` and, with the second
+# knob, the two tests run on our own runners. That knob is `CI_DOCKER_LOCAL`, not
+# `CI_SELF_HOSTED`: the tests need Docker, which only a `balance-docker` runner has, and it stays
+# off (GitHub's runner) until that runner is ephemeral.
+
+on:
+  # WEEKLY AND BY HAND ONLY (owner, 6 November 2026): a pull request and the merge queue are checked
+  # by `fast check` (fast.yml) alone.
+  schedule:
+    - cron: "11 3 * * 1" # Mondays 03:11 UTC: main's run
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: install-test-${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: true
+
+jobs:
+  scope:
+    if: ${{ github.event.pull_request.draft != true && github.event_name != 'pull_request' }}
+    # GitHub's runner: a ~18 s job that reads the diff with the read-only token and holds
+    # no secret; on the shared slots it waited minutes for one in the queue.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    name: Install scope
+    outputs:
+      install: ${{ steps.scope.outputs.install }}
+    steps:
+      - name: Harden the runner (audit egress)
+        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: audit
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # In the queue the diff starts where HEAD leaves main (MERGE_GROUP_BASE_REF, fetched
+          # with this checkout's read-only token): the queue builds at most five entries, so ten
+          # commits reach it. A fetch or a merge base that fails runs the install test.
+          fetch-depth: 10
+      - name: Can this change reach the installer
+        id: scope
+        env:
+          PR_DRAFT: ${{ github.event.pull_request.draft }}
+          MERGE_GROUP_BASE_REF: ${{ github.event.merge_group.base_ref }}
+        run: python3 -I scripts/ci_scope.py install-test
+
+  fresh-install:
+    needs: [scope]
+    if: ${{ github.event.pull_request.draft != true && github.event_name != 'pull_request' && !cancelled() && (needs.scope.result != 'success' || needs.scope.outputs.install == 'true') }}
+    runs-on: ${{ vars.CI_DOCKER_LOCAL == 'on' && github.event_name != 'merge_group' && ((github.actor == 'dependabot[bot]' || startsWith(github.head_ref, 'dependabot/') || startsWith(github.ref_name, 'dependabot/') || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository)) && 'ubuntu-24.04' || fromJSON('["self-hosted","linux","x64","balance-docker"]')) || 'ubuntu-24.04' }}
+    timeout-minutes: 60
+    name: Fresh install.sh in a systemd container
+    steps:
+      - name: Harden the runner (audit egress)
+        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          # Audit, not block: install.sh legitimately reaches apt, NodeSource, GitHub (uv), npm and
+          # the Playwright CDN; a block policy would need an unmaintainable allowlist. Matches ci.yml.
+          egress-policy: audit
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # A real install's .git/config names no other file. With credentials persisted, checkout
+          # adds `includeIf.gitdir:…path` entries, the tree carries them into the container, and
+          # install.sh rightly reads nothing in a repository whose config includes a file (#2731):
+          # the re-run refused as "on branch '?'" from 9 November on (#3024). Nothing here pushes.
+          persist-credentials: false
+      - name: Put THIS tree on main, with an upstream that holds this very commit
+        # Since #848 install.sh run from inside /opt/balance on a clean `main` UPDATES that main
+        # from its origin — the operator's path. This job used to detach HEAD so install.sh would
+        # skip that and build the tree it was given: on a PUSH to main it tried to fetch a private
+        # repo with no credentials (`fatal: could not read Username`, eight red runs on
+        # 15 September 2026). Since #1362 a detached HEAD is exactly what the service refuses to
+        # start from — the brake before `init_db` would take the app down on this job's own tree.
+        # So the tree goes on `main`, and install.sh updates it from a bare copy of THIS commit
+        # (BALANCE_REPO_URL, below): the update is real and lands on the same commit, the build is
+        # of the tree under test, and the service starts on a clean `main` equal to origin/main.
+        run: |
+          git checkout -B main
+          git clone --quiet --bare "$GITHUB_WORKSPACE" "$RUNNER_TEMP/upstream.git"
+
+      - name: Write the minimal systemd image's Dockerfile
+        # install.sh's final stage installs + starts hardened systemd units, so the container needs
+        # systemd as PID 1. Build it inline from the official ubuntu image (no unpinned third-party
+        # systemd image). Deliberately MINIMAL — only enough to boot systemd; install.sh must
+        # apt-install everything else itself (git, curl, build-essential, python3, procps, sudo, …),
+        # exactly like a fresh Debian/Ubuntu host. If install.sh forgets a dependency (e.g. `procps`,
+        # whose `free` its memory check calls under `set -e`), this job fails — as it should.
+        # ca-certificates is a bootstrap precondition (apt/curl over HTTPS), not install.sh's job.
+        # CACHED A WEEK (#2255): the image's apt step took 15 s of every job, twice a run. The cache
+        # holds the built image (`docker save`) under a key of this Dockerfile's text and the ISO
+        # week, so a changed Dockerfile builds at once and the systemd packages are at most a week
+        # old; what install.sh installs it still fetches itself. Main's nightly run fills the cache
+        # a pull request reads; a run that misses builds and saves as before.
+        id: dockerfile
+        run: |
+          cat > Dockerfile.ci-systemd <<'DOCKERFILE'
+          FROM ubuntu:24.04
+          ENV DEBIAN_FRONTEND=noninteractive
+          RUN apt-get update \
+              && apt-get install -y --no-install-recommends systemd systemd-sysv ca-certificates \
+              && apt-get clean && rm -rf /var/lib/apt/lists/*
+          STOPSIGNAL SIGRTMIN+3
+          CMD ["/sbin/init"]
+          DOCKERFILE
+          echo "key=ci-systemd-$(date -u +%G-W%V)-$(sha256sum Dockerfile.ci-systemd | cut -c1-16)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache the systemd image
+        id: image-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/balance-ci-systemd.tar
+          key: ${{ steps.dockerfile.outputs.key }}
+
+      - name: Build the systemd image, or load this week's
+        env:
+          HIT: ${{ steps.image-cache.outputs.cache-hit }}
+        run: |
+          if [ "$HIT" = true ]; then
+            docker load -i "$RUNNER_TEMP/balance-ci-systemd.tar"
+          else
+            docker build -t balance-ci-systemd -f Dockerfile.ci-systemd .
+            docker save -o "$RUNNER_TEMP/balance-ci-systemd.tar" balance-ci-systemd
+          fi
+
+      - name: Start the systemd container
+        # cgroup-v2 recipe for systemd-as-PID1 on the ubuntu-latest runner.
+        run: |
+          docker run -d --name balance-ci --privileged --cgroupns=host \
+            -v /sys/fs/cgroup:/sys/fs/cgroup:rw \
+            --tmpfs /run --tmpfs /run/lock \
+            balance-ci-systemd
+          echo "Waiting for systemd to finish booting…"
+          for _ in $(seq 1 30); do
+            state="$(docker exec balance-ci systemctl is-system-running 2>/dev/null || true)"
+            case "$state" in
+              running|degraded) echo "systemd is up ($state)"; break ;;
+            esac
+            sleep 2
+          done
+
+      - name: Copy the checkout into the container at /opt/balance
+        # A tar pipe (not a bind mount): install.sh chowns the tree to the 'balance' user, which
+        # would wreck the runner workspace + actions/checkout cleanup if the source were mounted.
+        # ROOT_DIR==/opt/balance on a clean `main` (the step above) ⇒ install.sh takes its update
+        # path, from /srv/upstream.git, to the commit it already holds.
+        # It configures git safe.directory for /opt/balance itself (after apt-installing git), so
+        # we must NOT call git here — the minimal image has no git yet (that was the point). The
+        # upstream is unpacked with --no-same-owner so root owns it, and root's fetch from it needs
+        # no safe.directory of its own.
+        # --mode=go+rX: a self-hosted slot checks out under umask 077, and a tree no other user may
+        # read stops `balance-frontend` at its WorkingDirectory (status 200/CHDIR). A clone on a
+        # real host has the umask-022 modes this gives, which GitHub's runners already have.
+        run: |
+          docker exec balance-ci mkdir -p /opt/balance /srv
+          tar -C "$GITHUB_WORKSPACE" --mode=go+rX -cf - . | docker exec -i balance-ci tar -C /opt/balance -xf -
+          tar -C "$RUNNER_TEMP" --mode=go+rX -cf - upstream.git | docker exec -i balance-ci tar -C /srv --no-same-owner -xf -
+
+      - name: Run install.sh (fresh install)
+        # -e (not the step env): docker exec does not inherit the runner's env. ci.local keeps the
+        # container's loopback-only address from tripping install.sh's non-loopback host requirement.
+        # The screen is kept (#1894): without a terminal it is the line form the next step reads.
+        run: >-
+          docker exec -e BALANCE_FRONTEND_HOST=ci.local -e BALANCE_REPO_URL=/srv/upstream.git
+          balance-ci bash -c 'set -o pipefail; bash /opt/balance/install.sh 2>&1 | tee /tmp/install-screen.log'
+
+      - name: Assert — a quiet screen, and everything else in the log (#1894)
+        # Without a terminal the installer prints one line as a step starts and one as it ends, and
+        # the summary; what apt, uv, npm and Next.js print goes to /var/log/balance/install-*.log.
+        run: |
+          docker exec -i balance-ci bash -s <<'QUIET'
+          set -euo pipefail
+          screen=/tmp/install-screen.log
+          cat "$screen"
+          done_lines="$(grep -cE '^\[[1-6]/6\] .+: done \([0-9]' "$screen" || true)"
+          test "$done_lines" = 6 || { echo "FAIL: $done_lines lines '[n/6] …: done', not 6"; exit 1; }
+          grep -qE '^Balance .+ is installed \(' "$screen" || { echo "FAIL: no summary"; exit 1; }
+          if grep -q $'\x1b' "$screen"; then echo "FAIL: an escape byte on a screen without a terminal"; exit 1; fi
+          log="$(ls -1t /var/log/balance/install-*.log | head -n 1)"
+          test "$(stat -c %a "$log")" = 600 || { echo "FAIL: $log is not 0600"; exit 1; }
+          grep -qF "Log                $log" "$screen" || { echo "FAIL: the summary does not name $log"; exit 1; }
+          for chatter in 'Reading package lists' 'added [0-9]+ packages' 'Creating an optimized production build' 'Running upgrade'; do
+            if grep -qE "$chatter" "$screen"; then echo "FAIL: '$chatter' on the screen"; exit 1; fi
+          done
+          for chatter in 'Reading package lists' 'Creating an optimized production build'; do
+            grep -qE "$chatter" "$log" || { echo "FAIL: '$chatter' is not in $log"; exit 1; }
+          done
+          echo "  ✓ six end lines and the summary on screen; apt, npm and Next.js in $log"
+          QUIET
+
+      - name: Assert — real key, no landing while it is off, services healthy
+        run: |
+          docker exec -i balance-ci bash -s <<'ASSERT'
+          set -euo pipefail
+          cd /opt/balance
+
+          echo "== SECRET_KEY is a real key, not the placeholder =="
+          key="$(grep -E '^SECRET_KEY=' backend/.env | head -1 | cut -d= -f2-)"
+          test -n "$key" || { echo "FAIL: SECRET_KEY is empty"; exit 1; }
+          case "$key" in *change-this*) echo "FAIL: SECRET_KEY is still the repo placeholder"; exit 1 ;; esac
+          test "${#key}" -ge 32 || { echo "FAIL: SECRET_KEY is shorter than 32 chars"; exit 1; }
+          echo "  ✓ SECRET_KEY is real (length ${#key})"
+
+          echo "== the landing page is neither built nor fetched while LANDING_PAGE is off (#2085) =="
+          test ! -e landing/dist || { echo "FAIL: landing/dist exists on an install that does not serve it"; exit 1; }
+          test ! -e landing/node_modules || { echo "FAIL: npm ran in landing/ on an install that does not serve it"; exit 1; }
+          echo "  ✓ no landing build"
+
+          echo "== both services SERVE, which is not what being active means =="
+          # NOT `systemctl is-active`. The frontend unit is Type=simple, so systemd calls it active
+          # the moment the process is spawned — before it can read a file, bind a port or crash. An
+          # assert that passes on a service about to die reads as coverage and is not. The smoke
+          # check asks the backend for /health, the frontend for `/`, the frontend for the
+          # stylesheet and the script that page itself names, and the API through the proxy; none
+          # of those can be answered by a process that merely started. `--health` is the same set
+          # minus the PDF round-trip, which the prebuilt leg below asserts on its own.
+          bash /opt/balance/scripts/smoke_check.sh --health \
+            || { echo "FAIL: the app does not serve after a fresh install"; systemctl --no-pager --failed || true; exit 1; }
+          ASSERT
+
+      - name: Assert — what the frontend service gets (#1765)
+        # The frontend serves the LAN and runs the PDF renderer. It runs as a user of its own that
+        # cannot open backend/.env or backend/data, and its environment is the recorded allowlist in
+        # scripts/check_systemd_hardening.py plus what systemd itself sets — never a backend key.
+        run: |
+          docker exec -i balance-ci bash -s <<'FRONTEND'
+          set -euo pipefail
+          cd /opt/balance
+
+          echo "== a user of its own =="
+          user="$(systemctl show -p User --value balance-frontend.service)"
+          test "$user" = balance-frontend || { echo "FAIL: the frontend runs as '${user}'"; exit 1; }
+          pid="$(systemctl show -p MainPID --value balance-frontend.service)"
+          test "$(stat -c %U "/proc/${pid}")" = balance-frontend \
+            || { echo "FAIL: the frontend's process is not balance-frontend's"; exit 1; }
+          echo "  ✓ balance-frontend"
+
+          echo "== it cannot open the backend's keys or data =="
+          # A file is judged by reading it, the directory by listing it: `ls` of a FILE succeeds
+          # whatever its mode, because it only needs the directory to be searchable.
+          for path in backend/.env backend/data/balance.db; do
+            if runuser -u balance-frontend -- head -c1 "/opt/balance/$path" >/dev/null 2>&1; then
+              echo "FAIL: balance-frontend can read $path"; exit 1
+            fi
+          done
+          if runuser -u balance-frontend -- ls /opt/balance/backend/data >/dev/null 2>&1; then
+            echo "FAIL: balance-frontend can list backend/data"; exit 1
+          fi
+          test "$(stat -c '%a' backend/.env)" = 600 || { echo "FAIL: backend/.env is $(stat -c '%a' backend/.env)"; exit 1; }
+          test "$(stat -c '%a %U:%G' backend/.env.frontend)" = "640 balance:balance-frontend" \
+            || { echo "FAIL: backend/.env.frontend is $(stat -c '%a %U:%G' backend/.env.frontend)"; exit 1; }
+          echo "  ✓ backend/.env 0600, data closed, .env.frontend 0640 balance:balance-frontend"
+
+          echo "== its environment is the allowlist =="
+          names="$(tr '\0' '\n' < "/proc/${pid}/environ" | cut -d= -f1 | sort -u)"
+          for secret in SECRET_KEY VAPID_PRIVATE_PEM_B64 ASSISTANT_API_KEY ASSISTANT_API_KEY_ANTHROPIC \
+              ASSISTANT_API_KEY_OPENAI SMTP_PASS ENABLE_BANKING_APP_ID ETHERSCAN_API_KEY; do
+            if grep -qx "$secret" <<<"$names"; then echo "FAIL: the frontend's environment holds $secret"; exit 1; fi
+          done
+          allowed="$(python3 - <<'PY'
+          import importlib.util
+          spec = importlib.util.spec_from_file_location("gate", "scripts/check_systemd_hardening.py")
+          gate = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(gate)
+          # What systemd itself puts in a service's environment (systemd.exec(5)).
+          systemd = {"HOME", "LOGNAME", "USER", "SHELL", "INVOCATION_ID", "JOURNAL_STREAM",
+                     "SYSTEMD_EXEC_PID", "MEMORY_PRESSURE_WATCH", "MEMORY_PRESSURE_WRITE",
+                     "LANG", "LANGUAGE"}
+          print("\n".join(sorted(set(gate.FRONTEND_UNIT_ENVIRONMENT) | set(gate.FRONTEND_ENV_FILE_KEYS) | systemd)))
+          PY
+          )"
+          extra="$(comm -23 <(grep -v '^LC_' <<<"$names") <(sort -u <<<"$allowed"))"
+          test -z "$extra" || { echo "FAIL: names outside the allowlist: $(paste -sd ' ' <<<"$extra")"; exit 1; }
+          grep -qx API_TOKEN <<<"$names" || { echo "FAIL: API_TOKEN did not reach the frontend (render routes)"; exit 1; }
+          echo "  ✓ $(wc -l <<<"$names") names, all recorded; no backend key"
+          FRONTEND
+
+      - name: Assert — HTTPS by default, with the installation's own authority (#1764)
+        # The installer ran with BALANCE_FRONTEND_HOST=ci.local, so that is the name the certificate
+        # carries. What a device sees is asserted by the Playwright step below; this is the box.
+        run: |
+          docker exec -i balance-ci bash -s <<'TLS'
+          set -euo pipefail
+          tls=/etc/balance/tls
+
+          echo "== a local CA limited to this box's names, and a certificate for its name =="
+          test "$(stat -c '%a %U' "$tls/ca.key")" = "600 root" || { echo "FAIL: ca.key is $(stat -c '%a %U' "$tls/ca.key")"; exit 1; }
+          constraints="$(openssl x509 -in "$tls/ca.crt" -noout -ext nameConstraints)"
+          echo "$constraints"
+          grep -q critical <<<"$constraints" && grep -q "DNS:ci.local" <<<"$constraints" \
+            || { echo "FAIL: the CA carries no critical NameConstraints for ci.local"; exit 1; }
+          openssl x509 -in "$tls/server.crt" -noout -ext subjectAltName | grep -q "DNS:ci.local" \
+            || { echo "FAIL: the certificate does not name ci.local"; exit 1; }
+          openssl verify -CAfile "$tls/ca.crt" "$tls/server.crt"
+          days=$(( ( $(date -d "$(openssl x509 -in "$tls/server.crt" -noout -enddate | cut -d= -f2)" +%s) - $(date +%s) ) / 86400 ))
+          test "$days" -le 397 || { echo "FAIL: the certificate lives ${days} days"; exit 1; }
+          test "$(stat -c '%a %U:%G' "$tls/server.key")" = "640 root:balance-frontend" \
+            || { echo "FAIL: server.key is $(stat -c '%a %U:%G' "$tls/server.key")"; exit 1; }
+          systemctl is-enabled --quiet balance-tls-renew.timer || { echo "FAIL: the renewal timer is not enabled"; exit 1; }
+          systemctl start balance-tls-renew.service
+          journalctl -u balance-tls-renew.service -n 5 --no-pager | grep -q "still valid" \
+            || { echo "FAIL: the renewal did not run"; journalctl -u balance-tls-renew.service -n 20 --no-pager; exit 1; }
+          echo "  ✓ CA with NameConstraints (key 0600 root), certificate for ci.local, ${days} days, renewal armed"
+
+          echo "== passkeys are enrolled for that name =="
+          grep -qx 'WEBAUTHN_RP_ID=ci.local' /opt/balance/backend/.env \
+            || { echo "FAIL: backend/.env states no WEBAUTHN_RP_ID=ci.local"; exit 1; }
+          echo "  ✓ WEBAUTHN_RP_ID=ci.local"
+
+          echo "== https://ci.local:3000 answers with that certificate =="
+          code="$(curl -s -o /dev/null -w '%{http_code}' --cacert "$tls/ca.crt" \
+            --resolve ci.local:3000:127.0.0.1 https://ci.local:3000/api/v1/auth/status)"
+          test "$code" = 200 || { echo "FAIL: https://ci.local:3000 answered ${code}"; exit 1; }
+          echo "  ✓ 200 over HTTPS, verified against the local CA"
+
+          echo "== plain HTTP on the LAN port is sent to HTTPS; loopback keeps plain HTTP =="
+          lan="$(hostname -I | awk '{print $1}')"
+          got="$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' -H 'Host: ci.local:3000' "http://${lan}:3000/settings?x=1")"
+          test "$got" = "308 https://ci.local:3000/settings?x=1" || { echo "FAIL: plain HTTP from ${lan} answered '${got}'"; exit 1; }
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:3000/api/v1/auth/status)" = 200 \
+            || { echo "FAIL: plain HTTP on loopback is not served"; exit 1; }
+          echo "  ✓ 308 to https:// from ${lan}; 200 on loopback"
+          TLS
+
+      - name: Assert — a trusting browser gets a secure context, the app and a passkey (#1764)
+        # frontend/e2e-tls/local-ca.spec.ts, the authority trusted the way a Linux Chrome trusts one
+        # (the user's NSS database), and without ignoreHTTPSErrors: Chromium's virtual authenticator
+        # does not check the certificate itself, so the spec refuses to reach a passkey unless the
+        # page loaded on a trusted certificate. Then the same spec behind Caddy with a certificate
+        # of its own, set up as docs/self-hosting/expose.md says. Runs while the source install's
+        # node_modules (and @playwright/test in it) is still there — the prebuilt leg removes it.
+        # The browser runs as root beside the services; the frontend it reaches is balance-frontend.
+        run: |
+          docker exec -i balance-ci bash -s <<'PW'
+          set -euo pipefail
+          apt-get update -qq
+          apt-get install -y -qq --no-install-recommends libnss3-tools caddy >/dev/null
+          systemctl disable --now caddy.service >/dev/null 2>&1 || true
+          nss=/root/.pki/nssdb
+          mkdir -p "$nss"
+          certutil -d "sql:$nss" -N --empty-password
+          certutil -d "sql:$nss" -A -t "C,," -n balance-local-ca -i /etc/balance/tls/ca.crt
+          cd /opt/balance/frontend
+          export PLAYWRIGHT_BROWSERS_PATH=/opt/balance/frontend/.playwright-browsers
+          export BALANCE_TLS_SETUP_URL=http://127.0.0.1:3000
+          export NODE_EXTRA_CA_CERTS=/etc/balance/tls/ca.crt
+
+          echo "== the installation's own HTTPS =="
+          # By the box's LAN address, as a device on the network reaches it — not loopback, which the
+          # frontend and the backend both treat as the box itself.
+          lan="$(hostname -I | awk '{print $1}')"
+          BALANCE_TLS_URL=https://ci.local:3000 BALANCE_TLS_HOST_RULES="MAP ci.local ${lan}" \
+            BALANCE_TLS_ISSUER="Balance local CA (ci.local)" \
+            npx playwright test -c playwright.tls.config.ts --output /tmp/pw-tls-local
+
+          echo "== behind a reverse proxy with a certificate of its own (expose.md) =="
+          /usr/local/sbin/balance-local-tls ensure --dir /srv/proxy-tls --name proxy.ci.local --ip 127.0.0.1
+          certutil -d "sql:$nss" -A -t "C,," -n proxy-ca -i /srv/proxy-tls/ca.crt
+          printf '%s\n' '{' '  auto_https disable_redirects' '}' \
+            'https://proxy.ci.local:8443 {' '  tls /srv/proxy-tls/server.crt /srv/proxy-tls/server.key' \
+            '  reverse_proxy 127.0.0.1:3000' '}' > /srv/Caddyfile
+          caddy start --config /srv/Caddyfile --adapter caddyfile
+          env_file=/opt/balance/backend/.env
+          cp -p "$env_file" /tmp/env.before-proxy
+          printf '\nWEBAUTHN_RP_ID=proxy.ci.local\nWEBAUTHN_ORIGIN=https://proxy.ci.local:8443\n' >> "$env_file"
+          systemctl restart balance.service balance-frontend.service
+          bash /opt/balance/scripts/smoke_check.sh --health
+          BALANCE_TLS_URL=https://proxy.ci.local:8443 BALANCE_TLS_HOST_RULES="MAP proxy.ci.local 127.0.0.1" \
+            BALANCE_TLS_ISSUER="Balance local CA (proxy.ci.local)" \
+            npx playwright test -c playwright.tls.config.ts --output /tmp/pw-tls-proxy
+
+          echo "== put the box back as the legs below expect it =="
+          caddy stop
+          cat /tmp/env.before-proxy > "$env_file"
+          rm -rf /opt/balance/frontend/e2e/.auth
+          systemctl restart balance.service balance-frontend.service
+          bash /opt/balance/scripts/smoke_check.sh --health
+          PW
+
+      - name: Hand-edit .env (CORS sentinel, the landing on), then re-run install.sh
+        # Plant a value in the field install.sh historically clobbered, record the real key, and
+        # re-run: install.sh must PRESERVE the edit and NO-OP the heal on an already-real key.
+        # And turn the landing page on, as the website does: the re-run builds it (#2085), and from
+        # here on every update and rollback below builds and serves it too.
+        run: |
+          docker exec -i balance-ci bash -s <<'EDIT'
+          set -euo pipefail
+          cd /opt/balance/backend
+          # CORS_ORIGINS is a JSON list[str]; the sentinel must be a valid single-element array
+          # (a bare URL fails pydantic-settings' parse and the backend won't boot).
+          grep -q '^CORS_ORIGINS=' .env || echo 'CORS_ORIGINS=[]' >> .env
+          sed -i 's#^CORS_ORIGINS=.*#CORS_ORIGINS=["https://ci-sentinel.invalid"]#' .env
+          grep -q '^LANDING_PAGE=' .env || echo 'LANDING_PAGE=false' >> .env
+          sed -i 's#^LANDING_PAGE=.*#LANDING_PAGE=true#' .env
+          grep -E '^SECRET_KEY=' .env | head -1 | cut -d= -f2- > /tmp/ci-prev-secret
+          # sed -i rewrote the file as root; hand it back to the service user so the backend can read it.
+          chown balance:balance .env 2>/dev/null || true
+          echo "planted CORS sentinel, turned the landing on + recorded SECRET_KEY"
+          EDIT
+          # The re-run is an update, and since #2190 its fetch runs as `balance`, which git refuses this
+          # root-unpacked upstream as of dubious ownership; the step below names the same path again.
+          docker exec balance-ci git config --system --add safe.directory /srv/upstream.git
+          docker exec -e BALANCE_FRONTEND_HOST=ci.local -e BALANCE_REPO_URL=/srv/upstream.git \
+            balance-ci bash /opt/balance/install.sh
+
+      - name: Assert — .env preserved, heal no-op, the landing prerendered, still healthy
+        run: |
+          docker exec -i balance-ci bash -s <<'ASSERT2'
+          set -euo pipefail
+          cd /opt/balance/backend
+
+          echo "== with LANDING_PAGE on, the SEO prerender produced 6 populated pages =="
+          for f in index nl/index de/index founding/index founding/nl/index founding/de/index; do
+            p="../landing/dist/$f.html"
+            test -s "$p" || { echo "FAIL: missing $p"; exit 1; }
+            if grep -q '<div id="root"></div>' "$p"; then
+              echo "FAIL: $p shipped client-rendered only (empty #root — prerender skipped)"; exit 1
+            fi
+          done
+          echo "  ✓ all 6 landing pages prerendered"
+
+          echo "== the hand-edited CORS value survived the re-run (no clobber) =="
+          cors="$(grep -E '^CORS_ORIGINS=' .env | head -1 | cut -d= -f2-)"
+          test "$cors" = '["https://ci-sentinel.invalid"]' \
+            || { echo "FAIL: CORS_ORIGINS was clobbered → '${cors}'"; exit 1; }
+          echo "  ✓ CORS sentinel preserved"
+
+          echo "== SECRET_KEY is byte-identical (heal no-op on a real key) =="
+          now="$(grep -E '^SECRET_KEY=' .env | head -1 | cut -d= -f2-)"
+          prev="$(cat /tmp/ci-prev-secret)"
+          test "$now" = "$prev" \
+            || { echo "FAIL: SECRET_KEY changed on re-run — the heal must no-op on a real key"; exit 1; }
+          echo "  ✓ SECRET_KEY unchanged"
+
+          echo "== the app still serves after the re-run =="
+          bash /opt/balance/scripts/smoke_check.sh --health \
+            || { echo "FAIL: the app does not serve after the re-run"; exit 1; }
+          ASSERT2
+
+      - name: Update via apply_update.sh (the path the Update button runs)
+        # THE SCRIPT THE UPDATE BUTTON CALLS, and until now it sat in this job's `paths:` trigger
+        # without ever being executed: a change to it started this test, and the test never touched
+        # it. Everything the defects in #755 live in — where origin points after an install, and
+        # whether the service user can fetch from it — is on this path.
+        #
+        # A LOCAL BARE REPO AS ORIGIN, and that is the point rather than a way around it. The
+        # question is whether the `balance` user can pull from the origin an install left behind; a
+        # bare repo on disk answers exactly that and needs no credentials, no network and no secret.
+        # (On the owner's box this same step failed for real: the repo is private and the credential
+        # store is root-only, so the service user could not pull at all.)
+        run: |
+          docker exec -i balance-ci bash -s <<'UPDATE'
+          set -euo pipefail
+          cd /opt/balance
+
+          echo "== put the checkout on a branch =="
+          # The tree has been on `main` since the job's first steps (a detached HEAD would fail
+          # both the brake and `git pull --ff-only`); the branch is re-made below as `balance`.
+          #
+          # THREE NAMED PATHS, --system so BOTH users see them, and no `safe.directory '*'`.
+          # install.sh chowns the tree to `balance`, so root's git calls it "dubious ownership";
+          # `/opt/balance` covers a command run IN the work tree and `/opt/balance/.git` covers
+          # `clone --bare`, which resolves its source to the git dir and asks about THAT path —
+          # the exception git's own message names. `--global` was wrong here: it writes root's
+          # config only, and the `balance` user runs the update.
+          git config --system --add safe.directory /opt/balance
+          git config --system --add safe.directory /opt/balance/.git
+          git config --system --add safe.directory /srv/upstream.git
+
+          # AS `balance`, NOT AS ROOT, and this is the third and dearest of the ownership traps.
+          # Creating the branch writes a reflog, and root's copy of `.git/logs/refs/heads/main`
+          # then belongs to root inside a tree that belongs to `balance`. The pull ten minutes
+          # later dies on "unable to append to '.git/logs/refs/heads/main': Permission denied" —
+          # after the install, the clone and the commit, so the failure points nowhere near its
+          # cause. The service user makes its own branch.
+          sudo -u balance git -C /opt/balance checkout -B main
+
+          echo "== give the install an origin it can actually reach =="
+          # NOT chowned to `balance`. A fetch only needs to READ the bare repo, and handing it over
+          # made root's own clone from it fail the same ownership check — one user juggling too
+          # many hats. Root owns it, everyone reads it, and the exception above covers both. It is
+          # the upstream the install already updated from (the first steps), holding this commit.
+          sudo -u balance git -C /opt/balance remote set-url origin /srv/upstream.git
+          # And give `main` something to track. `checkout -B main` from the detached HEAD that
+          # actions/checkout leaves sets no upstream, and `git pull --ff-only` refuses outright
+          # without tracking information — a failure that would look like the update path breaking
+          # when it is only this scaffolding being incomplete.
+          sudo -u balance git -C /opt/balance fetch origin
+          sudo -u balance git -C /opt/balance branch --set-upstream-to=origin/main main
+
+          echo "== a change upstream, so the pull has something to bring =="
+          work="$(mktemp -d)"
+          git clone /srv/upstream.git "$work/repo"
+          echo "ci-update-marker" > "$work/repo/.ci-update-marker"
+          git -C "$work/repo" -c user.email=ci@balance -c user.name=CI add .ci-update-marker
+          git -C "$work/repo" -c user.email=ci@balance -c user.name=CI \
+            -c commit.gpgsign=false commit -qm "ci: update marker"
+          git -C "$work/repo" push -q origin HEAD:main
+
+          echo "== run it as the service user, the way the backend does =="
+          sudo -u balance bash /opt/balance/scripts/apply_update.sh
+          UPDATE
+
+      - name: Assert — the update landed and the app still answers
+        run: |
+          docker exec -i balance-ci bash -s <<'ASSERT3'
+          set -euo pipefail
+
+          echo "== the upstream change actually arrived =="
+          test -f /opt/balance/.ci-update-marker \
+            || { echo "FAIL: apply_update.sh reported success without pulling the change"; exit 1; }
+          echo "  ✓ marker present"
+
+          echo "== origin still points where the install left it (#755, defects A and B) =="
+          origin="$(sudo -u balance git -C /opt/balance remote get-url origin)"
+          test "$origin" = "/srv/upstream.git" \
+            || { echo "FAIL: origin became '${origin}' — an update rewrote where this install pulls from"; exit 1; }
+          echo "  ✓ origin unchanged"
+
+          echo "== the app still serves after the update =="
+          # The smoke check IS the proof here; an `is-active` line used to sit in front of it,
+          # asserting something weaker than what the next line already measured.
+          bash /opt/balance/scripts/smoke_check.sh \
+            || { echo "FAIL: smoke check red after the update"; exit 1; }
+          ASSERT3
+
+      - name: Update again, on the PREBUILT route, from a locally packed artefact
+        # THE OTHER HALF OF THE INSTALLER, and nothing ran it until now. The two installers take a
+        # prebuilt frontend when BALANCE_PREBUILT_FRONTEND is set, and the release workflow proves
+        # the tarball BOOTS on a bare machine — but no job had ever taken that branch through an
+        # installer, so everything between "the tarball is fine" and "the service is serving it"
+        # was unmeasured. The route is opt-in, which is precisely the shape of a branch that stays
+        # green by never running while the default path keeps it honest.
+        #
+        # The container already built the frontend, so packing it here costs a second and needs no
+        # network. Everything the route does is then real except the download.
+        #
+        # WHAT THIS LEG DOES NOT MEASURE: the download itself, and a first-ever browser install.
+        # The source install earlier in this job already put a Chromium under
+        # frontend/.playwright-browsers, so this proves the bundle's Playwright can LAUNCH, not
+        # that it can fetch a browser onto a host that never had one.
+        run: |
+          docker exec -i balance-ci bash -s <<'PREBUILT'
+          set -euo pipefail
+          cd /opt/balance
+
+          echo "== pack the bundle this container just built =="
+          bash scripts/pack_release_artefact.sh --version 0.0.0-ci --out /srv/artefacts
+          chmod -R a+rX /srv/artefacts
+
+          echo "== make this a machine that never built a frontend =="
+          # A prebuilt install runs no `npm ci`, so there is no frontend/node_modules, and .next
+          # holds nothing but what the tarball puts there. Removing both is what makes the next
+          # command prove the route instead of riding on the source build it exists to replace.
+          rm -rf frontend/node_modules frontend/.next
+
+          echo "== the update, on the prebuilt route, as the service user =="
+          # `sudo -u` drops the environment, so the variable is handed over explicitly.
+          sudo -u balance env BALANCE_PREBUILT_FRONTEND=/srv/artefacts/balance-frontend-0.0.0-ci.tar.gz \
+            bash /opt/balance/scripts/apply_update.sh
+          PREBUILT
+
+      - name: Assert — it serves, and it built nothing to do it
+        run: |
+          docker exec -i balance-ci bash -s <<'ASSERT4'
+          set -euo pipefail
+          cd /opt/balance
+
+          echo "== nothing was built on this host =="
+          test ! -d frontend/node_modules \
+            || { echo "FAIL: frontend/node_modules exists — the prebuilt route built after all"; exit 1; }
+          echo "  ✓ no frontend/node_modules"
+
+          echo "== what is being served came out of the tarball =="
+          test -f frontend/.next/standalone/balance-artefact.json \
+            || { echo "FAIL: no artefact manifest — this is not an unpacked release bundle"; exit 1; }
+          grep -q '"version": "0.0.0-ci"' frontend/.next/standalone/balance-artefact.json \
+            || { echo "FAIL: the manifest is not the artefact this job packed"; exit 1; }
+          echo "  ✓ serving the artefact this job packed"
+
+          echo "== a bundle whose checksum does not match is refused =="
+          # The gate deciding whether a tampered or truncated download can reach the service. It
+          # refuses before touching the tree, so a failed verification cannot leave a half-install.
+          cp /srv/artefacts/balance-frontend-0.0.0-ci.tar.gz /tmp/bad.tar.gz
+          printf 'deadbeef  bad.tar.gz\n' > /tmp/bad.tar.gz.sha256
+          if bash scripts/install_prebuilt_bundle.sh --source /tmp/bad.tar.gz >/tmp/bad.log 2>&1; then
+            echo "FAIL: a bundle whose checksum does not match was installed anyway"; cat /tmp/bad.log; exit 1
+          fi
+          grep -q "checksum mismatch" /tmp/bad.log \
+            || { echo "FAIL: it refused, but not over the checksum:"; cat /tmp/bad.log; exit 1; }
+          echo "  ✓ checksum mismatch refused"
+
+          echo "== a bundle with no checksum beside it is refused ="
+          # A missing .sha256 used to be a warning, and the bundle went in unverified (#1366).
+          cp /srv/artefacts/balance-frontend-0.0.0-ci.tar.gz /tmp/unsigned.tar.gz
+          rm -f /tmp/unsigned.tar.gz.sha256
+          if bash scripts/install_prebuilt_bundle.sh --source /tmp/unsigned.tar.gz >/tmp/unsigned.log 2>&1; then
+            echo "FAIL: a bundle with no .sha256 was installed anyway"; cat /tmp/unsigned.log; exit 1
+          fi
+          grep -q "no \.sha256" /tmp/unsigned.log \
+            || { echo "FAIL: it refused, but not over the missing checksum:"; cat /tmp/unsigned.log; exit 1; }
+          echo "  ✓ missing checksum refused"
+
+          echo "== the app serves =="
+          bash scripts/smoke_check.sh --health \
+            || { echo "FAIL: the prebuilt route does not serve"; systemctl --no-pager --failed || true; exit 1; }
+
+          echo "== PDF export works from the bundle's own Playwright =="
+          # ASSERTED HERE, not left to the smoke check, which reports on the renderer without
+          # failing over it. `next build` traces what the server imports and cannot follow the
+          # path expression playwright-core uses to reach browsers.json, so the bundle shipped a
+          # Playwright that could not launch at all: every page fine, and a user finds out at
+          # their first report export.
+          # The render routes answer only the backend since #1351 (a bearer of the machine token).
+          token="$(sed -n 's/^API_TOKEN=//p' backend/.env | tail -1 | tr -d "\"'")"
+          code="$(curl -s -o /tmp/smoke.pdf -w '%{http_code}' --max-time 60 -X POST \
+            -H "Authorization: Bearer ${token}" \
+            -H 'Content-Type: application/json' \
+            -d '{"reportHtml":"<div id=\"report-builder-print-target\" style=\"width:640px;min-height:340px;padding:24px\">ci</div>","fileName":"ci"}' \
+            http://127.0.0.1:3000/render/report-pdf)"
+          if [ "$code" != "200" ] || ! head -c 5 /tmp/smoke.pdf | grep -q '%PDF'; then
+            echo "FAIL: PDF export is broken on the prebuilt route (HTTP ${code:-none})"
+            head -c 400 /tmp/smoke.pdf || true
+            exit 1
+          fi
+          echo "  ✓ PDF rendered from the bundle"
+          ASSERT4
+
+      - name: A named branch in the live tree does not start, and does not migrate (#1362)
+        # The unit runs `scripts.init_db` on every start, from whatever the tree under it holds: a
+        # feature branch checked out in the live tree, and a restart, moved the live ledger to that
+        # branch's schema. `scripts.check_live_branch` now runs first and refuses a named branch
+        # other than main. This leg is the issue's acceptance sentence, measured on a real unit: a
+        # branch carrying a new migration, a restart that is refused and says why, a revision that
+        # did not move, and main starting again afterwards.
+        #
+        # BEFORE the rollback leg, and the order carries weight: that leg leaves the database ahead
+        # of the code, and init_db does not upgrade a database ahead of it (#1361) — so an unbraked
+        # start there would leave the revision alone too, and the revision check below would pass
+        # without the brake. The first assertion holds the order.
+        run: |
+          docker exec -i balance-ci bash -s <<'BRAKE'
+          set -euo pipefail
+          cd /opt/balance
+          # No sqlite3 CLI in the image; the venv's Python reads the stamp.
+          rev() { backend/.venv/bin/python -c "import sqlite3; print(sqlite3.connect('backend/data/balance.db').execute('SELECT version_num FROM alembic_version').fetchone()[0])"; }
+          head_rev="$(sudo -u balance bash -c 'cd backend && .venv/bin/alembic heads' | awk '{print $1}')"
+          before_rev="$(rev)"
+          test "$before_rev" = "$head_rev" \
+            || { echo "FAIL: the ledger is at ${before_rev}, not the code's head ${head_rev}: an unbraked start would not migrate it either"; exit 1; }
+
+          echo "== a named branch carrying a new migration =="
+          # As `balance`, like every git write in this job: a root-made reflog in a tree the service
+          # user owns breaks the next git command that user runs.
+          sudo -u balance git checkout -q -b ci-feature
+          sudo -u balance tee backend/alembic/versions/ci_branch_probe.py >/dev/null <<MIGRATION
+          """ci: a revision only the feature branch carries"""
+          import sqlalchemy as sa
+          from alembic import op
+
+          revision = "c1a0branch"
+          down_revision = "${head_rev}"
+          branch_labels = None
+          depends_on = None
+
+
+          def upgrade() -> None:
+              op.create_table("ci_branch_probe", sa.Column("id", sa.Integer, primary_key=True))
+
+
+          def downgrade() -> None:
+              op.drop_table("ci_branch_probe")
+          MIGRATION
+          sudo -u balance git add backend/alembic/versions/ci_branch_probe.py
+          sudo -u balance git -c user.email=ci@balance -c user.name=CI -c commit.gpgsign=false \
+            commit -qm "ci: a branch with a migration"
+
+          echo "== the restart is refused, and says why =="
+          since="$(date '+%Y-%m-%d %H:%M:%S')"
+          if systemctl restart balance.service; then
+            echo "FAIL: the service started from the branch 'ci-feature'"; exit 1
+          fi
+          said=false
+          for _ in $(seq 1 10); do
+            log="$(journalctl -u balance.service --since "$since" --no-pager || true)"
+            if grep -q "check_live_branch.*'ci-feature'" <<<"$log"; then said=true; break; fi
+            sleep 1
+          done
+          [ "$said" = true ] \
+            || { echo "FAIL: the journal does not name check_live_branch and the branch"; echo "$log" | tail -20; exit 1; }
+          test "$(rev)" = "$before_rev" \
+            || { echo "FAIL: the refused start migrated the ledger to $(rev)"; exit 1; }
+          echo "  ✓ refused by check_live_branch, the ledger still at ${before_rev}"
+
+          echo "== back on main, it starts =="
+          sudo -u balance git checkout -q main
+          sudo -u balance git branch -q -D ci-feature
+          # The unit retries a refused start (Restart=on-failure) until its start limit, and a start
+          # past that limit is refused as "start request repeated too quickly" — the same step an
+          # operator who hits the refusal needs.
+          systemctl reset-failed balance.service
+          systemctl restart balance.service
+          bash scripts/smoke_check.sh --health \
+            || { echo "FAIL: back on main, the app does not serve"; journalctl -u balance.service -n 40 --no-pager || true; exit 1; }
+          test "$(rev)" = "$before_rev" \
+            || { echo "FAIL: the start on main moved the ledger to $(rev)"; exit 1; }
+          echo "  ✓ main starts, at the same revision"
+          BRAKE
+
+      - name: Roll the code back past a migration — the older code still starts (#1361)
+        # ADR-0010 calls a code-only rollback safe, and the installed unit made it an outage: it
+        # runs `scripts.init_db` on every start, and `upgrade head` failed on a revision the code
+        # did not know. This leg brings a NEWER revision the way a release does (an expand-only
+        # migration on top of the head, pulled by the update), puts the code back one commit, and
+        # restarts. The database stays ahead; the backend has to answer anyway.
+        run: |
+          docker exec -i balance-ci bash -s <<'ROLLBACK'
+          set -euo pipefail
+          cd /opt/balance
+          before="$(sudo -u balance git rev-parse HEAD)"
+          head_rev="$(sudo -u balance bash -c 'cd backend && .venv/bin/alembic heads' | awk '{print $1}')"
+          # No sqlite3 CLI in the image; the venv's Python reads the stamp.
+          rev() { backend/.venv/bin/python -c "import sqlite3; print(sqlite3.connect('backend/data/balance.db').execute('SELECT version_num FROM alembic_version').fetchone()[0])"; }
+
+          echo "== a newer revision upstream =="
+          work="$(mktemp -d)"
+          git clone -q /srv/upstream.git "$work/repo"
+          cat > "$work/repo/backend/alembic/versions/ci_rollback_probe.py" <<MIGRATION
+          """ci: an expand-only revision the rolled-back code will not know"""
+          import sqlalchemy as sa
+          from alembic import op
+
+          revision = "c1a0rollback"
+          down_revision = "${head_rev}"
+          branch_labels = None
+          depends_on = None
+
+
+          def upgrade() -> None:
+              op.create_table("ci_rollback_probe", sa.Column("id", sa.Integer, primary_key=True))
+
+
+          def downgrade() -> None:
+              op.drop_table("ci_rollback_probe")
+          MIGRATION
+          git -C "$work/repo" -c user.email=ci@balance -c user.name=CI add backend/alembic/versions/ci_rollback_probe.py
+          git -C "$work/repo" -c user.email=ci@balance -c user.name=CI \
+            -c commit.gpgsign=false commit -qm "ci: a newer revision"
+          git -C "$work/repo" push -q origin HEAD:main
+
+          echo "== the update migrates to it =="
+          sudo -u balance env BALANCE_PREBUILT_FRONTEND=/srv/artefacts/balance-frontend-0.0.0-ci.tar.gz \
+            bash /opt/balance/scripts/apply_update.sh
+          test "$(rev)" = "c1a0rollback" \
+            || { echo "FAIL: the update did not migrate to the new revision"; exit 1; }
+
+          echo "== the code goes back one commit; the database does not =="
+          sudo -u balance git reset -q --hard "$before"
+          systemctl restart balance.service balance-frontend.service
+          bash scripts/smoke_check.sh --health \
+            || { echo "FAIL: the rolled-back code does not start against a database ahead of it"; \
+                 journalctl -u balance.service -n 40 --no-pager || true; exit 1; }
+          test "$(rev)" = "c1a0rollback" \
+            || { echo "FAIL: the start changed the database's revision"; exit 1; }
+          echo "  ✓ the older code answers /health on a database one revision ahead"
+          ROLLBACK
+
+      - name: A recovery step that fails — the status is written and the service runs (#1361)
+        # The recovery kept `set -e`, so the first recovery step that failed ended the script
+        # before the restart and before the status: a failed update became an outage, its status
+        # stuck on `in-progress`. Here `uv sync` fails on purpose, forward AND in the recovery.
+        run: |
+          docker exec -i balance-ci bash -s <<'INJECT'
+          set -euo pipefail
+          cd /opt/balance
+
+          echo "== an upstream change, so the code moves and a recovery has something to undo =="
+          work="$(mktemp -d)"
+          git clone -q /srv/upstream.git "$work/repo"
+          echo "ci-inject" > "$work/repo/.ci-inject-marker"
+          git -C "$work/repo" -c user.email=ci@balance -c user.name=CI add .ci-inject-marker
+          git -C "$work/repo" -c user.email=ci@balance -c user.name=CI \
+            -c commit.gpgsign=false commit -qm "ci: inject"
+          git -C "$work/repo" push -q origin HEAD:main
+
+          echo "== a uv whose sync always fails =="
+          mkdir -p /srv/shim
+          real_uv="$(sudo -u balance bash -lc 'command -v uv')"
+          printf '#!/bin/sh\nif [ "$1" = "sync" ]; then echo "ci: injected uv sync failure" >&2; exit 1; fi\nexec %s "$@"\n' "$real_uv" > /srv/shim/uv
+          chmod 755 /srv/shim/uv
+
+          if sudo -u balance env PATH="/srv/shim:$(sudo -u balance bash -lc 'echo $PATH')" \
+              BALANCE_PREBUILT_FRONTEND=/srv/artefacts/balance-frontend-0.0.0-ci.tar.gz \
+              bash /opt/balance/scripts/apply_update.sh; then
+            echo "FAIL: the update succeeded with uv sync failing"; exit 1
+          fi
+
+          status="$(cat backend/data/update_status.json)"
+          echo "$status"
+          echo "$status" | grep -q '"status":"failed"' \
+            || { echo "FAIL: the status file does not say failed"; exit 1; }
+          echo "$status" | grep -q 'backend-deps' \
+            || { echo "FAIL: the status does not name the recovery step that failed"; exit 1; }
+          systemctl is-active --quiet balance.service balance-frontend.service \
+            || { echo "FAIL: the services are not running after the recovery"; exit 1; }
+          bash scripts/smoke_check.sh --health \
+            || { echo "FAIL: the app does not answer after the recovery"; exit 1; }
+          echo "  ✓ a failed recovery step is named, the status written, the service up"
+          INJECT
+
+      - name: The new version does not start at the restart — the previous one comes back (#1569)
+        # The restart is a function, and bash runs the ERR trap inside a function only under
+        # `set -E`. Without it a new version whose unit refused to start ended the update right
+        # there: no rollback, the box down on the new code, the status on `in-progress`. Here the
+        # pull brings an init_db that exits non-zero, so the backend's ExecStartPre refuses the new
+        # code at the restart, and the rollback has to bring the old code up again.
+        #
+        # THE UNITS: run as `balance` an update cannot rewrite them (a changed unit comes from the
+        # installer, as root), so the check below holds the recovery to leaving them as they were.
+        # That the recovery reaches restore_units after a refused restart is measured in
+        # backend/tests/test_update_recovers_inside_a_function.py; what restore_units then writes
+        # needs root and is not measured here.
+        run: |
+          docker exec -i balance-ci bash -s <<'STARTPRE'
+          set -euo pipefail
+          cd /opt/balance
+          units() { sha256sum /etc/systemd/system/balance.service /etc/systemd/system/balance-frontend.service; }
+          before="$(sudo -u balance git rev-parse HEAD)"
+          units_before="$(units)"
+
+          echo "== an upstream change whose ExecStartPre fails =="
+          work="$(mktemp -d)"
+          git clone -q /srv/upstream.git "$work/repo"
+          echo 'raise SystemExit("ci: the new version does not start (#1569)")' >> "$work/repo/backend/scripts/init_db.py"
+          git -C "$work/repo" -c user.email=ci@balance -c user.name=CI add backend/scripts/init_db.py
+          git -C "$work/repo" -c user.email=ci@balance -c user.name=CI \
+            -c commit.gpgsign=false commit -qm "ci: an init_db that exits non-zero"
+          git -C "$work/repo" push -q origin HEAD:main
+
+          # NO reset-failed OF ITS OWN (#1649). The legs before this one restarted the backend within
+          # the last minute, and the unit allows five starts in sixty seconds (StartLimitBurst):
+          # counted with theirs, the recovery's restart once came back "start request repeated too
+          # quickly" and the previous version stayed down (CI, 26 September). The update's restart
+          # clears that count itself now, through the sudoers rule the installer wrote, and this leg
+          # holds it to that by starting from whatever count the legs before it left.
+
+          if sudo -u balance env BALANCE_PREBUILT_FRONTEND=/srv/artefacts/balance-frontend-0.0.0-ci.tar.gz \
+              bash /opt/balance/scripts/apply_update.sh; then
+            echo "FAIL: the update succeeded while the new version could not start"; exit 1
+          fi
+
+          echo "== the status says failed, at the restart =="
+          status="$(cat backend/data/update_status.json)"
+          echo "$status"
+          grep -q '"stage":"rolled-back","status":"failed"' <<<"$status" \
+            || { echo "FAIL: the status does not say the update failed and rolled back"; exit 1; }
+          grep -q 'failed during restart' <<<"$status" \
+            || { echo "FAIL: the status does not name the restart"; exit 1; }
+
+          echo "== the previous version runs again, on the units from before =="
+          test "$(sudo -u balance git rev-parse HEAD)" = "$before" \
+            || { echo "FAIL: the code was not rolled back to ${before}"; exit 1; }
+          test "$(units)" = "$units_before" \
+            || { echo "FAIL: the unit files differ from the ones before the update"; exit 1; }
+          systemctl is-active --quiet balance.service balance-frontend.service \
+            || { echo "FAIL: the services are not running after the rollback"; \
+                 journalctl -u balance.service -n 40 --no-pager || true; exit 1; }
+          bash scripts/smoke_check.sh --health \
+            || { echo "FAIL: the previous version does not answer"; exit 1; }
+          echo "  ✓ a restart the new version refused rolled back: previous code, same units, status failed"
+          STARTPRE
+
+      - name: Make this a box of 3 GB, without swap (#2085)
+        # The size of the website host an update was measured on. The cap is the container's own
+        # cgroup, so the services and the update share it, as on that host; a later step lifts it.
+        run: docker update --memory 3g --memory-swap 3g balance-ci
+
+      - name: An update goes to the newest release, runs no npm and takes its bundles (#2085)
+        # THE OWNER'S DECISION OF 5 OCTOBER 2026: installations follow the release tags, each with a
+        # dashboard and a landing the release made, so nothing is built on the box. A release is a
+        # `vX.Y.Z` tag on main: this leg tags one upstream, with one more commit on main past it, and
+        # packs the dashboard and the landing this box serves as that release's bundles (their
+        # frontend, landing and install.sh are the tag's: the commits since touch none of them). They
+        # are served from a directory (BALANCE_RELEASE_DOWNLOADS, a file:// base) in place of the
+        # release page on GitHub, which a pull request's commit does not have. The update runs as the
+        # service user with an `npm` and an `npx` first on its PATH that fail it if anything calls
+        # them; it must land on the tag and not on main, with both bundles checked against their
+        # checksum and this tree.
+        run: |
+          docker exec -i balance-ci bash -s <<'RELEASE'
+          set -euo pipefail
+          cd /opt/balance
+
+          echo "== a release upstream: the last leg's init_db reverted, tagged, and main one commit past it =="
+          work="$(mktemp -d)"
+          git clone -q /srv/upstream.git "$work/repo"
+          ci() { git -C "$work/repo" -c user.email=ci@balance -c user.name=CI -c commit.gpgsign=false "$@"; }
+          ci revert --no-edit HEAD
+          echo ci-release > "$work/repo/.ci-release-marker"
+          # A tag is a release only while main carries its notes (#2221): a hand-pushed tag is not.
+          printf '# v0.0.1\n\nA release this test makes.\n' > "$work/repo/docs/releases/v0.0.1.md"
+          ci add .ci-release-marker docs/releases/v0.0.1.md
+          ci commit -qm "ci: the release"
+          ci tag -a v0.0.1 -m "ci: a release"
+          release="$(git -C "$work/repo" rev-parse HEAD)"
+          echo ci-past > "$work/repo/.ci-past-marker"
+          ci add .ci-past-marker
+          ci commit -qm "ci: main past the release"
+          git -C "$work/repo" push -q origin HEAD:main refs/tags/v0.0.1
+
+          echo "== its bundles: the dashboard and the landing this box serves, packed as v0.0.1's =="
+          case "$(uname -m)" in aarch64) arch=linux-arm64 ;; *) arch=linux-x64 ;; esac
+          bash scripts/pack_release_artefact.sh --version 0.0.1 --arch "$arch" --out /srv/releases/v0.0.1
+          bash scripts/pack_release_artefact.sh --landing --version 0.0.1 --out /srv/releases/v0.0.1
+          chmod -R a+rX /srv/releases
+
+          echo "== an npm and an npx that fail the update if anything calls them =="
+          mkdir -p /srv/no-npm
+          for tool in npm npx; do
+            printf '#!/bin/sh\necho "FAIL: %s ran during the update: $*" >&2\ntouch /tmp/ci-npm-ran\nexit 97\n' "$tool" > "/srv/no-npm/$tool"
+            chmod 755 "/srv/no-npm/$tool"
+          done
+          rm -f /tmp/ci-npm-ran
+
+          echo "== the update, as the service user, on a box of 3 GB =="
+          sudo -u balance env PATH="/srv/no-npm:$(sudo -u balance bash -lc 'echo $PATH')" \
+            BALANCE_RELEASE_DOWNLOADS=file:///srv/releases \
+            bash /opt/balance/scripts/apply_update.sh 2>&1 | tee /tmp/release-update.log
+
+          echo "== it went to the release, on main, and not past it =="
+          test "$(sudo -u balance git rev-parse HEAD)" = "$release" \
+            || { echo "FAIL: the update went to $(sudo -u balance git rev-parse HEAD), not the release ${release}"; exit 1; }
+          test "$(sudo -u balance git rev-parse --abbrev-ref HEAD)" = main \
+            || { echo "FAIL: not on main, where the backend unit starts (#1362)"; exit 1; }
+          test "$(sudo -u balance git rev-parse origin/main)" != "$release" \
+            || { echo "FAIL: main upstream should stand one commit past the release"; exit 1; }
+          echo "  ✓ on v0.0.1, with main upstream one commit past it"
+
+          echo "== no npm ran, and nothing was built =="
+          test ! -e /tmp/ci-npm-ran || { echo "FAIL: npm ran during the update"; exit 1; }
+          test ! -d frontend/node_modules \
+            || { echo "FAIL: frontend/node_modules exists — the update built after all"; exit 1; }
+          echo "  ✓ no npm"
+
+          echo "== both bundles are the release's, checked against their checksum and this tree =="
+          test "$(grep -c '^\[prebuilt\] checksum verified' /tmp/release-update.log)" = 2 \
+            || { echo "FAIL: not two checksums verified (the dashboard's and the landing's)"; exit 1; }
+          grep -q 'the frontend this tree holds' /tmp/release-update.log \
+            || { echo "FAIL: the dashboard went in without --match-tree"; exit 1; }
+          grep -q 'the landing this tree holds' /tmp/release-update.log \
+            || { echo "FAIL: the landing went in without --match-tree"; exit 1; }
+          grep -q '"version": "0.0.1"' frontend/.next/standalone/balance-artefact.json \
+            || { echo "FAIL: the dashboard served is not the release's"; exit 1; }
+          echo "  ✓ the release's dashboard and landing, checksum and tree checked"
+
+          bash scripts/smoke_check.sh \
+            || { echo "FAIL: smoke check red after the update to the release"; exit 1; }
+          RELEASE
+
+      - name: Lift the 3 GB cap
+        run: docker update --memory 64g --memory-swap 64g balance-ci
+
+      - name: On the update channel main, an update follows origin/main and builds (#2085)
+        # DEV keeps following main (the owner's decision of 5 October 2026): BALANCE_UPDATE_CHANNEL=main
+        # in backend/.env, the line install.sh records from its environment. The update goes past the
+        # release to main's newest commit and builds the dashboard on the box, as every update did
+        # before. Without the line, the next update leaves the box where it is: it is past the newest
+        # release now, and an install is never moved back (its database may carry a migration the
+        # release's code cannot start on).
+        run: |
+          docker exec -i balance-ci bash -s <<'CHANNEL'
+          set -euo pipefail
+          cd /opt/balance
+          main_tip="$(git -C /srv/upstream.git rev-parse main)"
+          echo 'BALANCE_UPDATE_CHANNEL=main' >> backend/.env
+
+          echo "== the update, on the channel main =="
+          sudo -u balance bash /opt/balance/scripts/apply_update.sh 2>&1 | tee /tmp/main-update.log
+          test "$(sudo -u balance git rev-parse HEAD)" = "$main_tip" \
+            || { echo "FAIL: on the channel main the update did not go to main's newest commit"; exit 1; }
+          test -d frontend/node_modules \
+            || { echo "FAIL: no frontend/node_modules — the channel main did not build"; exit 1; }
+          if grep -q '^\[prebuilt\]' /tmp/main-update.log; then
+            echo "FAIL: the channel main deployed a ready-made bundle"; exit 1
+          fi
+          bash scripts/smoke_check.sh || { echo "FAIL: smoke check red after the update on main"; exit 1; }
+          echo "  ✓ followed origin/main past the release, and built"
+
+          echo "== without the line, the box is past the newest release and stays where it is =="
+          sed -i '/^BALANCE_UPDATE_CHANNEL=/d' backend/.env
+          # sed -i rewrote the file as root; hand it back to the service user.
+          chown balance:balance backend/.env
+          sudo -u balance bash /opt/balance/scripts/apply_update.sh 2>&1 | tee /tmp/stay-update.log
+          test "$(sudo -u balance git rev-parse HEAD)" = "$main_tip" \
+            || { echo "FAIL: an install past the newest release was moved"; exit 1; }
+          grep -q 'past v0.0.1, the newest release' /tmp/stay-update.log \
+            || { echo "FAIL: the update did not say the box stays where it is"; exit 1; }
+          echo "  ✓ past the newest release: nothing to update"
+          CHANNEL
+
+      - name: Disk usage (fresh install is storage-heavy)
+        if: always()
+        run: docker exec balance-ci df -h / || true
+
+      - name: Diagnostics on failure
+        if: failure()
+        run: |
+          echo "===== systemd unit status ====="
+          docker exec balance-ci systemctl --no-pager --failed || true
+          docker exec balance-ci systemctl status balance.service --no-pager -l || true
+          docker exec balance-ci systemctl status balance-frontend.service --no-pager -l || true
+          echo "===== recent journal ====="
+          docker exec balance-ci journalctl -n 200 --no-pager || true
+
+      - name: Tear down the container
+        if: always()
+        run: docker rm -f balance-ci || true
+
+  # THE INSTALLER NEVER RENAMES A PASSKEY, AND KNOWS A PROXY (#1814). Production sits behind a
+  # reverse proxy that does TLS, with one passkey and an empty WEBAUTHN_RP_ID; the installer of
+  # #1764 would have made a local authority there and written <hostname>.local over the empty name,
+  # and the passkey would not have worked again. Two real installs, in a container of their own:
+  # (1) a fresh install whose backend/.env already names a proxy off the box keeps local HTTPS
+  # off and the passkey name alone; (2) the proxy gone and a passkey registered, the update turns
+  # HTTPS on and still leaves the name empty. The decision itself, case by case, against the old
+  # installer as well, is backend/tests/test_install_proxy_and_passkeys.py.
+  proxy-and-passkeys:
+    needs: [scope]
+    if: ${{ github.event.pull_request.draft != true && github.event_name != 'pull_request' && !cancelled() && (needs.scope.result != 'success' || needs.scope.outputs.install == 'true') }}
+    runs-on: ${{ vars.CI_DOCKER_LOCAL == 'on' && github.event_name != 'merge_group' && ((github.actor == 'dependabot[bot]' || startsWith(github.head_ref, 'dependabot/') || startsWith(github.ref_name, 'dependabot/') || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository)) && 'ubuntu-24.04' || fromJSON('["self-hosted","linux","x64","balance-docker"]')) || 'ubuntu-24.04' }}
+    timeout-minutes: 60
+    name: Install behind a proxy, then with a passkey
+    steps:
+      # The first six steps are the job above's, for the same reasons.
+      - name: Harden the runner (audit egress)
+        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: audit
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # A real install's .git/config names no other file. With credentials persisted, checkout
+          # adds `includeIf.gitdir:…path` entries, the tree carries them into the container, and
+          # install.sh rightly reads nothing in a repository whose config includes a file (#2731):
+          # the re-run refused as "on branch '?'" from 9 November on (#3024). Nothing here pushes.
+          persist-credentials: false
+      - name: Put THIS tree on main, with an upstream that holds this very commit
+        run: |
+          git checkout -B main
+          git clone --quiet --bare "$GITHUB_WORKSPACE" "$RUNNER_TEMP/upstream.git"
+
+      - name: Write the minimal systemd image's Dockerfile
+        # The same image as the first job's, under the same cache key (#2255).
+        id: dockerfile
+        run: |
+          cat > Dockerfile.ci-systemd <<'DOCKERFILE'
+          FROM ubuntu:24.04
+          ENV DEBIAN_FRONTEND=noninteractive
+          RUN apt-get update \
+              && apt-get install -y --no-install-recommends systemd systemd-sysv ca-certificates \
+              && apt-get clean && rm -rf /var/lib/apt/lists/*
+          STOPSIGNAL SIGRTMIN+3
+          CMD ["/sbin/init"]
+          DOCKERFILE
+          echo "key=ci-systemd-$(date -u +%G-W%V)-$(sha256sum Dockerfile.ci-systemd | cut -c1-16)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache the systemd image
+        id: image-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/balance-ci-systemd.tar
+          key: ${{ steps.dockerfile.outputs.key }}
+
+      - name: Build the systemd image, or load this week's
+        env:
+          HIT: ${{ steps.image-cache.outputs.cache-hit }}
+        run: |
+          if [ "$HIT" = true ]; then
+            docker load -i "$RUNNER_TEMP/balance-ci-systemd.tar"
+          else
+            docker build -t balance-ci-systemd -f Dockerfile.ci-systemd .
+            docker save -o "$RUNNER_TEMP/balance-ci-systemd.tar" balance-ci-systemd
+          fi
+
+      - name: Start the systemd container
+        run: |
+          docker run -d --name balance-ci --privileged --cgroupns=host \
+            -v /sys/fs/cgroup:/sys/fs/cgroup:rw \
+            --tmpfs /run --tmpfs /run/lock \
+            balance-ci-systemd
+          for _ in $(seq 1 30); do
+            state="$(docker exec balance-ci systemctl is-system-running 2>/dev/null || true)"
+            case "$state" in
+              running|degraded) echo "systemd is up ($state)"; break ;;
+            esac
+            sleep 2
+          done
+
+      - name: Copy the checkout into the container at /opt/balance
+        run: |
+          docker exec balance-ci mkdir -p /opt/balance /srv
+          tar -C "$GITHUB_WORKSPACE" --mode=go+rX -cf - . | docker exec -i balance-ci tar -C /opt/balance -xf -
+          tar -C "$RUNNER_TEMP" --mode=go+rX -cf - upstream.git | docker exec -i balance-ci tar -C /srv --no-same-owner -xf -
+
+      - name: Seed backend/.env the way production has it — a proxy off the box, no passkey name
+        # What a fresh install writes (.env.example with the three values it forces), with the
+        # proxy added to TRUSTED_PROXY_IPS as expose.md tells an operator to. 192.0.2.10
+        # (TEST-NET-1) stands for the proxy: nothing has to answer on it, the installer only reads
+        # the line. WEBAUTHN_RP_ID and WEBAUTHN_ORIGIN stay empty, as on production.
+        run: |
+          docker exec -i balance-ci bash -s <<'SEED'
+          set -euo pipefail
+          cd /opt/balance/backend
+          cp .env.example .env
+          sed -i -e 's/^TRUSTED_PROXY_IPS=.*/TRUSTED_PROXY_IPS=127.0.0.1,::1,192.0.2.10/' \
+            -e 's/^ENVIRONMENT=.*/ENVIRONMENT=production/' -e 's/^LOG_FORMAT=.*/LOG_FORMAT=json/' \
+            -e 's#^CORS_ORIGINS=.*#CORS_ORIGINS=["http://ci.local:3000"]#' .env
+          grep '^WEBAUTHN_' .env > /root/webauthn.before
+          cat /root/webauthn.before
+          SEED
+
+      - name: Run install.sh (fresh install, behind the proxy)
+        run: >-
+          docker exec -e BALANCE_FRONTEND_HOST=ci.local -e BALANCE_REPO_URL=/srv/upstream.git
+          balance-ci bash -c 'set -o pipefail; bash /opt/balance/install.sh 2>&1 | tee /tmp/install-proxy.screen'
+
+      - name: Assert — behind a proxy there is no local HTTPS, and the passkey name is untouched
+        run: |
+          docker exec -i balance-ci bash -s <<'PROXY'
+          set -euo pipefail
+          env_file=/opt/balance/backend/.env
+
+          echo "== no certificate authority, no renewal =="
+          for f in /etc/balance/tls/ca.crt /etc/balance/tls/ca.key /etc/balance/tls/server.crt; do
+            test ! -e "$f" || { echo "FAIL: $f exists: the installer set up local HTTPS behind a proxy"; exit 1; }
+          done
+          if systemctl is-enabled --quiet balance-tls-renew.timer 2>/dev/null; then
+            echo "FAIL: the renewal timer is enabled"; exit 1
+          fi
+          echo "  ✓ no local authority, no timer"
+
+          echo "== TLS_CERT_FILE= is written, empty, so every later run does the same =="
+          test "$(grep -c '^TLS_CERT_FILE=' "$env_file")" = 1 && grep -qx 'TLS_CERT_FILE=' "$env_file" \
+            || { echo "FAIL: backend/.env has no empty TLS_CERT_FILE line: $(grep '^TLS_' "$env_file" || true)"; exit 1; }
+          echo "  ✓ TLS_CERT_FILE="
+
+          echo "== the passkey name is untouched =="
+          grep '^WEBAUTHN_' "$env_file" | cmp -s - /root/webauthn.before \
+            || { echo "FAIL: the WEBAUTHN lines changed: $(grep '^WEBAUTHN_' "$env_file" || true)"; exit 1; }
+          grep -qx 'WEBAUTHN_RP_ID=' "$env_file" || { echo "FAIL: WEBAUTHN_RP_ID is not empty"; exit 1; }
+          echo "  ✓ the WEBAUTHN lines as seeded, WEBAUTHN_RP_ID empty"
+
+          echo "== the dashboard answers plain HTTP on the LAN port =="
+          lan="$(hostname -I | awk '{print $1}')"
+          code="$(curl -s -o /dev/null -w '%{http_code}' "http://${lan}:3000/api/v1/auth/status")"
+          test "$code" = 200 || { echo "FAIL: plain HTTP from ${lan} answered ${code}"; exit 1; }
+          echo "  ✓ 200 over plain HTTP from ${lan}"
+
+          echo "== the installer said what it chose =="
+          # In full in the installer's log, in short on its screen (#1894).
+          log="$(ls -1t /var/log/balance/install-*.log | head -n 1)"
+          grep -q 'Reached: through a proxy, 192.0.2.10' "$log" \
+            && grep -q 'HTTPS: the proxy' "$log" \
+            || { echo "FAIL: the log does not name the proxy"; grep -A3 'Reached:' "$log" || true; exit 1; }
+          grep -A3 'Reached:' "$log"
+          grep -q 'How you reach it   Through a proxy at 192.0.2.10' /tmp/install-proxy.screen \
+            && grep -q 'Who does HTTPS     The proxy' /tmp/install-proxy.screen \
+            || { echo "FAIL: the summary does not name the proxy"; cat /tmp/install-proxy.screen; exit 1; }
+          if grep -q 'expose.md' /tmp/install-proxy.screen; then echo "FAIL: the certificate line behind a proxy"; exit 1; fi
+          bash /opt/balance/scripts/smoke_check.sh --health
+          PROXY
+
+      - name: Drop the proxy, register a passkey, then re-run install.sh as an update
+        # As an operator who stops using the proxy does (expose.md): the proxy off the list and the
+        # empty TLS_CERT_FILE line removed. The passkey is a dummy row: the installer only counts.
+        run: |
+          docker exec -i balance-ci bash -s <<'PASSKEY'
+          set -euo pipefail
+          env_file=/opt/balance/backend/.env
+          sed -i -e 's/^TRUSTED_PROXY_IPS=.*/TRUSTED_PROXY_IPS=127.0.0.1,::1/' -e '/^TLS_CERT_FILE=/d' "$env_file"
+          # sed -i rewrote the file as root; hand it back to the service user so the backend can read it.
+          chown balance:balance "$env_file"
+          # As `balance`: the database is the service's, and a root writer would leave root's files beside it.
+          sudo -u balance /opt/balance/backend/.venv/bin/python - <<'PY'
+          import sqlite3
+
+          db = sqlite3.connect("/opt/balance/backend/data/balance.db")
+          with db:
+              db.execute("INSERT INTO auth_users (username, password_hash) VALUES ('ci-passkey', 'x')")
+              user = db.execute("SELECT id FROM auth_users WHERE username = 'ci-passkey'").fetchone()[0]
+              db.execute(
+                  "INSERT INTO auth_webauthn_credentials (user_id, credential_id, credential_public_key)"
+                  " VALUES (?, 'ci-dummy-credential', x'00')",
+                  (user,),
+              )
+          print("passkeys:", db.execute("SELECT COUNT(*) FROM auth_webauthn_credentials").fetchone()[0])
+          PY
+          PASSKEY
+          # The re-run is an update, and since #2190 its fetch runs as `balance`: this job's upstream is
+          # a local bare repository root unpacked, which git refuses that user as of dubious ownership.
+          # A real box fetches from GitHub; the fresh-install job names the same path for both users.
+          docker exec balance-ci git config --system --add safe.directory /srv/upstream.git
+          docker exec -e BALANCE_FRONTEND_HOST=ci.local -e BALANCE_REPO_URL=/srv/upstream.git \
+            balance-ci bash -c 'set -o pipefail; bash /opt/balance/install.sh 2>&1 | tee /tmp/install-passkey.screen'
+
+      - name: Assert — reached directly with a passkey, HTTPS comes on and the passkey name stays empty
+        run: |
+          docker exec -i balance-ci bash -s <<'DIRECT'
+          set -euo pipefail
+          env_file=/opt/balance/backend/.env
+          tls=/etc/balance/tls
+
+          echo "== a local authority and a certificate for ci.local =="
+          test -s "$tls/ca.crt" && test -s "$tls/server.crt" || { echo "FAIL: no local authority after the update"; exit 1; }
+          openssl x509 -in "$tls/server.crt" -noout -ext subjectAltName | grep -q "DNS:ci.local" \
+            || { echo "FAIL: the certificate does not name ci.local"; exit 1; }
+          grep -qx "TLS_CERT_FILE=$tls/server.crt" "$env_file" || { echo "FAIL: TLS_CERT_FILE does not name it"; exit 1; }
+          systemctl is-enabled --quiet balance-tls-renew.timer || { echo "FAIL: the renewal timer is not enabled"; exit 1; }
+          echo "  ✓ authority, certificate for ci.local, TLS_CERT_FILE, renewal armed"
+
+          echo "== the passkey name stays empty: an update never renames a passkey =="
+          test "$(grep -c '^WEBAUTHN_RP_ID=' "$env_file")" = 1 && grep -qx 'WEBAUTHN_RP_ID=' "$env_file" \
+            || { echo "FAIL: WEBAUTHN_RP_ID changed with a passkey on record: $(grep '^WEBAUTHN_RP_ID=' "$env_file")"; exit 1; }
+          log="$(ls -1t /var/log/balance/update-*.log | head -n 1)"
+          grep -q 'Passkey name: left empty, because 1 passkey exists' "$log" \
+            || { echo "FAIL: the installer did not say why"; grep -A3 'Reached:' "$log" || true; exit 1; }
+          grep -A3 'Reached:' "$log"
+          grep -qE 'Passkey name       .*unchanged, 1 passkey' /tmp/install-passkey.screen \
+            || { echo "FAIL: the summary does not say the name is unchanged"; cat /tmp/install-passkey.screen; exit 1; }
+          echo "  ✓ WEBAUTHN_RP_ID= kept, and said why"
+
+          echo "== https://ci.local:3000 answers with that certificate; plain HTTP on the LAN is sent there =="
+          code="$(curl -s -o /dev/null -w '%{http_code}' --cacert "$tls/ca.crt" \
+            --resolve ci.local:3000:127.0.0.1 https://ci.local:3000/api/v1/auth/status)"
+          test "$code" = 200 || { echo "FAIL: https://ci.local:3000 answered ${code}"; exit 1; }
+          lan="$(hostname -I | awk '{print $1}')"
+          got="$(curl -s -o /dev/null -w '%{http_code}' -H 'Host: ci.local:3000' "http://${lan}:3000/")"
+          test "$got" = 308 || { echo "FAIL: plain HTTP from ${lan} answered ${got}"; exit 1; }
+          echo "  ✓ 200 over HTTPS, 308 from ${lan}"
+          bash /opt/balance/scripts/smoke_check.sh --health
+          DIRECT
+
+      - name: Diagnostics on failure
+        if: failure()
+        run: |
+          docker exec balance-ci systemctl --no-pager --failed || true
+          docker exec balance-ci systemctl status balance.service --no-pager -l || true
+          docker exec balance-ci systemctl status balance-frontend.service --no-pager -l || true
+          docker exec balance-ci journalctl -n 200 --no-pager || true
+
+      - name: Tear down the container
+        if: always()
+        run: docker rm -f balance-ci || true

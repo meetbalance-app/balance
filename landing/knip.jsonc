@@ -1,0 +1,9 @@
+// `npm run knip:landing` in frontend/ (#1560): files, exports and dependencies nothing in the
+// landing uses. The landing has no knip of its own; the frontend's pinned one reads this directory.
+// backend/tests/test_knip_landing.py holds these rules.
+{
+  // Every page's script (the `<script type="module">` of an index.html) but the root page's, which
+  // knip's vite plugin reads itself. The legal pages count while their switches (src/config.ts) are
+  // off: their code stays in the tree for the day they go on.
+  "entry": ["src/founding-main.tsx", "src/legal-main.tsx"]
+}

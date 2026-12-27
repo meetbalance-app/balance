@@ -1,0 +1,104 @@
+# Schemathesis configuration for scripts/api_fuzz.sh (#1752), the API fuzz gate and meter in
+# .github/workflows/api-fuzz.yml. The failures known today, each with its reason, are in
+# baseline.json beside this file; backend/tests/test_api_fuzz_config.py holds both files to the
+# OpenAPI snapshot and to the rules written here.
+
+# The session scripts/api_fuzz.sh sets up in the throwaway database, as the browser holds it: the
+# cookie, and the CSRF token every write needs. Missing variables stop the run before a request.
+headers = { Cookie = "balance_session=${API_FUZZ_SESSION}", "X-CSRF-Token" = "${API_FUZZ_CSRF}" }
+
+# No replay of an earlier run's requests and no example database: every run is its own.
+[cache]
+enabled = false
+
+[generation]
+database = "none"
+
+# ── Left out: each one ends the session the run is authenticated with, or replaces the database ──
+# Left out of the RUN, not of the fuzzing: scripts/api_fuzz.sh fuzzes them after it, one at a time,
+# each in a session of its own, the system ones last (#1995).
+
+# Ends the run's own session.
+[[operations]]
+include-name = "POST /api/v1/auth/logout"
+enabled = false
+
+# Ends every session, the run's own included.
+[[operations]]
+include-name = "POST /api/v1/auth/logout-all"
+enabled = false
+
+# Can end the run's own session: its id is in the answer of GET /auth/sessions.
+[[operations]]
+include-name = "DELETE /api/v1/auth/sessions/{session_id}"
+enabled = false
+
+# A changed password ends every other session and can end this one.
+[[operations]]
+include-name = "POST /api/v1/auth/change-password"
+enabled = false
+
+# A re-enrolment revokes the session it ran in (#1767); begin and confirm go together.
+[[operations]]
+include-name = "POST /api/v1/auth/totp/re-enroll/begin"
+enabled = false
+
+# The second half of the re-enrolment above.
+[[operations]]
+include-name = "POST /api/v1/auth/totp/re-enroll/confirm"
+enabled = false
+
+# Replaces the whole database, the account and its session with it.
+[[operations]]
+include-name = "POST /api/v1/system/restore"
+enabled = false
+
+# Rewrites the .env the backend runs on (the harness's copy), DATABASE_URL and SECRET_KEY included.
+[[operations]]
+include-name = "PUT /api/v1/system/config"
+enabled = false
+
+# ── Allowed 502/503: each needs a service outside the box, which the throwaway backend has not ──
+# Only the one status each answers when that service is missing; a 500 from any of them is red.
+
+# Enable Banking closes the session at the bank; there is no certificate, and no network.
+[[operations]]
+include-name = "DELETE /api/v1/sync/disconnect/{session_id}"
+checks.not_a_server_error.expected-statuses = ["2xx", "3xx", "4xx", "502"]
+
+# The PDF renderer is the frontend, which the harness does not start.
+[[operations]]
+include-name = "POST /api/v1/reports/export"
+checks.not_a_server_error.expected-statuses = ["2xx", "3xx", "4xx", "502"]
+
+# The same renderer, for a share link.
+[[operations]]
+include-name = "POST /api/v1/reports/share"
+checks.not_a_server_error.expected-statuses = ["2xx", "3xx", "4xx", "502"]
+
+# The ECB's rates, from the internet.
+[[operations]]
+include-name = "POST /api/v1/system/fx/refresh"
+checks.not_a_server_error.expected-statuses = ["2xx", "3xx", "4xx", "502"]
+
+# A channel's test message goes through its service (Apprise); none is reachable, and the route
+# answers every failed delivery with 502, an unparseable target included.
+[[operations]]
+include-name = "POST /api/v1/notifications/channels/{channel_id}/test"
+checks.not_a_server_error.expected-statuses = ["2xx", "3xx", "4xx", "502"]
+
+# Web push is switched off by the E2E exports (PUSH_NOTIFICATIONS_ENABLED=false).
+[[operations]]
+include-name = "POST /api/v1/notifications/push/test"
+checks.not_a_server_error.expected-statuses = ["2xx", "3xx", "4xx", "503"]
+
+# The waitlist mails a confirmation link through the mail server, and the harness sets none
+# (SMTP_HOST is empty): the signup answers 503, as it does on a box without one.
+[[operations]]
+include-name = "POST /api/v1/waitlist/signups"
+checks.not_a_server_error.expected-statuses = ["2xx", "3xx", "4xx", "503"]
+
+# The launch mail, through the same mail server.
+[[operations]]
+include-name = "POST /api/v1/system/waitlist/launch-mail"
+checks.not_a_server_error.expected-statuses = ["2xx", "3xx", "4xx", "503"]

@@ -1,0 +1,65 @@
+Balance
+Copyright (C) 2026 Mark Frelink
+
+SPDX-License-Identifier: AGPL-3.0-only
+
+This program is free software: you can redistribute it and/or modify it under the
+terms of the GNU Affero General Public License, VERSION 3 ONLY, as published by the
+Free Software Foundation.
+
+Version 3 only, and not "or (at your option) any later version": a later-version
+clause licenses this code under terms that do not exist yet, and alongside a
+commercial licence the exact conditions have to be knowable. This is the outbound
+grant; the AGPL-3.0 text in LICENSE is the licence itself, reproduced verbatim, and
+the "or any later version" wording in its "How to Apply These Terms" appendix is the
+Free Software Foundation's example notice -- not a grant made here.
+
+This program is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+PARTICULAR PURPOSE.  See the GNU Affero General Public License for more details.
+
+You should have received a copy of the GNU Affero General Public License along with
+this program.  If not, see <https://www.gnu.org/licenses/>.
+
+---
+
+DUAL LICENSING
+
+Balance is also available under a separate commercial licence, for use without the
+AGPL's source-disclosure obligations. Enquiries: licensing@meetbalance.app
+
+CONTRIBUTIONS
+
+Contributions are accepted under AGPL-3.0. A Contributor License Agreement covering
+the dual-licence model is in preparation; until it is published, CONTRIBUTING.md sets
+out exactly which changes can be merged in the meantime.
+
+THIRD-PARTY
+
+Fonts are licensed under the SIL Open Font License 1.1: those vendored under
+frontend/public/fonts/ and landing/public/fonts/, and those next/font fetches at build
+time and serves from the application's own origin. The licence text and each family's
+copyright notice sit in those two directories; THIRD-PARTY-NOTICES.md says which file
+covers which family.
+
+Merchant data shipped in backend/data/merchant_fixture.jsonl.gz is derived from two open
+datasets -- Overture Maps Foundation Places and Foursquare OS Places -- and NOT from
+OpenStreetMap. The OpenStreetMap extract Balance shipped before 21 September 2026 was a
+different file, backend/data/merchant_fixture.json.gz; its OpenStreetMap content was
+replaced that day, and the file itself left the repository the next. Each source of the
+places file keeps its own terms, and they travel with it in backend/data/NOTICE-places.md
+and backend/data/NOTICE-foursquare.txt; read those for the per-contributor licences,
+because Overture carries several.
+
+OpenStreetMap data still reaches the application in two places. One is the map tiles
+beside a transaction's location, served by CARTO from the OpenStreetMap database. The
+other is the coordinates an install cached from Nominatim, OpenStreetMap's geocoding
+service, before that lookup was removed on 22 September 2026: they stay in its own
+database, as the city_coordinates rows whose source is "nominatim". Both are
+(c) OpenStreetMap contributors, available under the Open Database License (ODbL) 1.0 --
+https://opendatacommons.org/licenses/odbl/1-0/ -- and the credit is shown beside the map.
+
+Notices that third-party components require us to pass on are collected in
+THIRD-PARTY-NOTICES.md, and scripts/check_dependency_licenses.py fails the build when a
+dependency cannot be redistributed under AGPL-3.0. The full dependency inventory is in
+the SBOM attached to each release.

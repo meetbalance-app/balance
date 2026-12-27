@@ -1,0 +1,78 @@
+# Ruff's rules for everything OUTSIDE `backend/`, which until now was everything outside any rules.
+#
+# WHY THIS FILE EXISTS (#615, #598). Ruff resolves its configuration by walking up from each file.
+# `backend/**` finds `backend/pyproject.toml`; `scripts/**` and the repo root found nothing, so they
+# were linted with ruff's built-in defaults instead of this project's rule set — while the
+# `release_preflight.sh` ruff stage runs `cd backend && ruff check .` and never looks at them at all.
+#
+# TWO DIFFERENT RULE SETS OVER ONE REPOSITORY IS NOT A GAP, IT IS A CONTRADICTION, and it cost
+# something concrete on 30 August 2026: the pre-commit hook auto-fixed `scripts/` and DELETED eleven
+# `# noqa` comments that carry reasons — `# noqa: S603 — list-form, no shell; args are constants +
+# git refs`, `# noqa: S105 — a marker literal, not a credential`, `# noqa: E402 — needs the sys.path
+# line above`. Every one was reported as an unused suppression, and every one is correct: `S`, `E`
+# and the rest ARE selected by this project. They were "unused" only under a config that is not
+# this project's. A tool that removes a justified suppression because it cannot see the rule it
+# suppresses is worse than one that says nothing.
+#
+# So the selection below MIRRORS `backend/pyproject.toml`. Keep the two in step: they are two copies
+# of one decision, which is the fault class this repo spends most of its gates on. The alternative —
+# one config at the root that `backend/pyproject.toml` extends — is the right shape and a larger
+# change than the commit that needed this.
+
+line-length = 100
+
+# `.pre-commit-config.yaml` excludes `docs/records/` from its own ruff hook, and it is excluded here
+# for the same decision, so the two authorities cannot disagree about it: that directory holds
+# scripts that have already RUN and letters that have already been SENT (#685) — `--fix` once
+# rewrote 48 lines of them, turning a record into a paraphrase of itself.
+#
+# `.claude/hooks/` was excluded too, on the reasoning that its findings were the S603/S607 pair and
+# the fail-open `try/except/pass`. It carried 79 findings by 30 September 2026 and no gate read
+# them (#1860). It is linted now: the pair is ignored below for the same reason as `scripts/`, each
+# fail-open handler carries its reason on the line, and the preflight's `repo: ruff outside
+# backend/` stage and CI's matching step run `ruff check scripts .claude/hooks`. The pre-commit
+# hook still skips it; its own comment says why.
+exclude = ["docs/records"]
+
+target-version = "py311"
+
+[lint]
+select = ["E", "F", "I", "B", "SIM", "S", "UP", "C4", "ERA001"]
+# Same three as backend, same reasons: E402 has legitimate uses behind a `sys.path` line, E501 is
+# handled by the formatter's line-length, and S101 (`assert`) is how these scripts narrow types.
+ignore = ["E402", "E501", "B008", "B904", "S101"]
+
+[lint.per-file-ignores]
+# A gate script's whole job is to shell out to `git`, `npx` and friends and read what they say.
+# `S603`/`S607` object to exactly that. MEASURED before choosing: dropping this line makes ruff
+# want a suppression on 45 call sites, of which 17 already carry one — so the alternative is
+# writing 28 more `# noqa` comments into scripts whose every subprocess call is the same call.
+# That is the noise `backend/pyproject.toml` avoids for S101 in tests, for the same reason.
+#
+# AND THE 17 `# noqa: S603/S607` COMMENTS THAT USED TO SIT ON THOSE CALLS ARE NOW PLAIN COMMENTS —
+# same sentence, no `# noqa:` prefix. That is #615's real complaint answered: the issue is not that
+# the rules went unenforced, it is that "# noqa: S603 — list-form, no shell" READS AS A JUDGEMENT
+# — someone saw a warning, weighed it, wrote down why the call is safe — when nothing had ever
+# warned. The reason is worth keeping; the claim that it settled something is not.
+#
+# The alternative was dropping this line so the rules go genuinely live. Measured: 45 call sites
+# would need a suppression and 17 had one, so 28 new `# noqa` lines across gate scripts nobody is
+# otherwise touching. Enforcement bought with that much noise is how a gate gets turned off.
+# Decided by the maintainer, 30 August 2026.
+#
+# `RUF100` (unused-noqa) IS DELIBERATELY NOT SELECTED, and this is the one place that decision is
+# written down. It would keep dead directives from coming back — and the pre-commit hook runs ruff
+# with `--fix`, so it would do that by DELETING them, reasons and all. That is precisely the harm
+# this file was created to stop. A rule that cleans up by removing prose is not worth the tidiness.
+"scripts/*.py" = ["S603", "S607"]
+# The agent hooks, for the identical reason: a guard's whole job is to shell out to `git` and read
+# what it says, and its test builds a repository with `git` to prove it (#1860).
+".claude/hooks/*.py" = ["S603", "S607"]
+# The cases the Semgrep rules must find (#1995): SQL built from a value on purpose (S608, UP031),
+# and the test mode's `# ruleid:` / `# ok:` annotations, which read as commented-out code (ERA001).
+".semgrep/*.py" = ["S608", "UP031", "ERA001"]
+
+[lint.isort]
+# Mirrors backend. Without it `import app.models` reads as third-party and ruff demands it be
+# re-sorted in among `pydantic` — which is how a correctly-ordered file was reported as unsorted.
+known-first-party = ["app"]

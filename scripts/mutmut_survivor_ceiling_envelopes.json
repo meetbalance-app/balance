@@ -1,0 +1,11 @@
+{
+  "_": "The most mutants the monthly mutation run on budget_envelopes (.github/workflows/mutmut-envelopes.yml, #1789) may leave alive: survived plus no tests, read by scripts/mutmut_summary.py as the money run's own ceiling is. A run above it is red. It only comes down: set ceiling to what a counted run left alive, and append the same value to history with its date and the run it came from. It was null until the first counted run, run 39872394327, set it (#2370).",
+  "ceiling": 502,
+  "history": [
+    {
+      "on": "2026-10-23",
+      "ceiling": 502,
+      "why": "first counted run: 3744 mutants on budget_envelopes, 3239 killed, 502 survived, 0 without tests, 3 timeouts (workflow_dispatch run 39872394327 on the branch that deals the shards mutant by mutant, #2370; four hosted shards of 44 to 63 minutes)"
+    }
+  ]
+}

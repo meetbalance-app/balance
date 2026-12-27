@@ -1,0 +1,6897 @@
+{
+  "intents": {
+    "net_worth": {
+      "bg": [
+        "нетна стойност",
+        "общо салдо",
+        "колко струвам",
+        "колко имам общо"
+      ],
+      "cs": [
+        "čistá hodnota majetku",
+        "celkový zůstatek",
+        "kolik mám cenu",
+        "kolik toho mám celkem"
+      ],
+      "da": [
+        "formue",
+        "samlet saldo",
+        "hvor meget er jeg værd?",
+        "hvor meget har jeg i alt?"
+      ],
+      "de": [
+        "vermögen",
+        "gesamtsaldo",
+        "wie viel bin ich wert?",
+        "wie viel habe ich insgesamt?"
+      ],
+      "el": [
+        "καθαρή περιουσία",
+        "συνολικό υπόλοιπο",
+        "πόσο αξίζω",
+        "πόσα έχω συνολικά;"
+      ],
+      "en": [
+        "net worth",
+        "total balance",
+        "how much am i worth",
+        "how much do i have in total",
+        "total wealth",
+        "my holdings",
+        "total value"
+      ],
+      "es": [
+        "patrimonio neto",
+        "saldo total",
+        "¿cuánto valgo?",
+        "¿cuánto tengo en total?"
+      ],
+      "et": [
+        "netoväärtus",
+        "kogusaldo",
+        "kui palju ma väärt olen",
+        "kui palju mul kokku on"
+      ],
+      "fi": [
+        "nettovarallisuus",
+        "kokonaissaldo",
+        "kuinka paljon olen arvoinen",
+        "kuinka paljon minulla on yhteensä"
+      ],
+      "fr": [
+        "patrimoine net",
+        "solde total",
+        "combien est-ce que je vaux ?",
+        "combien ai-je au total ?"
+      ],
+      "hu": [
+        "nettó vagyon",
+        "teljes egyenleg",
+        "mennyit érek",
+        "összesen mennyi van nálam?"
+      ],
+      "it": [
+        "patrimonio netto",
+        "saldo totale",
+        "quanto valgo?",
+        "quanto ho in totale?"
+      ],
+      "lt": [
+        "turtas",
+        "bendras likutis",
+        "kiek aš esu vertas",
+        "kiek iš viso turiu"
+      ],
+      "lv": [
+        "tīrā vērtība",
+        "kopējais atlikums",
+        "cik esmu vērts",
+        "cik man kopā ir"
+      ],
+      "nb": [
+        "formue",
+        "total saldo",
+        "hvor mye er jeg verdt",
+        "hvor mye har jeg totalt?"
+      ],
+      "nl": [
+        "nettovermogen",
+        "totaalsaldo",
+        "hoeveel ben ik waard?",
+        "hoeveel heb ik in totaal?"
+      ],
+      "pl": [
+        "wartość netto",
+        "saldo ogółem",
+        "ile jestem wart",
+        "ile mam w sumie"
+      ],
+      "pt": [
+        "património líquido",
+        "saldo total",
+        "quanto valho eu?",
+        "quanto tenho no total?"
+      ],
+      "ro": [
+        "averea netă",
+        "soldul total",
+        "cât valorez",
+        "cât am în total"
+      ],
+      "sk": [
+        "čisté imanie",
+        "celkový zostatok",
+        "koľko som hodný",
+        "koľko mám celkom"
+      ],
+      "sl": [
+        "neto premoženje",
+        "skupni znesek",
+        "koliko sem vreden",
+        "koliko imam skupaj"
+      ],
+      "sv": [
+        "förmögenhet",
+        "slutsaldo",
+        "hur mycket är jag värd",
+        "hur mycket har jag totalt?"
+      ]
+    },
+    "account_balance": {
+      "bg": [
+        "салдо по сметката",
+        "колко има по сметката ми",
+        "салдото по сметката ми"
+      ],
+      "cs": [
+        "zůstatek na účtu",
+        "kolik mám na účtu",
+        "zůstatek na mém účtu"
+      ],
+      "da": [
+        "kontosaldo",
+        "hvor meget har jeg på min konto?",
+        "saldoen på min konto"
+      ],
+      "de": [
+        "kontostand",
+        "wie viel guthaben habe ich auf meinem konto?",
+        "kontostand"
+      ],
+      "el": [
+        "υπόλοιπο λογαριασμού",
+        "πόσα χρήματα υπάρχουν στον λογαριασμό μου",
+        "υπόλοιπο του λογαριασμού μου"
+      ],
+      "en": [
+        "account balance",
+        "how much is on my account",
+        "balance of my account",
+        "my balance"
+      ],
+      "es": [
+        "saldo de la cuenta",
+        "¿cuánto tengo en mi cuenta?",
+        "saldo de mi cuenta"
+      ],
+      "et": [
+        "konto saldo",
+        "kui palju on minu kontol",
+        "minu konto saldo"
+      ],
+      "fi": [
+        "tilin saldo",
+        "kuinka paljon tililläni on",
+        "tilini saldo"
+      ],
+      "fr": [
+        "solde du compte",
+        "quel est le solde de mon compte ?",
+        "solde de mon compte"
+      ],
+      "hu": [
+        "számlaegyenleg",
+        "mennyi van a számlámon?",
+        "számlám egyenlege"
+      ],
+      "it": [
+        "saldo del conto",
+        "quanto c'è sul mio conto",
+        "saldo del mio conto"
+      ],
+      "lt": [
+        "sąskaitos likutis",
+        "kiek pinigų yra mano sąskaitoje",
+        "mano sąskaitos likutis"
+      ],
+      "lv": [
+        "konta atlikums",
+        "cik naudas ir manā kontā",
+        "mana konta atlikums"
+      ],
+      "nb": [
+        "kontosaldo",
+        "hvor mye har jeg på kontoen min?",
+        "saldoen på kontoen min"
+      ],
+      "nl": [
+        "rekeningsaldo",
+        "hoeveel staat er op mijn rekening?",
+        "saldo van mijn rekening"
+      ],
+      "pl": [
+        "saldo konta",
+        "ile mam na koncie",
+        "saldo mojego konta"
+      ],
+      "pt": [
+        "saldo da conta",
+        "quanto tenho na minha conta?",
+        "saldo da minha conta"
+      ],
+      "ro": [
+        "soldul contului",
+        "cât am în cont",
+        "soldul contului meu"
+      ],
+      "sk": [
+        "zostatok na účte",
+        "koľko mám na účte",
+        "zostatok na mojom účte"
+      ],
+      "sl": [
+        "stanje na računu",
+        "koliko denarja imam na računu",
+        "stanje na mojem računu"
+      ],
+      "sv": [
+        "kontosaldo",
+        "hur mycket har jag på mitt konto",
+        "saldo på mitt konto"
+      ]
+    },
+    "income_total": {
+      "bg": [
+        "колко съм спечелил",
+        "колко пари спечелих",
+        "доходът ми",
+        "общи приходи"
+      ],
+      "cs": [
+        "kolik jsem vydělal",
+        "kolik jsem vydělal",
+        "můj příjem",
+        "celkové příjmy"
+      ],
+      "da": [
+        "hvor meget tjente jeg?",
+        "hvor meget tjente jeg?",
+        "min indkomst",
+        "samlet indkomst"
+      ],
+      "de": [
+        "wie viel habe ich verdient?",
+        "wie viel habe ich verdient?",
+        "mein einkommen",
+        "gesamteinnahmen"
+      ],
+      "el": [
+        "πόσα χρήματα κέρδισα",
+        "πόσα χρήματα έβγαλα;",
+        "το εισόδημά μου",
+        "συνολικά έσοδα"
+      ],
+      "en": [
+        "how much did i earn",
+        "how much did i make",
+        "my income",
+        "total income",
+        "money came in",
+        "what did i make",
+        "what did i earn",
+        "bring in",
+        "take home",
+        "take-home",
+        "total deposits",
+        "total earnings",
+        "rake in",
+        "have i earned"
+      ],
+      "es": [
+        "¿cuánto gané?",
+        "¿cuánto he ganado?",
+        "mis ingresos",
+        "ingresos totales"
+      ],
+      "et": [
+        "kui palju ma teenisin",
+        "kui palju ma teenisin",
+        "minu sissetulek",
+        "kogutulu"
+      ],
+      "fi": [
+        "kuinka paljon ansaitsin",
+        "paljonko ansaitsin",
+        "tuloni",
+        "kokonaistulot"
+      ],
+      "fr": [
+        "combien ai-je gagné ?",
+        "combien ai-je gagné ?",
+        "mes revenus",
+        "revenu total"
+      ],
+      "hu": [
+        "mennyit kerestem",
+        "mennyit kerestem",
+        "a jövedelmem",
+        "teljes jövedelem"
+      ],
+      "it": [
+        "quanto ho guadagnato",
+        "quanto ho guadagnato?",
+        "il mio reddito",
+        "reddito complessivo"
+      ],
+      "lt": [
+        "kiek uždirbau",
+        "kiek uždirbau",
+        "mano pajamos",
+        "bendrosios pajamos"
+      ],
+      "lv": [
+        "cik es nopelnīju",
+        "cik es nopelnīju",
+        "mani ienākumi",
+        "kopējie ienākumi"
+      ],
+      "nb": [
+        "hvor mye tjente jeg?",
+        "hvor mye tjente jeg?",
+        "inntekten min",
+        "samlet inntekt"
+      ],
+      "nl": [
+        "hoeveel heb ik verdiend?",
+        "hoeveel heb ik verdiend?",
+        "mijn inkomen",
+        "totale inkomsten"
+      ],
+      "pl": [
+        "ile zarobiłem",
+        "ile zarobiłem",
+        "moje dochody",
+        "dochód ogółem"
+      ],
+      "pt": [
+        "quanto é que ganhei?",
+        "quanto é que ganhei?",
+        "o meu rendimento",
+        "rendimento total"
+      ],
+      "ro": [
+        "cât am câștigat",
+        "cât am câștigat",
+        "venitul meu",
+        "venitul total"
+      ],
+      "sk": [
+        "koľko som zarobil",
+        "koľko som zarobil",
+        "môj príjem",
+        "celkové príjmy"
+      ],
+      "sl": [
+        "koliko sem zaslužil",
+        "koliko sem zaslužil",
+        "moj dohodek",
+        "skupni prihodek"
+      ],
+      "sv": [
+        "hur mycket tjänade jag?",
+        "hur mycket tjänade jag?",
+        "min inkomst",
+        "totala intäkter"
+      ]
+    },
+    "expense_total": {
+      "bg": [
+        "колко пари изхарчих",
+        "общи разходи",
+        "общи разходи"
+      ],
+      "cs": [
+        "kolik jsem utratil",
+        "celkové výdaje",
+        "celkové výdaje"
+      ],
+      "da": [
+        "hvor meget brugte jeg?",
+        "samlede udgifter",
+        "samlede udgifter"
+      ],
+      "de": [
+        "wie viel habe ich ausgegeben?",
+        "gesamtausgaben",
+        "gesamtausgaben"
+      ],
+      "el": [
+        "πόσα ξόδεψα;",
+        "συνολικές δαπάνες",
+        "συνολικά έξοδα"
+      ],
+      "en": [
+        "how much did i spend",
+        "total spending",
+        "total expenses",
+        "what did i spend",
+        "have i spent"
+      ],
+      "es": [
+        "¿cuánto me he gastado?",
+        "gasto total",
+        "gastos totales"
+      ],
+      "et": [
+        "kui palju ma kulutasin",
+        "kogukulud",
+        "kogukulud"
+      ],
+      "fi": [
+        "kuinka paljon kulutin",
+        "kokonaismenot",
+        "kokonaiskulut"
+      ],
+      "fr": [
+        "combien ai-je dépensé ?",
+        "dépenses totales",
+        "total des dépenses"
+      ],
+      "hu": [
+        "mennyit költöttem",
+        "teljes kiadás",
+        "teljes kiadások"
+      ],
+      "it": [
+        "quanto ho speso",
+        "spesa complessiva",
+        "spese totali"
+      ],
+      "lt": [
+        "kiek aš išleidau",
+        "bendros išlaidos",
+        "bendros išlaidos"
+      ],
+      "lv": [
+        "cik es iztērēju",
+        "kopējie izdevumi",
+        "kopējie izdevumi"
+      ],
+      "nb": [
+        "hvor mye brukte jeg?",
+        "samlede utgifter",
+        "samlede utgifter"
+      ],
+      "nl": [
+        "hoeveel heb ik uitgegeven?",
+        "totale uitgaven",
+        "totale uitgaven"
+      ],
+      "pl": [
+        "ile wydałem",
+        "całkowite wydatki",
+        "koszty ogółem"
+      ],
+      "pt": [
+        "quanto é que gastei?",
+        "despesas totais",
+        "despesas totais"
+      ],
+      "ro": [
+        "cât am cheltuit",
+        "cheltuieli totale",
+        "cheltuieli totale"
+      ],
+      "sk": [
+        "koľko som minul",
+        "celkové výdavky",
+        "celkové výdavky"
+      ],
+      "sl": [
+        "koliko sem porabil",
+        "skupni izdatki",
+        "skupni stroški"
+      ],
+      "sv": [
+        "hur mycket spenderade jag",
+        "totala utgifter",
+        "totala kostnader"
+      ]
+    },
+    "cashflow": {
+      "bg": [
+        "колко съм спестил",
+        "колко остава",
+        "моят паричен поток",
+        "нетен резултат"
+      ],
+      "cs": [
+        "kolik jsem ušetřil",
+        "kolik toho zbývá",
+        "můj peněžní tok",
+        "čistý výsledek"
+      ],
+      "da": [
+        "hvor meget har jeg sparet?",
+        "hvor meget der er tilbage",
+        "min likviditet",
+        "nettoresultat"
+      ],
+      "de": [
+        "wie viel habe ich gespart?",
+        "wie viel bleibt noch übrig?",
+        "mein cashflow",
+        "nettoergebnis"
+      ],
+      "el": [
+        "πόσα χρήματα εξοικονόμησα",
+        "πόσο έχει μείνει",
+        "οι ταμειακές μου ροές",
+        "καθαρό αποτέλεσμα"
+      ],
+      "en": [
+        "how much did i save",
+        "how much is left over",
+        "my cashflow",
+        "net result",
+        "cash flow",
+        "left over",
+        "put aside"
+      ],
+      "es": [
+        "¿cuánto he ahorrado?",
+        "¿cuánto queda?",
+        "mi flujo de caja",
+        "resultado neto"
+      ],
+      "et": [
+        "kui palju ma säästsin",
+        "kui palju on järele jäänud",
+        "minu rahavoog",
+        "netotulemus"
+      ],
+      "fi": [
+        "kuinka paljon säästin",
+        "kuinka paljon on jäljellä",
+        "kassavirtaani",
+        "lopputulos"
+      ],
+      "fr": [
+        "combien ai-je économisé ?",
+        "combien reste-t-il ?",
+        "ma trésorerie",
+        "résultat net"
+      ],
+      "hu": [
+        "mennyit spóroltam",
+        "mennyi maradt",
+        "a pénzforgalmam",
+        "nettó eredmény"
+      ],
+      "it": [
+        "quanto ho risparmiato",
+        "quanto ne è rimasto",
+        "il mio flusso di cassa",
+        "risultato netto"
+      ],
+      "lt": [
+        "kiek sutaupiau",
+        "kiek liko",
+        "mano pinigų srautas",
+        "grynasis rezultatas"
+      ],
+      "lv": [
+        "cik daudz es ietaupīju",
+        "cik daudz ir palicis pāri",
+        "mana naudas plūsma",
+        "tīrais rezultāts"
+      ],
+      "nb": [
+        "hvor mye sparte jeg?",
+        "hvor mye er det igjen",
+        "min kontantstrøm",
+        "nettoresultat"
+      ],
+      "nl": [
+        "hoeveel heb ik bespaard?",
+        "hoeveel blijft er over",
+        "mijn kasstroom",
+        "nettoresultaat"
+      ],
+      "pl": [
+        "ile udało mi się zaoszczędzić",
+        "ile zostało",
+        "moje przepływy pieniężne",
+        "wynik netto"
+      ],
+      "pt": [
+        "quanto é que poupei?",
+        "quanto é que sobra?",
+        "o meu fluxo de caixa",
+        "resultado líquido"
+      ],
+      "ro": [
+        "cât am economisit",
+        "cât a mai rămas",
+        "fluxul meu de numerar",
+        "rezultat net"
+      ],
+      "sk": [
+        "koľko som ušetril",
+        "koľko toho zostalo",
+        "moje peňažné toky",
+        "čistý výsledok"
+      ],
+      "sl": [
+        "koliko sem prihranil",
+        "koliko je še ostalo",
+        "moj denarni tok",
+        "končni izid"
+      ],
+      "sv": [
+        "hur mycket sparade jag?",
+        "hur mycket som är kvar",
+        "mitt kassaflöde",
+        "nettoresultat"
+      ]
+    },
+    "top_categories": {
+      "bg": [
+        "къде изчезнаха парите ми?",
+        "основни категории на разходите",
+        "най-големите категории",
+        "разбивка на разходите"
+      ],
+      "cs": [
+        "kam se poděly moje peníze?",
+        "hlavní výdajové kategorie",
+        "největší kategorie",
+        "rozpis výdajů"
+      ],
+      "da": [
+        "hvor er mine penge blevet af?",
+        "de største udgiftskategorier",
+        "de største kategorier",
+        "udgiftsoversigt"
+      ],
+      "de": [
+        "wo ist mein geld geblieben?",
+        "wichtigste ausgabenkategorien",
+        "wichtigste kategorien",
+        "aufschlüsselung der ausgaben"
+      ],
+      "el": [
+        "πού πήγαν τα χρήματά μου;",
+        "κύριες κατηγορίες δαπανών",
+        "μεγαλύτερες κατηγορίες",
+        "ανάλυση δαπανών"
+      ],
+      "en": [
+        "where did my money go",
+        "top spending categories",
+        "biggest categories",
+        "spending breakdown",
+        "expense categories"
+      ],
+      "es": [
+        "¿dónde se ha ido mi dinero?",
+        "principales categorías de gasto",
+        "categorías principales",
+        "desglose de gastos"
+      ],
+      "et": [
+        "kuhu mu raha kadus",
+        "suurimad kulukategooriad",
+        "suurimad kategooriad",
+        "kulude jaotus"
+      ],
+      "fi": [
+        "minne rahani katosivat",
+        "suurimmat kulutusluokat",
+        "suurimmat luokat",
+        "menojen erittely"
+      ],
+      "fr": [
+        "où est passé mon argent ?",
+        "principales catégories de dépenses",
+        "principales catégories",
+        "répartition des dépenses"
+      ],
+      "hu": [
+        "hova tűnt a pénzem?",
+        "legfontosabb kiadási kategóriák",
+        "legfontosabb kategóriák",
+        "kiadások bontása"
+      ],
+      "it": [
+        "dove sono finiti i miei soldi?",
+        "principali categorie di spesa",
+        "categorie principali",
+        "ripartizione delle spese"
+      ],
+      "lt": [
+        "kur dingo mano pinigai",
+        "pagrindinės išlaidų kategorijos",
+        "pagrindinės kategorijos",
+        "išlaidų paskirstymas"
+      ],
+      "lv": [
+        "kur palika mana nauda?",
+        "galvenās izdevumu kategorijas",
+        "galvenās kategorijas",
+        "izdevumu sadalījums"
+      ],
+      "nb": [
+        "hvor ble pengene mine av?",
+        "de største utgiftskategoriene",
+        "de største kategoriene",
+        "fordeling av utgifter"
+      ],
+      "nl": [
+        "waar is mijn geld gebleven?",
+        "belangrijkste uitgavencategorieën",
+        "belangrijkste categorieën",
+        "uitgavenoverzicht"
+      ],
+      "pl": [
+        "gdzie się podziały moje pieniądze?",
+        "główne kategorie wydatków",
+        "największe kategorie",
+        "podział wydatków"
+      ],
+      "pt": [
+        "para onde foi o meu dinheiro?",
+        "principais categorias de despesas",
+        "principais categorias",
+        "discriminação das despesas"
+      ],
+      "ro": [
+        "unde mi-au dispărut banii?",
+        "principalele categorii de cheltuieli",
+        "cele mai importante categorii",
+        "defalcarea cheltuielilor"
+      ],
+      "sk": [
+        "kam sa podeli moje peniaze?",
+        "najväčšie výdavkové kategórie",
+        "najväčšie kategórie",
+        "rozpis výdavkov"
+      ],
+      "sl": [
+        "kam je izginil moj denar?",
+        "najpomembnejše kategorije porabe",
+        "največje kategorije",
+        "razčlenitev izdatkov"
+      ],
+      "sv": [
+        "vart tog mina pengar vägen?",
+        "de största utgiftskategorierna",
+        "de största kategorierna",
+        "kostnadsfördelning"
+      ]
+    },
+    "top_merchants": {
+      "bg": [
+        "на кого съм платил най-много",
+        "най-добрите търговци",
+        "най-големите търговци",
+        "къде пазарувам най-често"
+      ],
+      "cs": [
+        "komu jsem zaplatil nejvíc",
+        "nejlepší prodejci",
+        "největší obchodníci",
+        "kde nakupuji nejčastěji"
+      ],
+      "da": [
+        "hvem har jeg betalt mest til?",
+        "de bedste forhandlere",
+        "de største forhandlere",
+        "hvor handler jeg mest?"
+      ],
+      "de": [
+        "wem habe ich am meisten bezahlt?",
+        "top-händler",
+        "größte händler",
+        "wo kaufe ich am häufigsten ein?"
+      ],
+      "el": [
+        "σε ποιον πλήρωσα τα περισσότερα",
+        "κορυφαίοι έμποροι",
+        "οι μεγαλύτεροι έμποροι",
+        "πού ψωνίζω περισσότερο;"
+      ],
+      "en": [
+        "who did i pay the most",
+        "top merchants",
+        "biggest merchants",
+        "where do i shop most"
+      ],
+      "es": [
+        "¿a quién le pagué más?",
+        "los principales comerciantes",
+        "los comerciantes más importantes",
+        "¿dónde compro más a menudo?"
+      ],
+      "et": [
+        "kellele ma maksin kõige rohkem",
+        "parimad müüjad",
+        "suurimad kauplejad",
+        "kus ma kõige sagedamini sisseoste teen"
+      ],
+      "fi": [
+        "kenelle maksoin eniten",
+        "suosituimmat kauppiaat",
+        "suurimmat kauppiaat",
+        "missä teen eniten ostoksia"
+      ],
+      "fr": [
+        "à qui ai-je versé le plus d'argent ?",
+        "les meilleurs commerçants",
+        "les plus grands commerçants",
+        "où est-ce que je fais le plus souvent mes courses ?"
+      ],
+      "hu": [
+        "kinek fizettem a legtöbbet",
+        "legnépszerűbb kereskedők",
+        "legnagyobb kereskedők",
+        "hol vásárolok leggyakrabban?"
+      ],
+      "it": [
+        "a chi ho pagato di più?",
+        "i migliori commercianti",
+        "i maggiori commercianti",
+        "dove faccio la spesa più spesso?"
+      ],
+      "lt": [
+        "kam sumokėjau daugiausia",
+        "geriausi pardavėjai",
+        "didžiausi prekybininkai",
+        "kur dažniausiai apsipirku"
+      ],
+      "lv": [
+        "kam es samaksāju visvairāk",
+        "vadošie tirgotāji",
+        "lielākie tirgotāji",
+        "kur es visbiežāk iepērkos"
+      ],
+      "nb": [
+        "hvem betalte jeg mest til?",
+        "de største forhandlerne",
+        "de største forhandlerne",
+        "hvor handler jeg mest?"
+      ],
+      "nl": [
+        "aan wie heb ik het meeste betaald?",
+        "topverkopers",
+        "grootste handelaren",
+        "waar ga ik het vaakst winkelen?"
+      ],
+      "pl": [
+        "komu zapłaciłem najwięcej",
+        "najlepsi sprzedawcy",
+        "najwięksi sprzedawcy",
+        "gdzie najczęściej robię zakupy?"
+      ],
+      "pt": [
+        "a quem é que paguei mais?",
+        "principais comerciantes",
+        "maiores comerciantes",
+        "onde é que faço mais compras"
+      ],
+      "ro": [
+        "cui i-am plătit cel mai mult",
+        "cei mai buni comercianți",
+        "cei mai mari comercianți",
+        "unde fac cumpărături cel mai des"
+      ],
+      "sk": [
+        "komu som zaplatil najviac",
+        "najlepší predajcovia",
+        "najväčší obchodníci",
+        "kde nakupujem najčastejšie"
+      ],
+      "sl": [
+        "komu sem plačal največ",
+        "najboljši trgovci",
+        "največji trgovci",
+        "kje največ nakupujem"
+      ],
+      "sv": [
+        "vem betalade jag mest till",
+        "de främsta handlarna",
+        "de största handlarna",
+        "var handlar jag mest?"
+      ]
+    },
+    "spend_by_category": {
+      "bg": [
+        "колко пари изхарчих за",
+        "колко харча за",
+        "разходи за"
+      ],
+      "cs": [
+        "kolik jsem utratil za",
+        "kolik utratím za",
+        "výdaje na"
+      ],
+      "da": [
+        "hvor meget brugte jeg på",
+        "hvor meget bruger jeg på",
+        "udgifter til"
+      ],
+      "de": [
+        "wie viel habe ich dafür ausgegeben?",
+        "wie viel gebe ich aus für",
+        "ausgaben für"
+      ],
+      "el": [
+        "πόσα ξόδεψα για",
+        "πόσα ξοδεύω για",
+        "δαπάνες για"
+      ],
+      "en": [
+        "how much did i spend on",
+        "how much do i spend on",
+        "spending on"
+      ],
+      "es": [
+        "¿cuánto me he gastado en",
+        "¿cuánto me gasto en",
+        "gasto en"
+      ],
+      "et": [
+        "kui palju ma kulutasin",
+        "kui palju ma kulutan",
+        "kulutused"
+      ],
+      "fi": [
+        "kuinka paljon käytin",
+        "kuinka paljon käytän",
+        "menot"
+      ],
+      "fr": [
+        "combien ai-je dépensé pour",
+        "combien est-ce que je dépense pour",
+        "dépenses consacrées à"
+      ],
+      "hu": [
+        "mennyit költöttem",
+        "mennyit költök",
+        "kiadások a"
+      ],
+      "it": [
+        "quanto ho speso per",
+        "quanto spendo per",
+        "spesa per"
+      ],
+      "lt": [
+        "kiek išleidau už",
+        "kiek aš išleidžiu",
+        "išlaidos"
+      ],
+      "lv": [
+        "cik daudz es iztērēju par",
+        "cik daudz es tērēju par",
+        "izdevumi par"
+      ],
+      "nb": [
+        "hvor mye brukte jeg på",
+        "hvor mye bruker jeg på",
+        "utgifter til"
+      ],
+      "nl": [
+        "hoeveel heb ik uitgegeven aan",
+        "hoeveel geef ik uit aan",
+        "uitgaven voor"
+      ],
+      "pl": [
+        "ile wydałem na",
+        "ile wydaję na",
+        "wydatki na"
+      ],
+      "pt": [
+        "quanto é que gastei em",
+        "quanto é que gasto em",
+        "despesas com"
+      ],
+      "ro": [
+        "cât am cheltuit pe",
+        "cât cheltuiesc pe",
+        "cheltuieli pentru"
+      ],
+      "sk": [
+        "koľko som minul na",
+        "koľko miniem na",
+        "výdavky na"
+      ],
+      "sl": [
+        "koliko sem porabil za",
+        "koliko porabim za",
+        "izdatki za"
+      ],
+      "sv": [
+        "hur mycket spenderade jag på",
+        "hur mycket lägger jag ut på",
+        "utgifter för"
+      ]
+    },
+    "spend_at_merchant": {
+      "bg": [
+        "колко пари похарчих в",
+        "колко платих, за да",
+        "разходи за"
+      ],
+      "cs": [
+        "kolik jsem utratil v",
+        "kolik jsem zaplatil za",
+        "výdaje na"
+      ],
+      "da": [
+        "hvor meget brugte jeg hos",
+        "hvor meget betalte jeg for",
+        "udgifter til"
+      ],
+      "de": [
+        "wie viel habe ich bei",
+        "wie viel habe ich dafür bezahlt?",
+        "ausgaben bei"
+      ],
+      "el": [
+        "πόσα ξόδεψα στο",
+        "πόσα πλήρωσα για να",
+        "δαπάνες σε"
+      ],
+      "en": [
+        "how much did i spend at",
+        "how much did i pay to",
+        "spending at"
+      ],
+      "es": [
+        "¿cuánto me he gastado en",
+        "¿cuánto pagué por",
+        "gasto en"
+      ],
+      "et": [
+        "kui palju ma kulutasin",
+        "kui palju ma maksin, et",
+        "kulutused"
+      ],
+      "fi": [
+        "kuinka paljon kulutin",
+        "paljonko maksoin",
+        "kulutus"
+      ],
+      "fr": [
+        "combien ai-je dépensé chez",
+        "combien ai-je payé pour",
+        "dépenses à"
+      ],
+      "hu": [
+        "mennyit költöttem a",
+        "mennyit fizettem azért, hogy",
+        "kiadások a"
+      ],
+      "it": [
+        "quanto ho speso da",
+        "quanto ho pagato per",
+        "spesa presso"
+      ],
+      "lt": [
+        "kiek išleidau",
+        "kiek sumokėjau už",
+        "išlaidos"
+      ],
+      "lv": [
+        "cik daudz es iztērēju",
+        "cik es samaksāju par",
+        "izdevumi par"
+      ],
+      "nb": [
+        "hvor mye brukte jeg på",
+        "hvor mye betalte jeg for å",
+        "utgifter til"
+      ],
+      "nl": [
+        "hoeveel heb ik uitgegeven bij",
+        "hoeveel heb ik betaald om",
+        "uitgaven bij"
+      ],
+      "pl": [
+        "ile wydałem w",
+        "ile zapłaciłem za",
+        "wydatki na"
+      ],
+      "pt": [
+        "quanto é que gastei no",
+        "quanto é que paguei para",
+        "despesas em"
+      ],
+      "ro": [
+        "cât am cheltuit la",
+        "cât am plătit pentru",
+        "cheltuieli la"
+      ],
+      "sk": [
+        "koľko som minul v",
+        "koľko som zaplatil za",
+        "výdavky na"
+      ],
+      "sl": [
+        "koliko sem porabil v",
+        "koliko sem plačal za",
+        "poraba pri"
+      ],
+      "sv": [
+        "hur mycket spenderade jag på",
+        "hur mycket betalade jag för att",
+        "utgifter vid"
+      ]
+    },
+    "biggest_expense": {
+      "bg": [
+        "най-големият разход",
+        "най-големият разход",
+        "най-скъпата покупка"
+      ],
+      "cs": [
+        "největší výdaj",
+        "největší výdaj",
+        "nejdražší nákup"
+      ],
+      "da": [
+        "største udgift",
+        "største udgift",
+        "det dyreste køb"
+      ],
+      "de": [
+        "größter kostenpunkt",
+        "größter kostenpunkt",
+        "teuerste anschaffung"
+      ],
+      "el": [
+        "μεγαλύτερη δαπάνη",
+        "μεγαλύτερη δαπάνη",
+        "η πιο ακριβή αγορά"
+      ],
+      "en": [
+        "biggest expense",
+        "largest expense",
+        "most expensive purchase",
+        "largest purchase",
+        "biggest purchase"
+      ],
+      "es": [
+        "el mayor gasto",
+        "el mayor gasto",
+        "la compra más cara"
+      ],
+      "et": [
+        "suurim kulu",
+        "suurim kulu",
+        "kõige kallim ost"
+      ],
+      "fi": [
+        "suurin kustannus",
+        "suurin kustannus",
+        "kallein hankinta"
+      ],
+      "fr": [
+        "dépense la plus importante",
+        "dépense la plus importante",
+        "l'achat le plus cher"
+      ],
+      "hu": [
+        "legnagyobb kiadás",
+        "legnagyobb kiadás",
+        "a legdrágább vásárlás"
+      ],
+      "it": [
+        "spesa maggiore",
+        "spesa maggiore",
+        "l'acquisto più costoso"
+      ],
+      "lt": [
+        "didžiausios išlaidos",
+        "didžiausios išlaidos",
+        "brangiausias pirkimas"
+      ],
+      "lv": [
+        "lielākie izdevumi",
+        "lielākie izdevumi",
+        "dārgākais pirkums"
+      ],
+      "nb": [
+        "største utgiften",
+        "største utgiften",
+        "det dyreste kjøpet"
+      ],
+      "nl": [
+        "grootste uitgave",
+        "grootste uitgave",
+        "duurste aankoop"
+      ],
+      "pl": [
+        "największy wydatek",
+        "największy wydatek",
+        "najdroższy zakup"
+      ],
+      "pt": [
+        "maior despesa",
+        "maior despesa",
+        "a compra mais cara"
+      ],
+      "ro": [
+        "cea mai mare cheltuială",
+        "cea mai mare cheltuială",
+        "cea mai scumpă achiziție"
+      ],
+      "sk": [
+        "najväčšia výdavková položka",
+        "najväčšia výdavková položka",
+        "najdrahší nákup"
+      ],
+      "sl": [
+        "največji strošek",
+        "največji strošek",
+        "najdražji nakup"
+      ],
+      "sv": [
+        "största utgiften",
+        "största kostnaden",
+        "det dyraste köpet"
+      ]
+    },
+    "biggest_income": {
+      "bg": [
+        "най-голям доход",
+        "най-голямото находище",
+        "най-голямата заплата"
+      ],
+      "cs": [
+        "nejvyšší příjem",
+        "největší vklad",
+        "nejvyšší výplata"
+      ],
+      "da": [
+        "største indtægt",
+        "største indskud",
+        "den største lønseddel"
+      ],
+      "de": [
+        "höchstes einkommen",
+        "größte einlage",
+        "höchster lohn"
+      ],
+      "el": [
+        "μεγαλύτερο εισόδημα",
+        "μεγαλύτερη κατάθεση",
+        "ο μεγαλύτερος μισθός"
+      ],
+      "en": [
+        "biggest income",
+        "largest deposit",
+        "biggest paycheck",
+        "biggest deposit",
+        "biggest incoming",
+        "largest incoming",
+        "single largest payment",
+        "largest amount",
+        "amount received",
+        "biggest payment in"
+      ],
+      "es": [
+        "mayor ingreso",
+        "el mayor depósito",
+        "el sueldo más alto"
+      ],
+      "et": [
+        "suurim tulu",
+        "suurim hoius",
+        "suurim palgatšekk"
+      ],
+      "fi": [
+        "suurin tulo",
+        "suurin talletus",
+        "suurin palkka"
+      ],
+      "fr": [
+        "revenu le plus élevé",
+        "le plus gros dépôt",
+        "le salaire le plus élevé"
+      ],
+      "hu": [
+        "legnagyobb jövedelem",
+        "legnagyobb betét",
+        "a legnagyobb fizetés"
+      ],
+      "it": [
+        "reddito più elevato",
+        "il deposito più consistente",
+        "stipendio più alto"
+      ],
+      "lt": [
+        "didžiausios pajamos",
+        "didžiausias indėlis",
+        "didžiausia alga"
+      ],
+      "lv": [
+        "lielākie ienākumi",
+        "lielākais noguldījums",
+        "lielākā alga"
+      ],
+      "nb": [
+        "største inntekt",
+        "største innskudd",
+        "største lønnsslipp"
+      ],
+      "nl": [
+        "grootste inkomen",
+        "grootste storting",
+        "het hoogste salaris"
+      ],
+      "pl": [
+        "największy dochód",
+        "największy depozyt",
+        "najwyższa wypłata"
+      ],
+      "pt": [
+        "maior rendimento",
+        "maior depósito",
+        "o maior salário"
+      ],
+      "ro": [
+        "cel mai mare venit",
+        "cel mai mare depozit",
+        "cel mai mare salariu"
+      ],
+      "sk": [
+        "najvyšší príjem",
+        "najväčší vklad",
+        "najvyššia výplata"
+      ],
+      "sl": [
+        "največji prihodek",
+        "največji polog",
+        "najvišja plača"
+      ],
+      "sv": [
+        "största inkomsten",
+        "största insättningen",
+        "den största lönen"
+      ]
+    },
+    "transaction_count": {
+      "bg": [
+        "колко транзакции",
+        "брой транзакции",
+        "колко плащания"
+      ],
+      "cs": [
+        "kolik transakcí",
+        "počet transakcí",
+        "kolik splátek"
+      ],
+      "da": [
+        "hvor mange transaktioner",
+        "antal transaktioner",
+        "hvor mange betalinger"
+      ],
+      "de": [
+        "wie viele transaktionen",
+        "anzahl der transaktionen",
+        "wie viele zahlungen"
+      ],
+      "el": [
+        "πόσες συναλλαγές",
+        "αριθμός συναλλαγών",
+        "πόσες δόσεις"
+      ],
+      "en": [
+        "how many transactions",
+        "number of transactions",
+        "how many payments"
+      ],
+      "es": [
+        "¿cuántas transacciones?",
+        "número de transacciones",
+        "¿cuántos pagos?"
+      ],
+      "et": [
+        "kui palju tehinguid",
+        "tehingute arv",
+        "kui palju makseid"
+      ],
+      "fi": [
+        "kuinka monta tapahtumaa",
+        "tapahtumien lukumäärä",
+        "kuinka monta maksua"
+      ],
+      "fr": [
+        "combien de transactions",
+        "nombre de transactions",
+        "combien de versements"
+      ],
+      "hu": [
+        "hány tranzakció",
+        "tranzakciók száma",
+        "hány részletben"
+      ],
+      "it": [
+        "quante transazioni",
+        "numero di transazioni",
+        "quanti pagamenti"
+      ],
+      "lt": [
+        "kiek sandorių",
+        "sandorių skaičius",
+        "kiek įmokų"
+      ],
+      "lv": [
+        "cik daudz darījumu",
+        "darījumu skaits",
+        "cik maksājumu"
+      ],
+      "nb": [
+        "hvor mange transaksjoner",
+        "antall transaksjoner",
+        "hvor mange innbetalinger"
+      ],
+      "nl": [
+        "hoeveel transacties",
+        "aantal transacties",
+        "hoeveel betalingen"
+      ],
+      "pl": [
+        "ile transakcji",
+        "liczba transakcji",
+        "ile rat"
+      ],
+      "pt": [
+        "quantas transações",
+        "número de transações",
+        "quantos pagamentos"
+      ],
+      "ro": [
+        "câte tranzacții",
+        "numărul de tranzacții",
+        "câte plăți"
+      ],
+      "sk": [
+        "koľko transakcií",
+        "počet transakcií",
+        "koľko splátok"
+      ],
+      "sl": [
+        "koliko transakcij",
+        "število transakcij",
+        "koliko plačil"
+      ],
+      "sv": [
+        "hur många transaktioner",
+        "antal transaktioner",
+        "hur många betalningar"
+      ]
+    },
+    "subscriptions_total": {
+      "bg": [
+        "колко струват абонаментите ми?",
+        "общ брой абонаменти",
+        "разходи за абонамент"
+      ],
+      "cs": [
+        "kolik mě stojí moje předplatné",
+        "celkový počet předplatných",
+        "náklady na předplatné"
+      ],
+      "da": [
+        "hvor meget koster mine abonnementer?",
+        "samlet antal abonnementer",
+        "abonnementsomkostninger"
+      ],
+      "de": [
+        "wie viel kosten meine abonnements?",
+        "gesamtzahl der abonnements",
+        "abonnementkosten"
+      ],
+      "el": [
+        "πόσο κοστίζουν οι συνδρομές μου;",
+        "συνολικός αριθμός συνδρομών",
+        "κόστος συνδρομής"
+      ],
+      "en": [
+        "how much do my subscriptions cost",
+        "total subscriptions",
+        "subscription costs",
+        "what do i pay for subscriptions",
+        "subscription cost"
+      ],
+      "es": [
+        "¿cuánto cuestan mis suscripciones?",
+        "total de suscripciones",
+        "costes de suscripción"
+      ],
+      "et": [
+        "kui palju maksavad minu tellimused",
+        "tellimuste koguarv",
+        "tellimiskulud"
+      ],
+      "fi": [
+        "paljonko tilaukseni maksavat",
+        "tilauksien kokonaismäärä",
+        "tilausmaksut"
+      ],
+      "fr": [
+        "combien coûtent mes abonnements ?",
+        "nombre total d'abonnements",
+        "frais d'abonnement"
+      ],
+      "hu": [
+        "mennyibe kerülnek az előfizetéseim?",
+        "előfizetések száma",
+        "előfizetési költségek"
+      ],
+      "it": [
+        "quanto costano i miei abbonamenti?",
+        "numero totale di abbonamenti",
+        "costi di abbonamento"
+      ],
+      "lt": [
+        "kiek kainuoja mano prenumeratos",
+        "bendras prenumeratų skaičius",
+        "prenumeratos kaina"
+      ],
+      "lv": [
+        "cik maksā manas abonementu pakalpojumi",
+        "kopējais abonementu skaits",
+        "abonēšanas izmaksas"
+      ],
+      "nb": [
+        "hvor mye koster abonnementene mine?",
+        "totalt antall abonnementer",
+        "abonnementsutgifter"
+      ],
+      "nl": [
+        "hoeveel kosten mijn abonnementen?",
+        "totaal aantal abonnementen",
+        "abonnementskosten"
+      ],
+      "pl": [
+        "ile kosztują moje subskrypcje",
+        "łączna liczba subskrypcji",
+        "koszty subskrypcji"
+      ],
+      "pt": [
+        "quanto custam as minhas assinaturas?",
+        "total de assinaturas",
+        "custos de subscrição"
+      ],
+      "ro": [
+        "cât costă abonamentele mele?",
+        "numărul total de abonamente",
+        "costurile abonamentului"
+      ],
+      "sk": [
+        "koľko stoja moje predplatné?",
+        "celkový počet predplatných",
+        "náklady na predplatné"
+      ],
+      "sl": [
+        "koliko stanejo moje naročnine?",
+        "skupno število naročnin",
+        "stroški naročnine"
+      ],
+      "sv": [
+        "hur mycket kostar mina prenumerationer?",
+        "totalt antal prenumerationer",
+        "abonnemangskostnader"
+      ]
+    },
+    "recurring_total": {
+      "en": [
+        "recurring payments",
+        "recurring charges",
+        "recurring bills",
+        "recurring costs",
+        "recurring expenses"
+      ]
+    },
+    "financial_health": {
+      "bg": [
+        "как се справям финансово?",
+        "как стоят нещата с финансите ми",
+        "какво е финансовото ми състояние",
+        "дайте ми обща представа",
+        "финансово състояние",
+        "как е финансовото ми състояние?"
+      ],
+      "cs": [
+        "jak jsem na tom finančně",
+        "jak jsem na tom finančně",
+        "jak na tom jsem finančně",
+        "dejte mi přehled",
+        "finanční zdraví",
+        "jaká je moje finanční situace?"
+      ],
+      "da": [
+        "hvordan står det til med min økonomi?",
+        "hvordan ser min økonomi ud?",
+        "hvordan ser min økonomiske situation ud?",
+        "giv mig et overblik",
+        "økonomisk sundhed",
+        "hvordan ser min økonomiske situation ud?"
+      ],
+      "de": [
+        "wie sieht es finanziell bei mir aus?",
+        "wie sieht es mit meinen finanzen aus?",
+        "wie sieht meine finanzielle lage aus?",
+        "gib mir einen überblick.",
+        "finanzielle gesundheit",
+        "wie sieht meine finanzielle situation aus?"
+      ],
+      "el": [
+        "πώς τα πάω οικονομικά;",
+        "πώς είναι η οικονομική μου κατάσταση;",
+        "ποια είναι η οικονομική μου κατάσταση;",
+        "δώσε μου μια γενική εικόνα",
+        "οικονομική ευρωστία",
+        "πώς είναι η οικονομική μου κατάσταση;"
+      ],
+      "en": [
+        "how am i doing financially",
+        "how are my finances",
+        "how do i stand financially",
+        "give me an overview",
+        "financial health",
+        "how is my financial situation",
+        "financial shape",
+        "good shape"
+      ],
+      "es": [
+        "¿cómo voy económicamente?",
+        "¿cómo están mis finanzas?",
+        "¿cuál es mi situación económica?",
+        "dame una visión general",
+        "salud financiera",
+        "¿cómo está mi situación económica?"
+      ],
+      "et": [
+        "kuidas mul rahaliselt läheb",
+        "kuidas on mu rahaline olukord",
+        "kuidas on minu rahaline olukord",
+        "anna mulle ülevaade",
+        "rahanduslik heaolu",
+        "kuidas on minu rahaline olukord?"
+      ],
+      "fi": [
+        "miten taloudellinen tilanteeni on",
+        "miten talouteni on",
+        "mikä on taloudellinen tilanteeni",
+        "anna minulle yleiskatsaus",
+        "taloudellinen tilanne",
+        "miten taloudellinen tilanteeni on"
+      ],
+      "fr": [
+        "comment se porte ma situation financière ?",
+        "comment vont mes finances ?",
+        "quelle est ma situation financière ?",
+        "donne-moi un aperçu",
+        "santé financière",
+        "quelle est ma situation financière ?"
+      ],
+      "hu": [
+        "hogy állok anyagilag?",
+        "hogy állok anyagilag?",
+        "hogy állok anyagilag?",
+        "adj egy áttekintést!",
+        "pénzügyi helyzet",
+        "hogy állok anyagilag?"
+      ],
+      "it": [
+        "come sto andando dal punto di vista finanziario?",
+        "come va la mia situazione finanziaria?",
+        "qual è la mia situazione finanziaria?",
+        "dammi una panoramica",
+        "salute finanziaria",
+        "com'è la mia situazione finanziaria?"
+      ],
+      "lt": [
+        "kaip man sekasi finansiškai",
+        "kaip sekasi mano finansai",
+        "kokia yra mano finansinė padėtis",
+        "pateikite man apžvalgą",
+        "finansinė padėtis",
+        "kokia yra mano finansinė padėtis"
+      ],
+      "lv": [
+        "kā man klājas finansiāli",
+        "kā klājas manām finansēm",
+        "kāda ir mana finansiālā situācija",
+        "sniedziet man pārskatu",
+        "finansiālā stabilitāte",
+        "kāda ir mana finansiālā situācija"
+      ],
+      "nb": [
+        "hvordan står det til med økonomien min?",
+        "hvordan står det til med økonomien min?",
+        "hvordan er min økonomiske situasjon?",
+        "gi meg en oversikt",
+        "økonomisk helse",
+        "hvordan er min økonomiske situasjon?"
+      ],
+      "nl": [
+        "hoe staat het financieel met mij?",
+        "hoe staat het met mijn financiën?",
+        "hoe staat het met mijn financiële situatie?",
+        "geef me een overzicht",
+        "financiële gezondheid",
+        "hoe is mijn financiële situatie?"
+      ],
+      "pl": [
+        "jak mi idzie pod względem finansowym?",
+        "jak wygląda moja sytuacja finansowa?",
+        "jaka jest moja sytuacja finansowa?",
+        "przedstaw mi ogólny zarys",
+        "kondycja finansowa",
+        "jak wygląda moja sytuacja finansowa?"
+      ],
+      "pt": [
+        "como é que estou financeiramente?",
+        "como estão as minhas finanças?",
+        "qual é a minha situação financeira?",
+        "dá-me uma visão geral",
+        "saúde financeira",
+        "como está a minha situação financeira?"
+      ],
+      "ro": [
+        "cum stau din punct de vedere financiar?",
+        "cum stau cu finanțele?",
+        "care este situația mea financiară",
+        "dă-mi o imagine de ansamblu",
+        "sănătatea financiară",
+        "cum stau din punct de vedere financiar?"
+      ],
+      "sk": [
+        "ako som na tom finančne",
+        "ako som na tom finančne",
+        "ako som na tom finančne",
+        "daj mi prehľad",
+        "finančné zdravie",
+        "ako je na tom moja finančná situácia?"
+      ],
+      "sl": [
+        "kako mi gre finančno",
+        "kako je z mojimi financami",
+        "kakšno je moje finančno stanje",
+        "daj mi pregled",
+        "finančno stanje",
+        "kako je z mojim finančnim položajem"
+      ],
+      "sv": [
+        "hur ser min ekonomiska situation ut?",
+        "hur ser min ekonomi ut?",
+        "hur ser min ekonomiska situation ut",
+        "ge mig en översikt",
+        "ekonomisk hälsa",
+        "hur ser min ekonomiska situation ut?"
+      ]
+    },
+    "recurring_cost": {
+      "bg": [
+        "цената на моята",
+        "месечна цена",
+        "разходите за",
+        "колко струва",
+        "колко струва"
+      ],
+      "cs": [
+        "náklady na můj",
+        "měsíční náklady",
+        "náklady na",
+        "kolik to stojí",
+        "kolik to stojí"
+      ],
+      "da": [
+        "udgiften til min",
+        "månedlige omkostninger",
+        "omkostningerne ved",
+        "hvor meget koster det?",
+        "hvad koster det?"
+      ],
+      "de": [
+        "kosten für meine",
+        "monatliche kosten",
+        "die kosten für",
+        "wie viel kostet das?",
+        "wie hoch sind die kosten?"
+      ],
+      "el": [
+        "κόστος του",
+        "μηνιαίο κόστος",
+        "το κόστος του",
+        "πόσο κοστίζει;",
+        "πόσο κοστίζει;"
+      ],
+      "en": [
+        "cost of my",
+        "monthly cost",
+        "the cost of",
+        "how much does it cost",
+        "what is the cost"
+      ],
+      "es": [
+        "coste de mi",
+        "coste mensual",
+        "el coste de",
+        "¿cuánto cuesta?",
+        "¿cuánto cuesta?"
+      ],
+      "et": [
+        "minu",
+        "kuumaksumus",
+        "kulu",
+        "kui palju see maksab",
+        "kui palju see maksab"
+      ],
+      "fi": [
+        "minun... kustannukset",
+        "kuukausikustannus",
+        "kustannukset",
+        "paljonko se maksaa",
+        "paljonko se maksaa"
+      ],
+      "fr": [
+        "coût de mon",
+        "coût mensuel",
+        "le coût de",
+        "combien ça coûte ?",
+        "quel est le prix ?"
+      ],
+      "hu": [
+        "a költsége",
+        "havi költség",
+        "a költsége",
+        "mennyibe kerül",
+        "mennyibe kerül"
+      ],
+      "it": [
+        "costo del mio",
+        "costo mensile",
+        "il costo di",
+        "quanto costa",
+        "quanto costa"
+      ],
+      "lt": [
+        "mano išlaidos",
+        "mėnesinė kaina",
+        "kaina",
+        "kiek tai kainuoja",
+        "kiek tai kainuoja"
+      ],
+      "lv": [
+        "manas izmaksas",
+        "mēneša izmaksas",
+        "izmaksas par",
+        "cik tas maksā",
+        "cik tas maksā"
+      ],
+      "nb": [
+        "kostnaden for min",
+        "månedlig kostnad",
+        "kostnaden for",
+        "hvor mye koster det",
+        "hva koster det"
+      ],
+      "nl": [
+        "kosten van mijn",
+        "maandelijkse kosten",
+        "de kosten van",
+        "hoeveel kost het?",
+        "wat zijn de kosten"
+      ],
+      "pl": [
+        "koszt mojego",
+        "koszt miesięczny",
+        "koszt",
+        "ile to kosztuje",
+        "ile to kosztuje"
+      ],
+      "pt": [
+        "custo do meu",
+        "custo mensal",
+        "o custo de",
+        "quanto custa?",
+        "qual é o custo?"
+      ],
+      "ro": [
+        "costul meu",
+        "costul lunar",
+        "costul",
+        "cât costă",
+        "care este costul"
+      ],
+      "sk": [
+        "náklady na môj",
+        "mesačné náklady",
+        "náklady na",
+        "koľko to stojí",
+        "aká je cena"
+      ],
+      "sl": [
+        "stroški mojega",
+        "mesečni strošek",
+        "stroški",
+        "koliko stane",
+        "koliko stane"
+      ],
+      "sv": [
+        "kostnaden för min",
+        "månadskostnad",
+        "kostnaden för",
+        "hur mycket kostar det",
+        "vad kostar det"
+      ]
+    },
+    "savings_rate": {
+      "bg": [
+        "каква е степента на спестяване при мен?",
+        "колко от доходите си спестявам",
+        "процент на спестяванията"
+      ],
+      "cs": [
+        "jaká je moje míra úspor?",
+        "kolik ze svého příjmu si odkládám stranou",
+        "procento úspor"
+      ],
+      "da": [
+        "hvad er min opsparingsprocent?",
+        "hvor stor en del af min indkomst sparer jeg op",
+        "besparelsesprocent"
+      ],
+      "de": [
+        "wie hoch ist meine sparquote?",
+        "wie viel von meinem einkommen spare ich?",
+        "prozentsatz der einsparungen"
+      ],
+      "el": [
+        "ποιο είναι το ποσοστό αποταμίευσής μου;",
+        "πόσο από το εισόδημά μου αποταμιεύω",
+        "ποσοστό εξοικονόμησης"
+      ],
+      "en": [
+        "what is my savings rate",
+        "how much of my income do i save",
+        "savings percentage",
+        "percentage of my income",
+        "portion of my income"
+      ],
+      "es": [
+        "¿cuál es mi tasa de ahorro?",
+        "¿qué porcentaje de mis ingresos ahorro?",
+        "porcentaje de ahorro"
+      ],
+      "et": [
+        "kui suur on minu säästmismäär",
+        "kui suure osa oma sissetulekust ma säästan",
+        "säästu protsent"
+      ],
+      "fi": [
+        "mikä on säästämisasteeni",
+        "kuinka suuren osan tuloistani säästän",
+        "säästöprosentti"
+      ],
+      "fr": [
+        "quel est mon taux d'épargne ?",
+        "quelle part de mes revenus est-ce que j'épargne ?",
+        "pourcentage d'économies"
+      ],
+      "hu": [
+        "mennyi a megtakarítási arányom?",
+        "jövedelmem mekkora részét teszem félre",
+        "megtakarítási arány"
+      ],
+      "it": [
+        "qual è il mio tasso di risparmio?",
+        "quanto del mio reddito metto da parte",
+        "percentuale di risparmio"
+      ],
+      "lt": [
+        "koks yra mano taupymo lygis",
+        "kiek iš savo pajamų aš sutaupau",
+        "taupymo procentas"
+      ],
+      "lv": [
+        "kāds ir mans uzkrājumu īpatsvars",
+        "cik daudz no saviem ienākumiem es ietaupu",
+        "uzkrājumu procentuālā daļa"
+      ],
+      "nb": [
+        "hvor stor er spareraten min?",
+        "hvor mye av inntekten min sparer jeg",
+        "besparelsesprosent"
+      ],
+      "nl": [
+        "wat is mijn spaarpercentage?",
+        "hoeveel van mijn inkomen spaar ik",
+        "besparingspercentage"
+      ],
+      "pl": [
+        "jaka jest moja stopa oszczędzania?",
+        "jaką część moich dochodów odkładam",
+        "procent oszczędności"
+      ],
+      "pt": [
+        "qual é a minha taxa de poupança?",
+        "que percentagem do meu rendimento poupo?",
+        "percentagem de poupança"
+      ],
+      "ro": [
+        "care este rata mea de economisire?",
+        "cât din venitul meu economisesc",
+        "procentul de economii"
+      ],
+      "sk": [
+        "aká je moja miera úspor?",
+        "koľko zo svojho príjmu si odkladám",
+        "percento úspor"
+      ],
+      "sl": [
+        "kakšna je moja stopnja varčevanja",
+        "koliko svojega dohodka prihranim",
+        "odstotek prihrankov"
+      ],
+      "sv": [
+        "hur stor är min sparandegrad?",
+        "hur stor del av min inkomst sparar jag",
+        "besparingsprocent"
+      ]
+    },
+    "average_spend": {
+      "bg": [
+        "колко харча средно",
+        "средни месечни разходи",
+        "колко обикновено харча"
+      ],
+      "cs": [
+        "kolik v průměru utratím",
+        "průměrné měsíční výdaje",
+        "kolik obvykle utratím"
+      ],
+      "da": [
+        "hvor meget bruger jeg i gennemsnit?",
+        "gennemsnitlige månedlige udgifter",
+        "hvad bruger jeg normalt?"
+      ],
+      "de": [
+        "wie viel gebe ich durchschnittlich aus?",
+        "durchschnittliche monatliche ausgaben",
+        "wie viel gebe ich normalerweise aus?"
+      ],
+      "el": [
+        "πόσα ξοδεύω κατά μέσο όρο",
+        "μέσες μηνιαίες δαπάνες",
+        "πόσα ξοδεύω συνήθως"
+      ],
+      "en": [
+        "how much do i spend on average",
+        "average monthly spending",
+        "what do i usually spend",
+        "average per month",
+        "typical monthly",
+        "monthly outgoings",
+        "normal month"
+      ],
+      "es": [
+        "¿cuánto gasto de media?",
+        "gasto medio mensual",
+        "¿cuánto suelo gastar?"
+      ],
+      "et": [
+        "kui palju ma keskmiselt kulutan",
+        "keskmised igakuised kulutused",
+        "kui palju ma tavaliselt kulutan"
+      ],
+      "fi": [
+        "kuinka paljon kulutan keskimäärin",
+        "kuukausittaiset keskimääräiset menot",
+        "kuinka paljon käytän yleensä rahaa"
+      ],
+      "fr": [
+        "combien est-ce que je dépense en moyenne ?",
+        "dépenses mensuelles moyennes",
+        "combien est-ce que je dépense habituellement ?"
+      ],
+      "hu": [
+        "átlagosan mennyit költök",
+        "átlagos havi kiadás",
+        "mennyit költök általában?"
+      ],
+      "it": [
+        "quanto spendo in media",
+        "spesa media mensile",
+        "quanto spendo di solito"
+      ],
+      "lt": [
+        "kiek vidutiniškai išleidžiu",
+        "vidutinės mėnesio išlaidos",
+        "kiek paprastai išleidžiu"
+      ],
+      "lv": [
+        "cik vidēji es tērēju",
+        "vidējie ikmēneša izdevumi",
+        "cik parasti tērēju"
+      ],
+      "nb": [
+        "hvor mye bruker jeg i gjennomsnitt?",
+        "gjennomsnittlige månedlige utgifter",
+        "hvor mye bruker jeg vanligvis"
+      ],
+      "nl": [
+        "hoeveel geef ik gemiddeld uit?",
+        "gemiddelde maandelijkse uitgaven",
+        "hoeveel geef ik meestal uit?"
+      ],
+      "pl": [
+        "ile średnio wydaję",
+        "średnie miesięczne wydatki",
+        "ile zazwyczaj wydaję"
+      ],
+      "pt": [
+        "quanto gasto, em média?",
+        "despesa média mensal",
+        "quanto é que costumo gastar?"
+      ],
+      "ro": [
+        "cât cheltuiesc în medie",
+        "cheltuielile medii lunare",
+        "cât cheltuiesc de obicei"
+      ],
+      "sk": [
+        "koľko v priemere miniem",
+        "priemerné mesačné výdavky",
+        "koľko zvyčajne miniem?"
+      ],
+      "sl": [
+        "koliko v povprečju porabim",
+        "povprečni mesečni izdatki",
+        "koliko običajno porabim"
+      ],
+      "sv": [
+        "hur mycket spenderar jag i genomsnitt",
+        "genomsnittliga månatliga utgifter",
+        "hur mycket brukar jag lägga ut"
+      ]
+    },
+    "budget_status": {
+      "bg": [
+        "в рамките на бюджета ли съм?",
+        "превишавам ли бюджета?",
+        "състояние на бюджета",
+        "как се развиват бюджетите ми?"
+      ],
+      "cs": [
+        "jsem v rámci rozpočtu?",
+        "překročil jsem rozpočet?",
+        "stav rozpočtu",
+        "jak si vedou moje rozpočty?"
+      ],
+      "da": [
+        "holder jeg mig inden for budgettet?",
+        "har jeg overskredet budgettet?",
+        "budgetstatus",
+        "hvordan ser det ud med mine budgetter?"
+      ],
+      "de": [
+        "bin ich im rahmen des budgets?",
+        "habe ich mein budget überschritten?",
+        "haushaltslage",
+        "wie sieht es mit meinen budgets aus?"
+      ],
+      "el": [
+        "είμαι εντός προϋπολογισμού;",
+        "μήπως έχω ξεπεράσει τον προϋπολογισμό;",
+        "κατάσταση του προϋπολογισμού",
+        "πώς πάνε οι προϋπολογισμοί μου;"
+      ],
+      "en": [
+        "am i within budget",
+        "am i over budget",
+        "budget status",
+        "how are my budgets doing",
+        "budget usage",
+        "budget standing",
+        "budget this month",
+        "budget used",
+        "over budget",
+        "blown past"
+      ],
+      "es": [
+        "¿me estoy ajustando al presupuesto?",
+        "¿me he pasado del presupuesto?",
+        "situación presupuestaria",
+        "¿cómo van mis presupuestos?"
+      ],
+      "et": [
+        "kas ma mahun eelarve piiresse?",
+        "kas ma olen eelarvest üle läinud?",
+        "eelarve seis",
+        "kuidas läheb mu eelarvetega?"
+      ],
+      "fi": [
+        "pysynkö budjetissa?",
+        "olenko ylittänyt budjetin",
+        "budjetin tilanne",
+        "miten budjettini sujuvat"
+      ],
+      "fr": [
+        "est-ce que je reste dans les limites du budget ?",
+        "est-ce que j'ai dépassé mon budget ?",
+        "état du budget",
+        "comment se portent mes budgets ?"
+      ],
+      "hu": [
+        "beleférek a költségkeretbe?",
+        "túlléptem a költségkeretet?",
+        "költségvetési helyzet",
+        "hogy állnak a költségvetéseim?"
+      ],
+      "it": [
+        "sono entro il budget?",
+        "ho superato il budget?",
+        "stato del bilancio",
+        "come stanno andando i miei bilanci?"
+      ],
+      "lt": [
+        "ar neviršiju biudžeto",
+        "ar viršijau biudžetą",
+        "biudžeto būklė",
+        "kaip sekasi mano biudžetai"
+      ],
+      "lv": [
+        "vai esmu budžeta robežās?",
+        "vai esmu pārsniedzis budžetu?",
+        "budžeta stāvoklis",
+        "kā klājas maniem budžetiem?"
+      ],
+      "nb": [
+        "holder jeg meg innenfor budsjettet?",
+        "har jeg gått over budsjettet?",
+        "budsjettstatus",
+        "hvordan går det med budsjettene mine?"
+      ],
+      "nl": [
+        "blijf ik binnen het budget?",
+        "zit ik boven het budget?",
+        "begrotingsstatus",
+        "hoe staat het met mijn budgetten?"
+      ],
+      "pl": [
+        "czy mieszczę się w budżecie?",
+        "czy przekroczyłem budżet?",
+        "stan budżetu",
+        "jak wygląda sytuacja z moimi budżetami?"
+      ],
+      "pt": [
+        "estou dentro do orçamento?",
+        "será que ultrapassei o orçamento?",
+        "situação orçamental",
+        "como estão os meus orçamentos?"
+      ],
+      "ro": [
+        "mă încadrez în buget?",
+        "am depășit bugetul?",
+        "starea bugetului",
+        "cum stau bugetele mele?"
+      ],
+      "sk": [
+        "som v rámci rozpočtu?",
+        "prekročil som rozpočet?",
+        "stav rozpočtu",
+        "ako sa darí mojim rozpočtom?"
+      ],
+      "sl": [
+        "ali sem v okviru proračuna?",
+        "ali sem presegel proračun?",
+        "stanje proračuna",
+        "kako je z mojimi proračuni?"
+      ],
+      "sv": [
+        "ligger jag inom budgeten?",
+        "har jag överskridit budgeten?",
+        "budgetläget",
+        "hur ser det ut med mina budgetar?"
+      ]
+    },
+    "forecast_month": {
+      "bg": [
+        "дали ще завърша месеца с положително салдо",
+        "прогноза за месеца",
+        "как ще приключи този месец?",
+        "какво ще остане в края на месеца",
+        "прогнозно салдо"
+      ],
+      "cs": [
+        "skončím tento měsíc v plusu?",
+        "měsíční prognóza",
+        "jak tento měsíc skončí",
+        "co zbude na konci měsíce",
+        "předpokládaný zůstatek"
+      ],
+      "da": [
+        "vil jeg slutte måneden med et overskud?",
+        "månedsprognose",
+        "hvordan vil denne måned ende?",
+        "hvad der vil være tilbage ved udgangen af måneden",
+        "forventet saldo"
+      ],
+      "de": [
+        "werde ich den monat mit einem plus abschließen?",
+        "monatsprognose",
+        "wie wird dieser monat enden?",
+        "was wird am ende des monats übrig bleiben?",
+        "prognostizierter saldo"
+      ],
+      "el": [
+        "θα κλείσω τον μήνα με θετικό αποτέλεσμα;",
+        "μηνιαία πρόβλεψη",
+        "πώς θα τελειώσει αυτός ο μήνας;",
+        "τι θα έχει απομείνει στο τέλος του μήνα",
+        "προβλεπόμενο υπόλοιπο"
+      ],
+      "en": [
+        "will i end the month positive",
+        "month forecast",
+        "how will this month end",
+        "what will be left at the end of the month",
+        "projected balance",
+        "end up",
+        "project where"
+      ],
+      "es": [
+        "¿terminaré el mes con saldo positivo?",
+        "previsión mensual",
+        "¿cómo acabará este mes?",
+        "¿qué quedará a final de mes?",
+        "saldo previsto"
+      ],
+      "et": [
+        "kas ma lõpetan kuu plussis?",
+        "kuu prognoos",
+        "kuidas see kuu lõpeb",
+        "mis jääb kuu lõpuks alles",
+        "prognoositav saldo"
+      ],
+      "fi": [
+        "pääsenkö kuukauden lopussa plussalle?",
+        "kuukausiennuste",
+        "miten tämä kuukausi päättyy",
+        "mitä jää jäljelle kuun lopussa",
+        "ennustettu saldo"
+      ],
+      "fr": [
+        "est-ce que je vais terminer le mois avec un solde positif ?",
+        "prévisions mensuelles",
+        "comment ce mois va-t-il se terminer ?",
+        "ce qu'il restera à la fin du mois",
+        "solde prévisionnel"
+      ],
+      "hu": [
+        "pozitív egyenleggel zárom-e a hónapot?",
+        "havi előrejelzés",
+        "hogyan fog végződni ez a hónap?",
+        "mi marad majd a hónap végén",
+        "tervezett egyenleg"
+      ],
+      "it": [
+        "riuscirò a chiudere il mese in positivo?",
+        "previsione mensile",
+        "come finirà questo mese?",
+        "cosa rimarrà alla fine del mese",
+        "saldo previsto"
+      ],
+      "lt": [
+        "ar šį mėnesį užbaigsiu su teigiamu rezultatu",
+        "mėnesio prognozė",
+        "kaip baigsis šis mėnuo",
+        "kas liks mėnesio pabaigoje",
+        "prognozuojamas likutis"
+      ],
+      "lv": [
+        "vai man mēnesis noslēgsies ar plusu?",
+        "mēneša prognoze",
+        "kā beigsies šis mēnesis",
+        "kas paliks mēneša beigās",
+        "prognozētais atlikums"
+      ],
+      "nb": [
+        "vil jeg ende måneden med overskudd?",
+        "månedsprognose",
+        "hvordan vil denne måneden ende?",
+        "hva som vil være igjen ved månedens slutt",
+        "forventet saldo"
+      ],
+      "nl": [
+        "zal ik de maand met een positief saldo afsluiten?",
+        "maandprognose",
+        "hoe zal deze maand aflopen?",
+        "wat er aan het einde van de maand nog overblijft",
+        "verwachte balans"
+      ],
+      "pl": [
+        "czy uda mi się zakończyć miesiąc na plusie?",
+        "prognoza miesięczna",
+        "jak zakończy się ten miesiąc",
+        "co zostanie pod koniec miesiąca",
+        "saldo prognozowane"
+      ],
+      "pt": [
+        "será que vou terminar o mês com saldo positivo?",
+        "previsão mensal",
+        "como é que este mês vai terminar?",
+        "o que restará no final do mês",
+        "saldo previsto"
+      ],
+      "ro": [
+        "oare voi încheia luna cu un sold pozitiv?",
+        "prognoza lunară",
+        "cum se va încheia luna aceasta?",
+        "ce va mai rămâne la sfârșitul lunii",
+        "sold estimat"
+      ],
+      "sk": [
+        "bude môj mesačný výsledok kladný?",
+        "mesačná prognóza",
+        "ako sa tento mesiac skončí",
+        "čo zostane na konci mesiaca",
+        "predpokladaný zostatok"
+      ],
+      "sl": [
+        "ali bom mesec zaključil s pozitivnim izidom?",
+        "mesečna napoved",
+        "kako se bo ta mesec končal?",
+        "kaj bo ostalo ob koncu meseca",
+        "predvideni saldo"
+      ],
+      "sv": [
+        "kommer jag att gå med vinst i slutet av månaden?",
+        "månadsprognos",
+        "hur kommer den här månaden att sluta?",
+        "vad som kommer att finnas kvar i slutet av månaden",
+        "beräknat saldo"
+      ]
+    },
+    "compare_spending": {
+      "bg": [
+        "прекарвам ли повече от",
+        "харча ли повече",
+        "разходите в сравнение с",
+        "повече или по-малко от преди",
+        "разходите ми нарастват ли",
+        "тенденция в разходите"
+      ],
+      "cs": [
+        "utratím víc než",
+        "utratím víc?",
+        "výdaje ve srovnání s",
+        "více či méně než dříve",
+        "rostou moje výdaje?",
+        "vývoj výdajů"
+      ],
+      "da": [
+        "bruger jeg mere end",
+        "bruger jeg mere",
+        "udgifter i forhold til",
+        "mere eller mindre end før",
+        "stiger mine udgifter?",
+        "forbrugstendens"
+      ],
+      "de": [
+        "gebe ich mehr aus als",
+        "gebe ich mehr aus?",
+        "ausgaben im vergleich zu",
+        "mehr oder weniger als zuvor",
+        "steigen meine ausgaben?",
+        "ausgabentrend"
+      ],
+      "el": [
+        "ξοδεύω περισσότερα από",
+        "μήπως ξοδεύω περισσότερα;",
+        "δαπάνες σε σύγκριση με",
+        "περισσότερο ή λιγότερο από πριν",
+        "αυξάνονται οι δαπάνες μου;",
+        "τάση των δαπανών"
+      ],
+      "en": [
+        "do i spend more than",
+        "am i spending more",
+        "spending compared to",
+        "more or less than before",
+        "is my spending going up",
+        "spending trend",
+        "compare spending",
+        "compare my spending",
+        "spending trending",
+        "more than last",
+        "spend more or less",
+        "overspend",
+        "compare this month"
+      ],
+      "es": [
+        "¿gasto más de",
+        "¿estoy gastando más?",
+        "gasto en comparación con",
+        "más o menos que antes",
+        "¿están aumentando mis gastos?",
+        "tendencia de gasto"
+      ],
+      "et": [
+        "kas ma kulutan rohkem kui",
+        "kas ma kulutan rohkem",
+        "kulutused võrreldes",
+        "rohkem või vähem kui varem",
+        "kas mu kulutused suurenevad?",
+        "kulutuste suundumus"
+      ],
+      "fi": [
+        "kulutanko enemmän kuin",
+        "kulutanko enemmän",
+        "menot verrattuna",
+        "enemmän tai vähemmän kuin aiemmin",
+        "ovatko menoni kasvamassa",
+        "kulutustrendi"
+      ],
+      "fr": [
+        "est-ce que je dépense plus que",
+        "est-ce que je dépense plus ?",
+        "dépenses par rapport à",
+        "plus ou moins qu'avant",
+        "est-ce que mes dépenses augmentent ?",
+        "tendance des dépenses"
+      ],
+      "hu": [
+        "többet költök-e, mint",
+        "többet költök?",
+        "kiadások összehasonlítva a",
+        "több vagy kevesebb, mint korábban",
+        "nőnek-e a kiadásaim?",
+        "kiadási tendencia"
+      ],
+      "it": [
+        "spendo più di",
+        "sto spendendo di più?",
+        "spesa rispetto a",
+        "più o meno di prima",
+        "le mie spese stanno aumentando?",
+        "andamento della spesa"
+      ],
+      "lt": [
+        "ar aš išleidžiu daugiau nei",
+        "ar aš išleidžiu daugiau",
+        "išlaidos, palyginti su",
+        "daugiau ar mažiau nei anksčiau",
+        "ar mano išlaidos didėja",
+        "išlaidų tendencija"
+      ],
+      "lv": [
+        "vai es tērēju vairāk nekā",
+        "vai es tērēju vairāk",
+        "izdevumi salīdzinājumā ar",
+        "vairāk vai mazāk nekā iepriekš",
+        "vai manas izmaksas pieaug?",
+        "izdevumu tendence"
+      ],
+      "nb": [
+        "bruker jeg mer enn",
+        "bruker jeg mer",
+        "utgifter sammenlignet med",
+        "mer eller mindre enn før",
+        "øker forbruket mitt?",
+        "forbruksutvikling"
+      ],
+      "nl": [
+        "geef ik meer uit dan",
+        "geef ik meer uit?",
+        "uitgaven in vergelijking met",
+        "meer of minder dan voorheen",
+        "gaan mijn uitgaven omhoog?",
+        "uitgavenontwikkeling"
+      ],
+      "pl": [
+        "czy wydaję więcej niż",
+        "czy wydaję więcej",
+        "wydatki w porównaniu z",
+        "więcej lub mniej niż wcześniej",
+        "czy moje wydatki rosną?",
+        "tendencja w zakresie wydatków"
+      ],
+      "pt": [
+        "será que gasto mais do que",
+        "estarei a gastar mais?",
+        "despesas em comparação com",
+        "mais ou menos do que antes",
+        "será que as minhas despesas estão a aumentar?",
+        "tendência de despesas"
+      ],
+      "ro": [
+        "cheltuiesc mai mult decât",
+        "cheltuiesc mai mult",
+        "cheltuielile în comparație cu",
+        "mai mult sau mai puțin decât înainte",
+        "cheltuielile mele cresc?",
+        "tendința cheltuielilor"
+      ],
+      "sk": [
+        "miniem viac ako",
+        "utratím viac?",
+        "výdavky v porovnaní s",
+        "viac alebo menej ako predtým",
+        "stúpajú moje výdavky?",
+        "vývoj výdavkov"
+      ],
+      "sl": [
+        "ali porabim več kot",
+        "ali porabljam več?",
+        "poraba v primerjavi z",
+        "več ali manj kot prej",
+        "ali se moje izdatke povečujejo?",
+        "trend porabe"
+      ],
+      "sv": [
+        "spenderar jag mer än",
+        "spenderar jag mer",
+        "utgifter jämfört med",
+        "mer eller mindre än tidigare",
+        "ökar mina utgifter?",
+        "utgiftsutveckling"
+      ]
+    },
+    "last_payment": {
+      "bg": [
+        "кога за последен път платих",
+        "последния път, когато платих",
+        "кога беше последното ми плащане?",
+        "последното плащане",
+        "кога за последен път изхарчих"
+      ],
+      "cs": [
+        "kdy jsem naposledy zaplatil",
+        "když jsem naposledy platil",
+        "kdy jsem provedl poslední platbu",
+        "poslední platba",
+        "kdy jsem naposledy utratil"
+      ],
+      "da": [
+        "hvornår betalte jeg sidst?",
+        "sidste gang jeg betalte",
+        "hvornår var min sidste betaling?",
+        "seneste betaling",
+        "hvornår brugte jeg sidst"
+      ],
+      "de": [
+        "wann habe ich das letzte mal bezahlt?",
+        "das letzte mal, als ich bezahlt habe",
+        "wann habe ich das letzte mal gezahlt?",
+        "letzte zahlung",
+        "wann habe ich das letzte mal"
+      ],
+      "el": [
+        "πότε πλήρωσα για τελευταία φορά;",
+        "την τελευταία φορά που πλήρωσα",
+        "πότε έγινε η τελευταία μου πληρωμή;",
+        "πιο πρόσφατη πληρωμή",
+        "πότε ήταν η τελευταία φορά που ξόδεψα"
+      ],
+      "en": [
+        "when did i last pay",
+        "last time i paid",
+        "when was my last payment",
+        "when did i last spend",
+        "last time",
+        "latest payment",
+        "most recent payment"
+      ],
+      "es": [
+        "¿cuándo fue la última vez que pagué?",
+        "la última vez que pagué",
+        "¿cuándo fue mi último pago?",
+        "el último pago",
+        "¿cuándo fue la última vez que gasté"
+      ],
+      "et": [
+        "millal ma viimati maksin",
+        "viimane kord, kui ma maksin",
+        "millal tegin viimase makse?",
+        "viimane makse",
+        "millal ma viimati kulutasin"
+      ],
+      "fi": [
+        "milloin maksoin viimeksi",
+        "viimeksi kun maksoin",
+        "milloin maksoin viimeksi?",
+        "viimeisin maksu",
+        "milloin viimeksi käytin"
+      ],
+      "fr": [
+        "quand ai-je payé pour la dernière fois ?",
+        "la dernière fois que j'ai payé",
+        "quand ai-je effectué mon dernier paiement ?",
+        "dernier paiement",
+        "à quand remonte la dernière fois où j'ai dépensé"
+      ],
+      "hu": [
+        "mikor fizettem utoljára?",
+        "legutóbb, amikor fizettem",
+        "mikor fizettem utoljára?",
+        "legutóbbi befizetés",
+        "mikor költöttem utoljára"
+      ],
+      "it": [
+        "quando è stata l'ultima volta che ho pagato?",
+        "l'ultima volta che ho pagato",
+        "quando ho effettuato l'ultimo pagamento?",
+        "pagamento più recente",
+        "quando è stata l'ultima volta che ho speso"
+      ],
+      "lt": [
+        "kada paskutinį kartą sumokėjau?",
+        "paskutinį kartą, kai sumokėjau",
+        "kada buvo atliktas paskutinis mano mokėjimas?",
+        "paskutinis mokėjimas",
+        "kada paskutinį kartą išleidau"
+      ],
+      "lv": [
+        "kad es pēdējo reizi samaksāju",
+        "pēdējā reize, kad es samaksāju",
+        "kad bija mans pēdējais maksājums?",
+        "pēdējais maksājums",
+        "kad es pēdējo reizi tērēju"
+      ],
+      "nb": [
+        "når betalte jeg sist?",
+        "sist jeg betalte",
+        "når var min siste betaling?",
+        "siste betaling",
+        "når brukte jeg sist"
+      ],
+      "nl": [
+        "wanneer heb ik voor het laatst betaald?",
+        "de laatste keer dat ik heb betaald",
+        "wanneer heb ik voor het laatst betaald?",
+        "laatste betaling",
+        "wanneer heb ik voor het laatst"
+      ],
+      "pl": [
+        "kiedy ostatnio płaciłem",
+        "ostatni raz, kiedy zapłaciłem",
+        "kiedy dokonałem ostatniej płatności?",
+        "ostatnia płatność",
+        "kiedy ostatnio wydałem"
+      ],
+      "pt": [
+        "quando foi a última vez que paguei?",
+        "da última vez que paguei",
+        "quando foi o meu último pagamento?",
+        "pagamento mais recente",
+        "quando foi a última vez que gastei"
+      ],
+      "ro": [
+        "când am plătit ultima oară",
+        "ultima dată când am plătit",
+        "când am efectuat ultima plată?",
+        "cea mai recentă plată",
+        "când am cheltuit ultima oară"
+      ],
+      "sk": [
+        "kedy som naposledy platil",
+        "naposledy, keď som platil",
+        "kedy som uskutočnil poslednú platbu?",
+        "posledná platba",
+        "kedy som naposledy minul"
+      ],
+      "sl": [
+        "kdaj sem nazadnje plačal",
+        "zadnjič, ko sem plačal",
+        "kdaj sem nazadnje plačal?",
+        "zadnje plačilo",
+        "kdaj sem nazadnje porabil"
+      ],
+      "sv": [
+        "när betalade jag senast?",
+        "förra gången jag betalade",
+        "när gjordes min senaste betalning?",
+        "senaste betalningen",
+        "när var det jag senast spenderade"
+      ]
+    },
+    "safe_to_spend": {
+      "bg": [
+        "колко мога да похарча без риск",
+        "безопасно за харчене",
+        "изразходваем",
+        "колко е безопасно да се похарчи",
+        "колко остава за харчене"
+      ],
+      "cs": [
+        "kolik mohu bez obav utratit",
+        "bezpečné utrácet",
+        "utratitelný",
+        "kolik je bezpečné utratit",
+        "kolik peněz ještě zbývá utratit"
+      ],
+      "da": [
+        "hvor meget kan jeg trygt bruge?",
+        "sikkert at bruge",
+        "anvendelig",
+        "hvor meget kan man trygt bruge",
+        "hvor meget der er tilbage at bruge"
+      ],
+      "de": [
+        "wie viel kann ich ohne bedenken ausgeben?",
+        "sicher ausgeben",
+        "verfügbar",
+        "wie viel kann man bedenkenlos ausgeben?",
+        "wie viel kann ich noch ausgeben?"
+      ],
+      "el": [
+        "πόσα χρήματα μπορώ να ξοδέψω με ασφάλεια",
+        "ασφαλές για κατανάλωση",
+        "διαθέσιμο",
+        "πόσα χρήματα είναι ασφαλές να ξοδέψει κανείς",
+        "πόσα χρήματα έχουν απομείνει για να ξοδέψω"
+      ],
+      "en": [
+        "how much can i safely spend",
+        "safe to spend",
+        "spendable",
+        "how much is safe to spend",
+        "how much is left to spend",
+        "left to spend"
+      ],
+      "es": [
+        "¿cuánto puedo gastar sin riesgo?",
+        "se puede gastar sin problema",
+        "disponible",
+        "¿cuánto es seguro gastar?",
+        "¿cuánto me queda para gastar?"
+      ],
+      "et": [
+        "kui palju võin ohutult kulutada",
+        "võib julgelt kulutada",
+        "kulutatav",
+        "kui palju on ohutu kulutada",
+        "kui palju on veel kulutamiseks jäänud"
+      ],
+      "fi": [
+        "kuinka paljon voin turvallisesti käyttää",
+        "turvallista käyttää",
+        "käytettävissä oleva",
+        "kuinka paljon on turvallista käyttää",
+        "kuinka paljon rahaa on vielä käytettävissä"
+      ],
+      "fr": [
+        "combien puis-je dépenser sans risque ?",
+        "peut être dépensé sans risque",
+        "dépensable",
+        "quel montant peut-on dépenser sans risque ?",
+        "combien reste-t-il à dépenser ?"
+      ],
+      "hu": [
+        "mennyit költhetek biztonságosan",
+        "biztonságosan elkölthető",
+        "felhasználható",
+        "mennyit lehet biztonságosan elkölteni",
+        "mennyi maradt még költésre"
+      ],
+      "it": [
+        "quanto posso spendere in tutta sicurezza?",
+        "sicuro da spendere",
+        "disponibile",
+        "quanto si può spendere in tutta sicurezza",
+        "quanto mi resta da spendere"
+      ],
+      "lt": [
+        "kiek galiu saugiai išleisti",
+        "galima saugiai išleisti",
+        "išleidžiamas",
+        "kiek galima saugiai išleisti",
+        "kiek dar galima išleisti"
+      ],
+      "lv": [
+        "cik daudz es varu droši tērēt",
+        "droši tērēt",
+        "iztērējams",
+        "cik daudz ir droši tērēt",
+        "cik daudz vēl ir atlicis tērēt"
+      ],
+      "nb": [
+        "hvor mye kan jeg trygt bruke",
+        "trygt å bruke",
+        "brukbar",
+        "hvor mye er det trygt å bruke",
+        "hvor mye er det igjen å bruke"
+      ],
+      "nl": [
+        "hoeveel kan ik veilig uitgeven?",
+        "veilig om uit te geven",
+        "besteedbaar",
+        "hoeveel kun je veilig uitgeven",
+        "hoeveel kan er nog worden uitgegeven"
+      ],
+      "pl": [
+        "ile mogę bezpiecznie wydać",
+        "można bezpiecznie wydać",
+        "do wydania",
+        "ile można bezpiecznie wydać",
+        "ile jeszcze można wydać"
+      ],
+      "pt": [
+        "quanto posso gastar com segurança?",
+        "seguro para gastar",
+        "disponível",
+        "quanto é seguro gastar",
+        "quanto ainda resta para gastar"
+      ],
+      "ro": [
+        "cât pot cheltui fără probleme",
+        "se poate cheltui fără griji",
+        "disponibil",
+        "cât este sigur să cheltuiți",
+        "cât mai am de cheltuit"
+      ],
+      "sk": [
+        "koľko môžem bezpečne minúť",
+        "bezpečné na utrácanie",
+        "vyčerpateľný",
+        "koľko je bezpečné minúť",
+        "koľko peňazí ešte zostáva na utratenie"
+      ],
+      "sl": [
+        "koliko lahko varno porabim",
+        "varno porabiti",
+        "porabljiv",
+        "koliko je varno porabiti",
+        "koliko denarja je še na voljo za porabo"
+      ],
+      "sv": [
+        "hur mycket kan jag spendera utan risk?",
+        "säkert att spendera",
+        "användbar",
+        "hur mycket man kan spendera utan risk",
+        "hur mycket pengar finns kvar att spendera"
+      ]
+    },
+    "save_tips": {
+      "bg": [
+        "къде мога да запазя",
+        "как мога да спестя пари?",
+        "помогни ми да спестя",
+        "възможности за спестяване",
+        "начини за спестяване",
+        "как да спестим пари"
+      ],
+      "cs": [
+        "kam to můžu uložit",
+        "jak mohu ušetřit peníze",
+        "pomoz mi ušetřit",
+        "možnosti úspor",
+        "způsoby, jak ušetřit",
+        "jak ušetřit peníze"
+      ],
+      "da": [
+        "hvor kan jeg gemme det?",
+        "hvordan kan jeg spare penge?",
+        "hjælp mig med at spare",
+        "besparelsesmuligheder",
+        "måder at spare på",
+        "sådan sparer du penge"
+      ],
+      "de": [
+        "wo kann ich speichern?",
+        "wie kann ich geld sparen?",
+        "hilf mir, zu sparen",
+        "sparmöglichkeiten",
+        "möglichkeiten zum sparen",
+        "wie man geld spart"
+      ],
+      "el": [
+        "πού μπορώ να αποθηκεύσω;",
+        "πώς μπορώ να εξοικονομήσω χρήματα;",
+        "βοήθησέ με να σώσω",
+        "ευκαιρίες εξοικονόμησης",
+        "τρόποι εξοικονόμησης",
+        "πώς να εξοικονομήσετε χρήματα"
+      ],
+      "en": [
+        "where can i save",
+        "how can i save money",
+        "help me save",
+        "saving opportunities",
+        "ways to save",
+        "how to save money",
+        "tips on",
+        "save tips"
+      ],
+      "es": [
+        "¿dónde puedo guardarlo?",
+        "¿cómo puedo ahorrar dinero?",
+        "ayúdame a ahorrar",
+        "oportunidades de ahorro",
+        "formas de ahorrar",
+        "cómo ahorrar dinero"
+      ],
+      "et": [
+        "kus ma saan salvestada",
+        "kuidas saan raha säästa",
+        "aitake mul säästa",
+        "säästmisvõimalused",
+        "säästmisvõimalused",
+        "kuidas raha säästa"
+      ],
+      "fi": [
+        "mihin voin tallentaa",
+        "miten voin säästää rahaa",
+        "auta minua säästämään",
+        "säästömahdollisuudet",
+        "säästämiskeinoja",
+        "miten säästää rahaa"
+      ],
+      "fr": [
+        "où puis-je enregistrer ?",
+        "comment puis-je faire des économies ?",
+        "aide-moi à économiser",
+        "possibilités d'économies",
+        "astuces pour faire des économies",
+        "comment faire des économies"
+      ],
+      "hu": [
+        "hová menthetem el?",
+        "hogyan tudok pénzt megtakarítani?",
+        "segíts megmenteni",
+        "megtakarítási lehetőségek",
+        "megtakarítási lehetőségek",
+        "hogyan lehet pénzt megtakarítani?"
+      ],
+      "it": [
+        "dove posso salvarlo",
+        "come posso risparmiare?",
+        "aiutami a risparmiare",
+        "opportunità di risparmio",
+        "modi per risparmiare",
+        "come risparmiare"
+      ],
+      "lt": [
+        "kur galiu išsaugoti",
+        "kaip galėčiau sutaupyti pinigų",
+        "padėk man sutaupyti",
+        "taupymo galimybės",
+        "taupymo būdai",
+        "kaip sutaupyti pinigų"
+      ],
+      "lv": [
+        "kur es varu saglabāt",
+        "kā es varu ietaupīt naudu",
+        "palīdzi man ietaupīt",
+        "taupīšanas iespējas",
+        "taupīšanas veidi",
+        "kā ietaupīt naudu"
+      ],
+      "nb": [
+        "hvor kan jeg lagre",
+        "hvordan kan jeg spare penger?",
+        "hjelp meg å spare",
+        "muligheter for besparelser",
+        "måter å spare på",
+        "hvordan man kan spare penger"
+      ],
+      "nl": [
+        "waar kan ik opslaan?",
+        "hoe kan ik geld besparen?",
+        "help me te besparen",
+        "besparingsmogelijkheden",
+        "manieren om te besparen",
+        "hoe je geld kunt besparen"
+      ],
+      "pl": [
+        "gdzie mogę to zapisać?",
+        "jak mogę zaoszczędzić pieniądze",
+        "pomóż mi zaoszczędzić",
+        "możliwości oszczędzania",
+        "sposoby na oszczędzanie",
+        "jak oszczędzać pieniądze"
+      ],
+      "pt": [
+        "onde posso guardar",
+        "como posso poupar dinheiro?",
+        "ajuda-me a poupar",
+        "oportunidades de poupança",
+        "formas de poupar",
+        "como poupar dinheiro"
+      ],
+      "ro": [
+        "unde pot salva",
+        "cum pot economisi bani?",
+        "ajută-mă să economisesc",
+        "oportunități de economisire",
+        "modalități de a economisi",
+        "cum să economisești bani"
+      ],
+      "sk": [
+        "kde to môžem uložiť?",
+        "ako môžem ušetriť peniaze",
+        "pomôž mi ušetriť",
+        "možnosti úspor",
+        "spôsoby, ako ušetriť",
+        "ako ušetriť peniaze"
+      ],
+      "sl": [
+        "kje lahko shranim",
+        "kako lahko prihranim denar?",
+        "pomagaj mi prihraniti",
+        "možnosti varčevanja",
+        "načini varčevanja",
+        "kako prihraniti denar"
+      ],
+      "sv": [
+        "var kan jag spara",
+        "hur kan jag spara pengar?",
+        "hjälp mig att spara",
+        "besparingsmöjligheter",
+        "sätt att spara på",
+        "hur man sparar pengar"
+      ]
+    },
+    "month_summary": {
+      "bg": [
+        "да обобщя месеца си",
+        "месечен отчет",
+        "обобщение на месеца ми",
+        "месечен отчет",
+        "обобщение на финансовото ми състояние"
+      ],
+      "cs": [
+        "zhrnout můj měsíc",
+        "měsíční přehled",
+        "shrnutí mého měsíce",
+        "měsíční přehled",
+        "přehled mých financí"
+      ],
+      "da": [
+        "opsummere min måned",
+        "månedsoversigt",
+        "et tilbageblik på min måned",
+        "månedlig oversigt",
+        "oversigt over min økonomi"
+      ],
+      "de": [
+        "meinen monat zusammenfassen",
+        "monatsübersicht",
+        "rückblick auf meinen monat",
+        "monatsübersicht",
+        "zusammenfassung meiner finanzen"
+      ],
+      "el": [
+        "να συνοψίσω τον μήνα μου",
+        "σύνοψη του μήνα",
+        "ανασκόπηση του μήνα μου",
+        "μηνιαία σύνοψη",
+        "σύνοψη των οικονομικών μου"
+      ],
+      "en": [
+        "summarize my month",
+        "month summary",
+        "recap of my month",
+        "monthly summary",
+        "summary of my finances"
+      ],
+      "es": [
+        "resumir mi mes",
+        "resumen mensual",
+        "resumen de mi mes",
+        "resumen mensual",
+        "resumen de mis finanzas"
+      ],
+      "et": [
+        "teha kokkuvõte minu kuust",
+        "kuu kokkuvõte",
+        "kokkuvõte minu kuust",
+        "kuu kokkuvõte",
+        "minu rahalise olukorra kokkuvõte"
+      ],
+      "fi": [
+        "tiivistää kuukauteni",
+        "kuukausikatsaus",
+        "kuukauteni yhteenveto",
+        "kuukausikatsaus",
+        "yhteenveto taloudellisesta tilanteestani"
+      ],
+      "fr": [
+        "faire le bilan de mon mois",
+        "résumé mensuel",
+        "bilan de mon mois",
+        "résumé mensuel",
+        "résumé de ma situation financière"
+      ],
+      "hu": [
+        "összefoglaljam a hónapomat",
+        "havi összefoglaló",
+        "a hónapom összefoglalása",
+        "havi összefoglaló",
+        "pénzügyi helyzetem összefoglalása"
+      ],
+      "it": [
+        "riassumere il mio mese",
+        "riepilogo mensile",
+        "riassunto del mio mese",
+        "riepilogo mensile",
+        "riepilogo della mia situazione finanziaria"
+      ],
+      "lt": [
+        "apibendrinti mano mėnesį",
+        "mėnesio apžvalga",
+        "mano mėnesio apžvalga",
+        "mėnesinė ataskaita",
+        "mano finansų apžvalga"
+      ],
+      "lv": [
+        "apkopot manu mēnesi",
+        "mēneša kopsavilkums",
+        "mana mēneša kopsavilkums",
+        "mēneša kopsavilkums",
+        "mans finanšu pārskats"
+      ],
+      "nb": [
+        "oppsummere måneden min",
+        "månedsoversikt",
+        "en oppsummering av måneden min",
+        "månedlig oversikt",
+        "oversikt over min økonomi"
+      ],
+      "nl": [
+        "een samenvatting geven van mijn maand",
+        "maandoverzicht",
+        "terugblik op mijn maand",
+        "maandoverzicht",
+        "overzicht van mijn financiën"
+      ],
+      "pl": [
+        "podsumować mój miesiąc",
+        "podsumowanie miesiąca",
+        "podsumowanie mojego miesiąca",
+        "podsumowanie miesięczne",
+        "podsumowanie mojej sytuacji finansowej"
+      ],
+      "pt": [
+        "fazer um resumo do meu mês",
+        "resumo mensal",
+        "resumo do meu mês",
+        "resumo mensal",
+        "resumo das minhas finanças"
+      ],
+      "ro": [
+        "să fac un rezumat al lunii mele",
+        "rezumat lunar",
+        "rezumatul lunii mele",
+        "rezumat lunar",
+        "rezumatul situației mele financiare"
+      ],
+      "sk": [
+        "zhrnúť môj mesiac",
+        "mesačný prehľad",
+        "zhrnutie môjho mesiaca",
+        "mesačný prehľad",
+        "prehľad mojich financií"
+      ],
+      "sl": [
+        "povzeti moj mesec",
+        "povzetek meseca",
+        "povzetek mojega meseca",
+        "mesečni povzetek",
+        "povzetek mojih financ"
+      ],
+      "sv": [
+        "sammanfatta min månad",
+        "månadsöversikt",
+        "en sammanfattning av min månad",
+        "månadsöversikt",
+        "översikt över min ekonomi"
+      ]
+    },
+    "biggest_change": {
+      "bg": [
+        "какво се промени най-много",
+        "най-голямата промяна",
+        "най-големите промени",
+        "кое се е увеличило най-много",
+        "кое се е повишило най-много"
+      ],
+      "cs": [
+        "co se změnilo nejvíc",
+        "největší změna",
+        "nejvýraznější pohyby",
+        "co se zvýšilo nejvíce",
+        "co zaznamenalo největší nárůst"
+      ],
+      "da": [
+        "hvad der har ændret sig mest",
+        "den største ændring",
+        "de største kursudsving",
+        "hvad der steg mest",
+        "hvad der steg mest"
+      ],
+      "de": [
+        "was hat sich am meisten verändert?",
+        "größte veränderung",
+        "stärkste kursveränderungen",
+        "was ist am stärksten gestiegen?",
+        "was ist am stärksten gestiegen?"
+      ],
+      "el": [
+        "τι άλλαξε περισσότερο",
+        "η μεγαλύτερη αλλαγή",
+        "οι μεγαλύτερες μεταβολές",
+        "τι αυξήθηκε περισσότερο",
+        "τι σημείωσε τη μεγαλύτερη άνοδο"
+      ],
+      "en": [
+        "what changed the most",
+        "biggest change",
+        "biggest movers",
+        "what increased the most",
+        "what went up the most",
+        "category changed",
+        "category grew",
+        "category dropped",
+        "category increased",
+        "spending jump",
+        "biggest increase",
+        "grew the fastest",
+        "dropped the most",
+        "spending grew",
+        "spending dropped"
+      ],
+      "es": [
+        "¿qué es lo que más ha cambiado?",
+        "el cambio más importante",
+        "los que más han variado",
+        "¿qué fue lo que más aumentó?",
+        "¿qué fue lo que más subió?"
+      ],
+      "et": [
+        "mis muutus kõige rohkem",
+        "suurim muutus",
+        "suurimad muutused",
+        "mis kasvas kõige rohkem",
+        "mis tõusis kõige rohkem"
+      ],
+      "fi": [
+        "mikä muuttui eniten",
+        "suurin muutos",
+        "suurimmat nousijat",
+        "mikä kasvoi eniten",
+        "mikä nousi eniten"
+      ],
+      "fr": [
+        "ce qui a le plus changé",
+        "le plus grand changement",
+        "les plus fortes hausses",
+        "ce qui a le plus augmenté",
+        "ce qui a le plus augmenté"
+      ],
+      "hu": [
+        "mi változott a leginkább",
+        "legnagyobb változás",
+        "a legnagyobb árfolyam-változást mutatók",
+        "mi nőtt a legjobban",
+        "mi emelkedett a legjobban"
+      ],
+      "it": [
+        "cosa è cambiato di più",
+        "il cambiamento più significativo",
+        "i titoli con le maggiori oscillazioni",
+        "quello che è aumentato di più",
+        "quello che ha registrato il maggiore aumento"
+      ],
+      "lt": [
+        "kas pasikeitė labiausiai",
+        "didžiausias pokytis",
+        "didžiausi pokyčiai",
+        "kas padidėjo labiausiai",
+        "kas labiausiai pabrango"
+      ],
+      "lv": [
+        "kas visvairāk mainījās",
+        "lielākā pārmaiņa",
+        "lielākie izmaiņu izraisītāji",
+        "kas pieauga visvairāk",
+        "kas visvairāk pieauga"
+      ],
+      "nb": [
+        "hva som har endret seg mest",
+        "største endringen",
+        "de største kursbevegelsene",
+        "hva som økte mest",
+        "hva som steg mest"
+      ],
+      "nl": [
+        "wat het meest is veranderd",
+        "grootste verandering",
+        "grootste stijgers",
+        "wat het sterkst is gestegen",
+        "wat het meest in waarde is gestegen"
+      ],
+      "pl": [
+        "co zmieniło się najbardziej",
+        "największa zmiana",
+        "największe zmiany kursów",
+        "co wzrosło najbardziej",
+        "co wzrosło najbardziej"
+      ],
+      "pt": [
+        "o que mudou mais",
+        "a maior mudança",
+        "os que mais se destacaram",
+        "o que aumentou mais",
+        "o que registou a maior subida"
+      ],
+      "ro": [
+        "ce s-a schimbat cel mai mult",
+        "cea mai mare schimbare",
+        "cele mai mari variații",
+        "ce a crescut cel mai mult",
+        "ce a înregistrat cea mai mare creștere"
+      ],
+      "sk": [
+        "čo sa zmenilo najviac",
+        "najväčšia zmena",
+        "najvýraznejšie pohyby",
+        "čo vzrástlo najviac",
+        "čo najviac stúplo"
+      ],
+      "sl": [
+        "kaj se je najbolj spremenilo",
+        "največja sprememba",
+        "največji porastniki",
+        "kaj se je najbolj povečalo",
+        "kaj se je najbolj podražilo"
+      ],
+      "sv": [
+        "vad som förändrades mest",
+        "den största förändringen",
+        "de största förändringarna",
+        "vad som ökade mest",
+        "vad som steg mest"
+      ]
+    },
+    "upcoming_bills": {
+      "bg": [
+        "предстоящи законопроекти",
+        "кои сметки предстоят",
+        "сметки, които трябва да се платят този месец",
+        "колко още трябва да платя",
+        "кои плащания предстоят"
+      ],
+      "cs": [
+        "chystané návrhy zákonů",
+        "jaké účty nás čekají",
+        "účty splatné tento měsíc",
+        "kolik ještě musím zaplatit",
+        "jaké platby se očekávají"
+      ],
+      "da": [
+        "kommende lovforslag",
+        "hvilke regninger skal der betales?",
+        "regninger, der skal betales i denne måned",
+        "hvad skal jeg stadig betale?",
+        "hvilke betalinger der er på vej"
+      ],
+      "de": [
+        "bevorstehende gesetzesvorlagen",
+        "welche rechnungen stehen an?",
+        "rechnungen, die diesen monat fällig sind",
+        "was muss ich noch bezahlen?",
+        "welche zahlungen anstehen"
+      ],
+      "el": [
+        "προσεχείς νομοσχέδια",
+        "ποιοι λογαριασμοί πρόκειται να εκδοθούν",
+        "λογαριασμοί που πρέπει να πληρωθούν αυτό το μήνα",
+        "τι πρέπει ακόμα να πληρώσω",
+        "ποιες πληρωμές αναμένονται"
+      ],
+      "en": [
+        "upcoming bills",
+        "what bills are coming up",
+        "bills due this month",
+        "what do i still have to pay",
+        "which payments are coming",
+        "bills coming up",
+        "which bills are coming up",
+        "bills soon"
+      ],
+      "es": [
+        "próximos proyectos de ley",
+        "¿qué facturas hay que pagar próximamente?",
+        "facturas que hay que pagar este mes",
+        "¿qué me queda por pagar?",
+        "qué pagos están por llegar"
+      ],
+      "et": [
+        "tulevased seaduseelnõud",
+        "millised arved on tulemas",
+        "sel kuul tasumisele kuuluvad arved",
+        "mida ma veel pean maksma",
+        "millised maksed on tulemas"
+      ],
+      "fi": [
+        "tulevat lakiesitykset",
+        "mitä laskuja on tulossa",
+        "tämän kuun erääntyvät laskut",
+        "mitä minun pitää vielä maksaa",
+        "mitkä maksut ovat tulossa"
+      ],
+      "fr": [
+        "projets de loi à venir",
+        "quels projets de loi vont être présentés",
+        "factures à régler ce mois-ci",
+        "que dois-je encore payer ?",
+        "quels sont les paiements à venir"
+      ],
+      "hu": [
+        "közelgő törvényjavaslatok",
+        "milyen számlák várhatók?",
+        "a ebben a hónapban esedékes számlák",
+        "mit kell még fizetnem?",
+        "mely kifizetések várhatók"
+      ],
+      "it": [
+        "progetti di legge in discussione",
+        "quali bollette ci aspettano",
+        "bollette da pagare questo mese",
+        "quanto devo ancora pagare?",
+        "quali pagamenti sono in arrivo"
+      ],
+      "lt": [
+        "būsimi įstatymų projektai",
+        "kokie sąskaitų mokėjimai artėja",
+        "šį mėnesį mokėtini sąskaitų sumos",
+        "kiek man dar reikia sumokėti",
+        "kokie mokėjimai bus atlikti"
+      ],
+      "lv": [
+        "gaidāmie rēķini",
+        "kādi rēķini gaidāmi",
+        "šomēnes maksājamie rēķini",
+        "cik man vēl jāmaksā",
+        "kādi maksājumi ir gaidāmi"
+      ],
+      "nb": [
+        "kommende lovforslag",
+        "hvilke regninger som kommer",
+        "regninger som forfaller denne måneden",
+        "hva må jeg fortsatt betale?",
+        "hvilke betalinger som kommer"
+      ],
+      "nl": [
+        "komende wetsvoorstellen",
+        "welke rekeningen er binnenkomen",
+        "rekeningen die deze maand moeten worden betaald",
+        "wat moet ik nog betalen?",
+        "welke betalingen er binnenkomen"
+      ],
+      "pl": [
+        "nadchodzące projekty ustaw",
+        "jakie rachunki wkrótce do zapłacenia",
+        "rachunki do zapłacenia w tym miesiącu",
+        "ile jeszcze muszę zapłacić",
+        "jakie płatności są przewidziane"
+      ],
+      "pt": [
+        "projetos de lei a apresentar",
+        "que projetos de lei vão ser apresentados?",
+        "contas a pagar este mês",
+        "o que é que ainda tenho de pagar?",
+        "quais são os pagamentos que estão para chegar"
+      ],
+      "ro": [
+        "proiectele de lege viitoare",
+        "ce facturi urmează să vină",
+        "facturi cu scadență în această lună",
+        "ce mai trebuie să plătesc",
+        "ce plăți urmează să fie efectuate"
+      ],
+      "sk": [
+        "nadchádzajúce návrhy zákonov",
+        "aké účty nás čakajú",
+        "účty splatné tento mesiac",
+        "čo ešte musím zaplatiť?",
+        "aké platby sa očakávajú"
+      ],
+      "sl": [
+        "prihajajoči zakoni",
+        "katere račune bomo morali plačati",
+        "računi, ki jih je treba poravnati ta mesec",
+        "koliko moram še plačati",
+        "katera plačila so na poti"
+      ],
+      "sv": [
+        "kommande lagförslag",
+        "vilka räkningar som kommer snart",
+        "räkningar som ska betalas den här månaden",
+        "vad måste jag fortfarande betala?",
+        "vilka betalningar som är på väg"
+      ]
+    },
+    "goal_progress": {
+      "bg": [
+        "на прав път ли съм към постигането на целта си?",
+        "напредък по целта за спестяване",
+        "ще постигна ли целта си",
+        "спестявам ли достатъчно?",
+        "как върви постигането на целта ми за спестяване?"
+      ],
+      "cs": [
+        "jsem na dobré cestě k dosažení svého cíle?",
+        "pokrok v plnění úsporného cíle",
+        "dosáhnu svého cíle?",
+        "šetřím dost?",
+        "jak jsem na tom s mým úsporným cílem?"
+      ],
+      "da": [
+        "er jeg på rette vej mod mit mål?",
+        "fremskridt i forhold til opsparingsmålet",
+        "vil jeg nå mit mål?",
+        "sparer jeg nok?",
+        "hvordan går det med mit opsparingsmål?"
+      ],
+      "de": [
+        "bin ich auf dem richtigen weg, mein ziel zu erreichen?",
+        "fortschritt beim sparziel",
+        "werde ich mein ziel erreichen?",
+        "spare ich genug?",
+        "wie sieht es mit meinem sparziel aus?"
+      ],
+      "el": [
+        "είμαι στον σωστό δρόμο για να πετύχω τον στόχο μου;",
+        "πρόοδος προς την επίτευξη του στόχου αποταμίευσης",
+        "θα πετύχω τον στόχο μου;",
+        "μήπως αποταμιεύω αρκετά;",
+        "πώς πάει ο στόχος μου για τις αποταμιεύσεις;"
+      ],
+      "en": [
+        "am i on track for my goal",
+        "savings goal progress",
+        "will i reach my goal",
+        "am i saving enough",
+        "how is my savings goal",
+        "toward my goal",
+        "progress toward",
+        "reached my goal",
+        "goal reached",
+        "toward my savings"
+      ],
+      "es": [
+        "¿voy por buen camino para alcanzar mi objetivo?",
+        "progreso en el objetivo de ahorro",
+        "¿conseguiré mi objetivo?",
+        "¿estoy ahorrando lo suficiente?",
+        "¿cómo va mi objetivo de ahorro?"
+      ],
+      "et": [
+        "kas ma olen oma eesmärgi saavutamisel õigel teel?",
+        "säästueesmärgi saavutamise edusammud",
+        "kas ma saavutan oma eesmärgi",
+        "kas ma säästan piisavalt?",
+        "kuidas läheb mu säästueesmärgi saavutamisega?"
+      ],
+      "fi": [
+        "olenko hyvällä tiellä tavoitteeni saavuttamisessa",
+        "säästötavoitteen edistyminen",
+        "saavutanko tavoitteeni",
+        "säästänkö tarpeeksi?",
+        "miten säästötavoitteeni etenee?"
+      ],
+      "fr": [
+        "suis-je en bonne voie pour atteindre mon objectif ?",
+        "progression vers l'objectif d'épargne",
+        "vais-je atteindre mon objectif ?",
+        "est-ce que j'économise suffisamment ?",
+        "où en suis-je par rapport à mon objectif d'épargne ?"
+      ],
+      "hu": [
+        "jól haladok a célom felé?",
+        "a megtakarítási cél elérése",
+        "el fogom-e érni a célomat?",
+        "elég pénzt takarítok meg?",
+        "hogy állok a megtakarítási célommal?"
+      ],
+      "it": [
+        "sono sulla buona strada per raggiungere il mio obiettivo?",
+        "progressi verso l'obiettivo di risparmio",
+        "riuscirò a raggiungere il mio obiettivo?",
+        "sto risparmiando abbastanza?",
+        "a che punto sono con il mio obiettivo di risparmio?"
+      ],
+      "lt": [
+        "ar einu teisingu keliu link savo tikslo",
+        "taupymo tikslo įgyvendinimo pažanga",
+        "ar pasieksiu savo tikslą",
+        "ar aš pakankamai taupau",
+        "kaip sekasi siekti mano taupymo tikslo?"
+      ],
+      "lv": [
+        "vai esmu uz pareizā ceļa, lai sasniegtu savu mērķi?",
+        "progresu uzkrājumu mērķa sasniegšanā",
+        "vai es sasniegšu savu mērķi",
+        "vai es ietaupiu pietiekami daudz?",
+        "kā klājas ar manu uzkrājumu mērķi?"
+      ],
+      "nb": [
+        "er jeg på god vei mot målet mitt?",
+        "fremgang mot sparemålet",
+        "vil jeg nå målet mitt?",
+        "sparer jeg nok?",
+        "hvordan går det med sparemålet mitt?"
+      ],
+      "nl": [
+        "lig ik op koers om mijn doel te halen?",
+        "voortgang spaardoel",
+        "zal ik mijn doel bereiken?",
+        "spaar ik wel genoeg?",
+        "hoe staat het met mijn spaardoel?"
+      ],
+      "pl": [
+        "czy jestem na dobrej drodze do osiągnięcia mojego celu?",
+        "postępy w realizacji celu oszczędnościowego",
+        "czy uda mi się osiągnąć swój cel",
+        "czy oszczędzam wystarczająco dużo?",
+        "jak mi idzie realizacja celu oszczędnościowego?"
+      ],
+      "pt": [
+        "estou no bom caminho para atingir o meu objetivo?",
+        "progresso na meta de poupança",
+        "será que vou atingir o meu objetivo?",
+        "estarei a poupar o suficiente?",
+        "como está a minha meta de poupança?"
+      ],
+      "ro": [
+        "sunt pe drumul cel bun pentru a-mi atinge obiectivul?",
+        "progresul în atingerea obiectivului de economisire",
+        "oare îmi voi atinge obiectivul?",
+        "economisesc destul?",
+        "cum stau cu obiectivul meu de economisire?"
+      ],
+      "sk": [
+        "som na dobrej ceste k dosiahnutiu svojho cieľa?",
+        "pokrok v dosahovaní úsporového cieľa",
+        "dosiahnem svoj cieľ?",
+        "šetrím dosť?",
+        "ako som na tom s mojím cieľom v oblasti sporenia?"
+      ],
+      "sl": [
+        "ali sem na dobri poti k doseganju svojega cilja?",
+        "napredek pri doseganju cilja varčevanja",
+        "ali bom dosegel svoj cilj?",
+        "ali varčujem dovolj?",
+        "kako mi gre pri doseganju cilja varčevanja?"
+      ],
+      "sv": [
+        "är jag på rätt väg mot mitt mål?",
+        "framsteg mot sparmålet",
+        "kommer jag att nå mitt mål?",
+        "sparar jag tillräckligt?",
+        "hur går det med mitt sparmål?"
+      ]
+    },
+    "net_worth_trend": {
+      "bg": [
+        "расте ли нетната ми стойност",
+        "динамика на нетната стойност",
+        "богатството ми нараства ли",
+        "ставам ли по-богат?",
+        "увеличава ли се нетната ми стойност"
+      ],
+      "cs": [
+        "roste moje čistá hodnota majetku?",
+        "vývoj čistého jmění",
+        "rostou moje úspory?",
+        "bohatnu?",
+        "rostou moje čistá jmění?"
+      ],
+      "da": [
+        "stiger min formue?",
+        "udviklingen i formuen",
+        "stiger min formue?",
+        "bliver jeg rigere?",
+        "stiger min formue?"
+      ],
+      "de": [
+        "wächst mein vermögen?",
+        "entwicklung des nettovermögens",
+        "wächst mein vermögen?",
+        "werde ich reicher?",
+        "steigt mein vermögen?"
+      ],
+      "el": [
+        "αυξάνεται η καθαρή μου περιουσία;",
+        "εξέλιξη της καθαρής θέσης",
+        "αυξάνεται ο πλούτος μου;",
+        "γίνομαι πλουσιότερος;",
+        "αυξάνεται η καθαρή μου περιουσία;"
+      ],
+      "en": [
+        "is my net worth growing",
+        "net worth trend",
+        "is my wealth increasing",
+        "am i getting richer",
+        "is my net worth going up",
+        "net worth changed",
+        "net worth change",
+        "net worth over time",
+        "net worth grow",
+        "net worth grew",
+        "net worth trending",
+        "net worth progression",
+        "net worth moved",
+        "net worth gone",
+        "net worth higher",
+        "net worth compared",
+        "wealth trend",
+        "wealth over time",
+        "net worth up or down"
+      ],
+      "es": [
+        "¿está aumentando mi patrimonio neto?",
+        "evolución del patrimonio neto",
+        "¿está aumentando mi patrimonio?",
+        "¿me estoy haciendo más rico?",
+        "¿está aumentando mi patrimonio neto?"
+      ],
+      "et": [
+        "kas minu netoväärtus kasvab?",
+        "netoväärtuse suundumus",
+        "kas mu varandus kasvab?",
+        "kas ma rikastun?",
+        "kas minu netoväärtus kasvab?"
+      ],
+      "fi": [
+        "kasvaako nettovarallisuuteni",
+        "omaisuuden arvon kehitys",
+        "kasvaako varallisuuteni",
+        "rikastunko minä",
+        "nouseeko nettovarallisuuteni"
+      ],
+      "fr": [
+        "mon patrimoine augmente-t-il ?",
+        "évolution du patrimoine net",
+        "ma fortune augmente-t-elle ?",
+        "est-ce que je deviens plus riche ?",
+        "est-ce que mon patrimoine augmente ?"
+      ],
+      "hu": [
+        "nő-e a nettó vagyonom?",
+        "a nettó vagyon alakulása",
+        "nő-e a vagyonom?",
+        "gazdagodom-e?",
+        "nő a nettó vagyonom?"
+      ],
+      "it": [
+        "il mio patrimonio netto sta aumentando?",
+        "andamento del patrimonio netto",
+        "la mia ricchezza sta aumentando?",
+        "sto diventando più ricco?",
+        "il mio patrimonio netto sta aumentando?"
+      ],
+      "lt": [
+        "ar mano grynoji turto vertė didėja",
+        "turtinės vertės tendencija",
+        "ar mano turtas didėja",
+        "ar aš turiu vis daugiau pinigų",
+        "ar mano grynoji turto vertė didėja"
+      ],
+      "lv": [
+        "vai mana tīrā vērtība pieaug",
+        "tīrās vērtības dinamika",
+        "vai mana bagātība pieaug",
+        "vai es kļūstu bagātāks?",
+        "vai mana tīrā vērtība pieaug?"
+      ],
+      "nb": [
+        "øker formuen min?",
+        "utviklingen i nettoformuen",
+        "øker formuen min?",
+        "blir jeg rikere?",
+        "øker formuen min?"
+      ],
+      "nl": [
+        "groeit mijn vermogen?",
+        "ontwikkeling van het nettovermogen",
+        "neemt mijn vermogen toe?",
+        "word ik rijker?",
+        "gaat mijn vermogen omhoog?"
+      ],
+      "pl": [
+        "czy moja wartość netto rośnie",
+        "tendencja w zakresie wartości netto",
+        "czy moje bogactwo rośnie",
+        "czy staję się bogatszy?",
+        "czy moja wartość netto rośnie"
+      ],
+      "pt": [
+        "o meu património líquido está a aumentar?",
+        "evolução do património líquido",
+        "a minha riqueza está a aumentar?",
+        "estarei a ficar mais rico?",
+        "o meu património líquido está a aumentar?"
+      ],
+      "ro": [
+        "îmi crește averea netă?",
+        "evoluția averii nete",
+        "îmi crește averea?",
+        "oare devin mai bogat?",
+        "îmi crește averea netă?"
+      ],
+      "sk": [
+        "rastie moje čisté imanie?",
+        "vývoj čistého majetku",
+        "zvyšuje sa moje bohatstvo?",
+        "stávam sa bohatším?",
+        "zvyšuje sa moje čisté imanie?"
+      ],
+      "sl": [
+        "ali se moje neto premoženje povečuje?",
+        "trend čiste vrednosti premoženja",
+        "ali se moje premoženje povečuje?",
+        "ali postajam bogatejši?",
+        "ali se moja neto vrednost povečuje?"
+      ],
+      "sv": [
+        "ökar min förmögenhet?",
+        "utvecklingen av nettoförmögenheten",
+        "ökar min förmögenhet?",
+        "blir jag rikare?",
+        "ökar min förmögenhet?"
+      ]
+    },
+    "income_sources": {
+      "bg": [
+        "източници на доходи",
+        "откъде идват парите ми",
+        "кой ми плаща",
+        "източниците ми на доходи",
+        "откъде идват доходите ми"
+      ],
+      "cs": [
+        "zdroje příjmů",
+        "odkud pocházejí moje peníze",
+        "kdo mi platí",
+        "moje zdroje příjmů",
+        "odkud pochází můj příjem?"
+      ],
+      "da": [
+        "indtægtskilder",
+        "hvor mine penge kommer fra",
+        "hvem der betaler mig",
+        "mine indtægtskilder",
+        "hvor kommer min indkomst fra?"
+      ],
+      "de": [
+        "einkommensquellen",
+        "woher mein geld kommt",
+        "wer bezahlt mich?",
+        "meine einkommensquellen",
+        "woher stammt mein einkommen?"
+      ],
+      "el": [
+        "πηγές εισοδήματος",
+        "από πού προέρχονται τα χρήματά μου",
+        "ποιος με πληρώνει",
+        "οι πηγές εισοδήματός μου",
+        "από πού προέρχονται τα έσοδά μου;"
+      ],
+      "en": [
+        "income sources",
+        "where my money comes from",
+        "who pays me",
+        "my sources of income",
+        "where does my income come from",
+        "income by source",
+        "sources of income",
+        "biggest contributor"
+      ],
+      "es": [
+        "fuentes de ingresos",
+        "de dónde viene mi dinero",
+        "¿quién me paga?",
+        "mis fuentes de ingresos",
+        "¿de dónde proceden mis ingresos?"
+      ],
+      "et": [
+        "sissetulekuallikad",
+        "kust mu raha pärineb",
+        "kes mulle maksab",
+        "minu sissetulekuallikad",
+        "kust pärineb minu sissetulek"
+      ],
+      "fi": [
+        "tulonlähteet",
+        "mistä rahani tulevat",
+        "kuka maksaa minulle",
+        "tulonlähteeni",
+        "mistä tuloni ovat peräisin"
+      ],
+      "fr": [
+        "sources de revenus",
+        "d'où vient mon argent",
+        "qui me paie",
+        "mes sources de revenus",
+        "d'où proviennent mes revenus ?"
+      ],
+      "hu": [
+        "jövedelemforrások",
+        "honnan származik a pénzem",
+        "ki fizet nekem",
+        "jövedelemforrásaim",
+        "honnan származik a jövedelmem?"
+      ],
+      "it": [
+        "fonti di reddito",
+        "da dove provengono i miei soldi",
+        "chi mi paga",
+        "le mie fonti di reddito",
+        "da dove proviene il mio reddito?"
+      ],
+      "lt": [
+        "pajamų šaltiniai",
+        "iš kur gaunu pinigus",
+        "kas man moka",
+        "mano pajamų šaltiniai",
+        "iš kur gaunu pajamas"
+      ],
+      "lv": [
+        "ienākumu avoti",
+        "no kurienes nāk mana nauda",
+        "kurš man maksā",
+        "mani ienākumu avoti",
+        "no kurienes nāk mani ienākumi"
+      ],
+      "nb": [
+        "inntektskilder",
+        "hvor pengene mine kommer fra",
+        "hvem som betaler meg",
+        "mine inntektskilder",
+        "hvor kommer inntekten min fra?"
+      ],
+      "nl": [
+        "inkomstenbronnen",
+        "waar mijn geld vandaan komt",
+        "wie betaalt mij",
+        "mijn inkomstenbronnen",
+        "waar komt mijn inkomen vandaan?"
+      ],
+      "pl": [
+        "źródła dochodów",
+        "skąd pochodzą moje pieniądze",
+        "kto mi płaci",
+        "moje źródła dochodów",
+        "skąd pochodzą moje dochody?"
+      ],
+      "pt": [
+        "fontes de rendimento",
+        "de onde vem o meu dinheiro",
+        "quem me paga",
+        "as minhas fontes de rendimento",
+        "de onde provém o meu rendimento?"
+      ],
+      "ro": [
+        "surse de venit",
+        "de unde provin banii mei",
+        "cine mă plătește",
+        "sursele mele de venit",
+        "de unde provin veniturile mele?"
+      ],
+      "sk": [
+        "zdroje príjmov",
+        "odkiaľ pochádzajú moje peniaze",
+        "kto mi platí",
+        "moje zdroje príjmov",
+        "odkiaľ pochádzajú moje príjmy"
+      ],
+      "sl": [
+        "viri dohodka",
+        "od kod prihaja moj denar",
+        "kdo mi plača",
+        "moji viri dohodka",
+        "od kod prihaja moj dohodek"
+      ],
+      "sv": [
+        "inkomstkällor",
+        "varifrån mina pengar kommer",
+        "vem som betalar mig",
+        "mina inkomstkällor",
+        "varifrån kommer min inkomst?"
+      ]
+    },
+    "average_transaction": {
+      "bg": [
+        "средна транзакция",
+        "средна стойност на покупката",
+        "типична покупка",
+        "средна сума на разходите за транзакция",
+        "средната ми вноска"
+      ],
+      "cs": [
+        "průměrná transakce",
+        "průměrná hodnota nákupu",
+        "běžný nákup",
+        "průměrná částka za transakci",
+        "moje průměrná platba"
+      ],
+      "da": [
+        "gennemsnitlig transaktion",
+        "gennemsnitligt køb",
+        "et typisk køb",
+        "gennemsnitligt forbrug pr. transaktion",
+        "mit gennemsnitlige betalingsbeløb"
+      ],
+      "de": [
+        "durchschnittliche transaktion",
+        "durchschnittlicher kaufbetrag",
+        "typischer kauf",
+        "durchschnittlicher umsatz pro transaktion",
+        "meine durchschnittliche zahlung"
+      ],
+      "el": [
+        "μέση συναλλαγή",
+        "μέση αξία αγοράς",
+        "τυπική αγορά",
+        "μέση δαπάνη ανά συναλλαγή",
+        "η μέση πληρωμή μου"
+      ],
+      "en": [
+        "average transaction",
+        "typical purchase",
+        "average spend per transaction",
+        "my average payment",
+        "typical size",
+        "average purchase",
+        "typical transaction"
+      ],
+      "es": [
+        "transacción media",
+        "compra media",
+        "compra habitual",
+        "gasto medio por transacción",
+        "mi pago medio"
+      ],
+      "et": [
+        "keskmine tehing",
+        "keskmine ostusumma",
+        "tüüpiline ost",
+        "keskmine kulutus tehingu kohta",
+        "minu keskmine makse"
+      ],
+      "fi": [
+        "keskimääräinen kauppa",
+        "keskimääräinen ostosumma",
+        "tyypillinen ostos",
+        "keskimääräinen kulutus tapahtumaa kohti",
+        "keskimääräinen maksuni"
+      ],
+      "fr": [
+        "montant moyen des transactions",
+        "montant moyen des achats",
+        "achat type",
+        "montant moyen par transaction",
+        "le montant moyen de mes versements"
+      ],
+      "hu": [
+        "átlagos tranzakció",
+        "átlagos vásárlási összeg",
+        "tipikus vásárlás",
+        "átlagos tranzakciónkénti költés",
+        "az átlagos befizetésem"
+      ],
+      "it": [
+        "transazione media",
+        "acquisto medio",
+        "acquisto tipico",
+        "spesa media per transazione",
+        "il mio pagamento medio"
+      ],
+      "lt": [
+        "vidutinė sandorio vertė",
+        "vidutinė pirkimo suma",
+        "įprastas pirkimas",
+        "vidutinė išlaidų suma vienam sandoriui",
+        "mano vidutinė įmoka"
+      ],
+      "lv": [
+        "vidējais darījums",
+        "vidējā pirkuma summa",
+        "tipisks pirkums",
+        "vidējie izdevumi vienā darījumā",
+        "mans vidējais maksājums"
+      ],
+      "nb": [
+        "gjennomsnittlig transaksjon",
+        "gjennomsnittlig kjøp",
+        "et typisk kjøp",
+        "gjennomsnittlig beløp per transaksjon",
+        "mitt gjennomsnittlige innbetalingsbeløp"
+      ],
+      "nl": [
+        "gemiddelde transactie",
+        "gemiddelde aankoop",
+        "typische aankoop",
+        "gemiddelde besteding per transactie",
+        "mijn gemiddelde betaling"
+      ],
+      "pl": [
+        "średnia wartość transakcji",
+        "średnia wartość zakupów",
+        "typowy zakup",
+        "średnia kwota wydatków na transakcję",
+        "moja średnia kwota płatności"
+      ],
+      "pt": [
+        "transação média",
+        "valor médio de compra",
+        "compra típica",
+        "gasto médio por transação",
+        "o meu pagamento médio"
+      ],
+      "ro": [
+        "tranzacție medie",
+        "valoarea medie a cumpărăturilor",
+        "achiziție obișnuită",
+        "cheltuiala medie pe tranzacție",
+        "plata mea medie"
+      ],
+      "sk": [
+        "priemerná transakcia",
+        "priemerná hodnota nákupu",
+        "bežný nákup",
+        "priemerná suma výdavkov na jednu transakciu",
+        "moja priemerná platba"
+      ],
+      "sl": [
+        "povprečna transakcija",
+        "povprečni nakup",
+        "tipični nakup",
+        "povprečni znesek porabe na transakcijo",
+        "moje povprečno plačilo"
+      ],
+      "sv": [
+        "genomsnittlig transaktion",
+        "genomsnittligt inköp",
+        "ett typiskt köp",
+        "genomsnittligt belopp per transaktion",
+        "min genomsnittliga betalning"
+      ]
+    },
+    "remaining_budget": {
+      "bg": [
+        "колко остава от бюджета",
+        "остатък от бюджета за",
+        "колко още мога да похарча за",
+        "остатък от бюджета",
+        "колко ми остава от бюджета"
+      ],
+      "cs": [
+        "kolik prostředků zbývá",
+        "zbývající rozpočet na",
+        "kolik ještě můžu utratit za",
+        "zbývající rozpočet",
+        "kolik mi zbývá v rozpočtu"
+      ],
+      "da": [
+        "hvor meget der er tilbage af budgettet",
+        "det resterende budget til",
+        "hvor meget kan jeg stadig bruge på",
+        "det resterende budget",
+        "hvad der er tilbage på mit budget"
+      ],
+      "de": [
+        "wie viel budget ist noch übrig?",
+        "verbleibendes budget für",
+        "wie viel kann ich noch ausgeben für",
+        "verbleibendes budget",
+        "was ist noch in meinem budget übrig?"
+      ],
+      "el": [
+        "πόσα χρήματα έχουν απομείνει",
+        "υπόλοιπο προϋπολογισμού για",
+        "πόσα μπορώ ακόμα να ξοδέψω για",
+        "υπόλοιπο προϋπολογισμού",
+        "πόσα μου έχουν μείνει στον προϋπολογισμό μου"
+      ],
+      "en": [
+        "how much budget left",
+        "budget remaining for",
+        "how much can i still spend on",
+        "remaining budget",
+        "what is left in my budget"
+      ],
+      "es": [
+        "cuánto presupuesto queda",
+        "presupuesto restante para",
+        "¿cuánto me queda por gastar en",
+        "presupuesto restante",
+        "cuánto me queda en el presupuesto"
+      ],
+      "et": [
+        "kui palju eelarvest on veel jäänud",
+        "järelejäänud eelarve",
+        "kui palju ma saan veel kulutada",
+        "järelejäänud eelarve",
+        "kui palju on mul eelarves veel jäänud"
+      ],
+      "fi": [
+        "kuinka paljon budjettia on jäljellä",
+        "jäljellä oleva budjetti",
+        "kuinka paljon voin vielä käyttää",
+        "jäljellä oleva budjetti",
+        "paljonko budjetissani on jäljellä"
+      ],
+      "fr": [
+        "quel est le budget restant ?",
+        "budget restant pour",
+        "combien puis-je encore dépenser pour",
+        "budget restant",
+        "ce qu'il me reste dans mon budget"
+      ],
+      "hu": [
+        "mennyi költségvetés maradt",
+        "a fennmaradó költségvetés",
+        "mennyit költhetek még",
+        "fennmaradó költségvetés",
+        "mennyi maradt a költségvetésemből"
+      ],
+      "it": [
+        "quanto budget è rimasto",
+        "budget residuo per",
+        "quanto posso ancora spendere per",
+        "budget residuo",
+        "quanto mi resta nel mio budget"
+      ],
+      "lt": [
+        "kiek biudžeto liko",
+        "likęs biudžetas, skirtas",
+        "kiek dar galiu išleisti",
+        "likęs biudžetas",
+        "kiek dar liko mano biudžete"
+      ],
+      "lv": [
+        "cik daudz budžeta ir palicis",
+        "atlikušais budžets",
+        "cik daudz es vēl varu iztērēt",
+        "atlikušais budžets",
+        "cik man vēl ir palicis budžetā"
+      ],
+      "nb": [
+        "hvor mye budsjett som er igjen",
+        "gjenværende budsjett for",
+        "hvor mye kan jeg fortsatt bruke på",
+        "gjenværende budsjett",
+        "hva jeg har igjen på budsjettet"
+      ],
+      "nl": [
+        "hoeveel budget is er nog over",
+        "resterend budget voor",
+        "hoeveel kan ik nog uitgeven aan",
+        "resterend budget",
+        "wat er nog over is van mijn budget"
+      ],
+      "pl": [
+        "ile środków pozostało w budżecie",
+        "pozostała kwota budżetu na",
+        "ile jeszcze mogę wydać na",
+        "pozostały budżet",
+        "ile mi jeszcze zostało w budżecie"
+      ],
+      "pt": [
+        "quanto orçamento resta",
+        "orçamento remanescente para",
+        "quanto é que ainda posso gastar em",
+        "orçamento remanescente",
+        "o que resta do meu orçamento"
+      ],
+      "ro": [
+        "cât buget mai este disponibil",
+        "bugetul rămas pentru",
+        "cât mai pot cheltui pe",
+        "bugetul rămas",
+        "ce mi-a mai rămas din buget"
+      ],
+      "sk": [
+        "koľko prostriedkov ešte zostáva",
+        "zostávajúci rozpočet na",
+        "koľko môžem ešte minúť na",
+        "zostatok rozpočtu",
+        "koľko mi zostáva v rozpočte"
+      ],
+      "sl": [
+        "koliko proračuna je še na voljo",
+        "preostali proračun za",
+        "koliko lahko še porabim za",
+        "preostali proračun",
+        "koliko mi je še ostalo v proračunu"
+      ],
+      "sv": [
+        "hur mycket budget som finns kvar",
+        "återstående budget för",
+        "hur mycket kan jag fortfarande lägga på",
+        "återstående budget",
+        "vad som finns kvar i min budget"
+      ]
+    },
+    "payment_frequency": {
+      "bg": [
+        "колко често трябва да плащам",
+        "колко пъти съм плащал",
+        "колко често пазарувам в",
+        "честота на плащанията",
+        "колко често трябва да плащам?"
+      ],
+      "cs": [
+        "jak často mám platit",
+        "kolikrát jsem zaplatil",
+        "jak často nakupuji v",
+        "četnost plateb",
+        "jak často mám platit?"
+      ],
+      "da": [
+        "hvor ofte skal jeg betale?",
+        "hvor mange gange har jeg betalt?",
+        "hvor ofte handler jeg hos",
+        "betalingshyppighed",
+        "hvor ofte skal jeg betale?"
+      ],
+      "de": [
+        "wie oft muss ich zahlen?",
+        "wie oft habe ich bezahlt?",
+        "wie oft kaufe ich bei",
+        "zahlungshäufigkeit",
+        "wie regelmäßig zahle ich?"
+      ],
+      "el": [
+        "πόσο συχνά πρέπει να πληρώνω;",
+        "πόσες φορές πλήρωσα",
+        "πόσο συχνά ψωνίζω στο",
+        "συχνότητα πληρωμών",
+        "πόσο συχνά πρέπει να πληρώνω;"
+      ],
+      "en": [
+        "how often do i pay",
+        "how many times did i pay",
+        "how often do i shop at",
+        "frequency of payments",
+        "how regularly do i pay",
+        "how frequently",
+        "frequency of"
+      ],
+      "es": [
+        "¿con qué frecuencia tengo que pagar?",
+        "¿cuántas veces pagué?",
+        "¿con qué frecuencia compro en",
+        "frecuencia de los pagos",
+        "¿con qué frecuencia debo pagar?"
+      ],
+      "et": [
+        "kui tihti ma maksan",
+        "kui mitu korda ma maksin",
+        "kui tihti ma seal sisseoste teen",
+        "maksete sagedus",
+        "kui tihti ma maksan"
+      ],
+      "fi": [
+        "kuinka usein maksan",
+        "kuinka monta kertaa maksoin",
+        "kuinka usein käyn ostoksilla",
+        "maksujen tiheys",
+        "kuinka usein maksan?"
+      ],
+      "fr": [
+        "à quelle fréquence dois-je payer ?",
+        "combien de fois ai-je payé ?",
+        "à quelle fréquence est-ce que je fais mes courses chez",
+        "fréquence des paiements",
+        "à quelle fréquence dois-je payer ?"
+      ],
+      "hu": [
+        "milyen gyakran kell fizetnem?",
+        "hányszor fizettem",
+        "milyen gyakran vásárolok a",
+        "a kifizetések gyakorisága",
+        "milyen gyakran kell fizetnem?"
+      ],
+      "it": [
+        "con quale frequenza devo pagare?",
+        "quante volte ho pagato",
+        "con quale frequenza faccio acquisti da",
+        "frequenza dei pagamenti",
+        "con quale frequenza devo pagare?"
+      ],
+      "lt": [
+        "kiek dažnai turiu mokėti",
+        "kiek kartų aš sumokėjau",
+        "kiek dažnai apsipirku",
+        "mokėjimų dažnumas",
+        "kiek dažnai turiu mokėti"
+      ],
+      "lv": [
+        "cik bieži man jāmaksā",
+        "cik reizes es samaksāju",
+        "cik bieži es iepērkos",
+        "maksājumu biežums",
+        "cik bieži man jāmaksā"
+      ],
+      "nb": [
+        "hvor ofte skal jeg betale?",
+        "hvor mange ganger har jeg betalt?",
+        "hvor ofte handler jeg hos",
+        "betalingshyppighet",
+        "hvor ofte skal jeg betale?"
+      ],
+      "nl": [
+        "hoe vaak moet ik betalen?",
+        "hoe vaak heb ik betaald",
+        "hoe vaak ga ik winkelen bij",
+        "betalingsfrequentie",
+        "hoe vaak moet ik betalen?"
+      ],
+      "pl": [
+        "jak często mam płacić",
+        "ile razy zapłaciłem",
+        "jak często robię zakupy w",
+        "częstotliwość płatności",
+        "jak często mam dokonywać płatności"
+      ],
+      "pt": [
+        "com que frequência devo pagar?",
+        "quantas vezes é que paguei?",
+        "com que frequência faço compras na",
+        "frequência dos pagamentos",
+        "com que frequência devo pagar?"
+      ],
+      "ro": [
+        "cât de des trebuie să plătesc",
+        "de câte ori am plătit",
+        "cât de des fac cumpărături la",
+        "frecvența plăților",
+        "cât de des trebuie să plătesc?"
+      ],
+      "sk": [
+        "ako často platím",
+        "koľkokrát som platil",
+        "ako často nakupujem v",
+        "frekvencia platieb",
+        "ako často platím"
+      ],
+      "sl": [
+        "kako pogosto moram plačati",
+        "kolikokrat sem plačal",
+        "kako pogosto nakupujem v",
+        "pogostost plačil",
+        "kako redno plačujem"
+      ],
+      "sv": [
+        "hur ofta ska jag betala?",
+        "hur många gånger har jag betalat",
+        "hur ofta handlar jag på",
+        "betalningsfrekvens",
+        "hur ofta ska jag betala?"
+      ]
+    },
+    "category_share": {
+      "bg": [
+        "what percent of my spending",
+        "what share of my spending",
+        "percentage of spending on",
+        "how much of my budget goes to"
+      ],
+      "cs": [
+        "what percent of my spending",
+        "what share of my spending",
+        "percentage of spending on",
+        "how much of my budget goes to"
+      ],
+      "da": [
+        "what percent of my spending",
+        "what share of my spending",
+        "percentage of spending on",
+        "how much of my budget goes to"
+      ],
+      "de": [
+        "what percent of my spending",
+        "what share of my spending",
+        "percentage of spending on",
+        "how much of my budget goes to"
+      ],
+      "el": [
+        "what percent of my spending",
+        "what share of my spending",
+        "percentage of spending on",
+        "how much of my budget goes to"
+      ],
+      "en": [
+        "what percent of my spending",
+        "what share of my spending",
+        "percentage of spending on",
+        "how much of my budget goes to",
+        "spending goes to"
+      ],
+      "es": [
+        "what percent of my spending",
+        "what share of my spending",
+        "percentage of spending on",
+        "how much of my budget goes to"
+      ],
+      "et": [
+        "what percent of my spending",
+        "what share of my spending",
+        "percentage of spending on",
+        "how much of my budget goes to"
+      ],
+      "fi": [
+        "what percent of my spending",
+        "what share of my spending",
+        "percentage of spending on",
+        "how much of my budget goes to"
+      ],
+      "fr": [
+        "what percent of my spending",
+        "what share of my spending",
+        "percentage of spending on",
+        "how much of my budget goes to"
+      ],
+      "hu": [
+        "what percent of my spending",
+        "what share of my spending",
+        "percentage of spending on",
+        "how much of my budget goes to"
+      ],
+      "it": [
+        "what percent of my spending",
+        "what share of my spending",
+        "percentage of spending on",
+        "how much of my budget goes to"
+      ],
+      "lt": [
+        "what percent of my spending",
+        "what share of my spending",
+        "percentage of spending on",
+        "how much of my budget goes to"
+      ],
+      "lv": [
+        "what percent of my spending",
+        "what share of my spending",
+        "percentage of spending on",
+        "how much of my budget goes to"
+      ],
+      "nb": [
+        "what percent of my spending",
+        "what share of my spending",
+        "percentage of spending on",
+        "how much of my budget goes to"
+      ],
+      "nl": [
+        "what percent of my spending",
+        "what share of my spending",
+        "percentage of spending on",
+        "how much of my budget goes to"
+      ],
+      "pl": [
+        "what percent of my spending",
+        "what share of my spending",
+        "percentage of spending on",
+        "how much of my budget goes to"
+      ],
+      "pt": [
+        "what percent of my spending",
+        "what share of my spending",
+        "percentage of spending on",
+        "how much of my budget goes to"
+      ],
+      "ro": [
+        "what percent of my spending",
+        "what share of my spending",
+        "percentage of spending on",
+        "how much of my budget goes to"
+      ],
+      "sk": [
+        "what percent of my spending",
+        "what share of my spending",
+        "percentage of spending on",
+        "how much of my budget goes to"
+      ],
+      "sl": [
+        "what percent of my spending",
+        "what share of my spending",
+        "percentage of spending on",
+        "how much of my budget goes to"
+      ],
+      "sv": [
+        "what percent of my spending",
+        "what share of my spending",
+        "percentage of spending on",
+        "how much of my budget goes to"
+      ]
+    },
+    "biggest_subscription": {
+      "bg": [
+        "most expensive subscription",
+        "biggest subscription",
+        "priciest subscription",
+        "largest subscription"
+      ],
+      "cs": [
+        "most expensive subscription",
+        "biggest subscription",
+        "priciest subscription",
+        "largest subscription"
+      ],
+      "da": [
+        "most expensive subscription",
+        "biggest subscription",
+        "priciest subscription",
+        "largest subscription"
+      ],
+      "de": [
+        "most expensive subscription",
+        "biggest subscription",
+        "priciest subscription",
+        "largest subscription"
+      ],
+      "el": [
+        "most expensive subscription",
+        "biggest subscription",
+        "priciest subscription",
+        "largest subscription"
+      ],
+      "en": [
+        "most expensive subscription",
+        "biggest subscription",
+        "priciest subscription",
+        "largest subscription",
+        "priciest recurring",
+        "largest recurring",
+        "biggest recurring",
+        "subscription costs"
+      ],
+      "es": [
+        "most expensive subscription",
+        "biggest subscription",
+        "priciest subscription",
+        "largest subscription"
+      ],
+      "et": [
+        "most expensive subscription",
+        "biggest subscription",
+        "priciest subscription",
+        "largest subscription"
+      ],
+      "fi": [
+        "most expensive subscription",
+        "biggest subscription",
+        "priciest subscription",
+        "largest subscription"
+      ],
+      "fr": [
+        "most expensive subscription",
+        "biggest subscription",
+        "priciest subscription",
+        "largest subscription"
+      ],
+      "hu": [
+        "most expensive subscription",
+        "biggest subscription",
+        "priciest subscription",
+        "largest subscription"
+      ],
+      "it": [
+        "most expensive subscription",
+        "biggest subscription",
+        "priciest subscription",
+        "largest subscription"
+      ],
+      "lt": [
+        "most expensive subscription",
+        "biggest subscription",
+        "priciest subscription",
+        "largest subscription"
+      ],
+      "lv": [
+        "most expensive subscription",
+        "biggest subscription",
+        "priciest subscription",
+        "largest subscription"
+      ],
+      "nb": [
+        "most expensive subscription",
+        "biggest subscription",
+        "priciest subscription",
+        "largest subscription"
+      ],
+      "nl": [
+        "most expensive subscription",
+        "biggest subscription",
+        "priciest subscription",
+        "largest subscription"
+      ],
+      "pl": [
+        "most expensive subscription",
+        "biggest subscription",
+        "priciest subscription",
+        "largest subscription"
+      ],
+      "pt": [
+        "most expensive subscription",
+        "biggest subscription",
+        "priciest subscription",
+        "largest subscription"
+      ],
+      "ro": [
+        "most expensive subscription",
+        "biggest subscription",
+        "priciest subscription",
+        "largest subscription"
+      ],
+      "sk": [
+        "most expensive subscription",
+        "biggest subscription",
+        "priciest subscription",
+        "largest subscription"
+      ],
+      "sl": [
+        "most expensive subscription",
+        "biggest subscription",
+        "priciest subscription",
+        "largest subscription"
+      ],
+      "sv": [
+        "most expensive subscription",
+        "biggest subscription",
+        "priciest subscription",
+        "largest subscription"
+      ]
+    },
+    "account_list": {
+      "bg": [
+        "list my accounts",
+        "what accounts do i have",
+        "show my accounts",
+        "my accounts overview"
+      ],
+      "cs": [
+        "list my accounts",
+        "what accounts do i have",
+        "show my accounts",
+        "my accounts overview"
+      ],
+      "da": [
+        "list my accounts",
+        "what accounts do i have",
+        "show my accounts",
+        "my accounts overview"
+      ],
+      "de": [
+        "list my accounts",
+        "what accounts do i have",
+        "show my accounts",
+        "my accounts overview"
+      ],
+      "el": [
+        "list my accounts",
+        "what accounts do i have",
+        "show my accounts",
+        "my accounts overview"
+      ],
+      "en": [
+        "list my accounts",
+        "what accounts do i have",
+        "show my accounts",
+        "my accounts overview",
+        "bank accounts",
+        "accounts linked",
+        "accounts connected",
+        "many accounts",
+        "every account",
+        "which accounts",
+        "accounts do i have"
+      ],
+      "es": [
+        "list my accounts",
+        "what accounts do i have",
+        "show my accounts",
+        "my accounts overview"
+      ],
+      "et": [
+        "list my accounts",
+        "what accounts do i have",
+        "show my accounts",
+        "my accounts overview"
+      ],
+      "fi": [
+        "list my accounts",
+        "what accounts do i have",
+        "show my accounts",
+        "my accounts overview"
+      ],
+      "fr": [
+        "list my accounts",
+        "what accounts do i have",
+        "show my accounts",
+        "my accounts overview"
+      ],
+      "hu": [
+        "list my accounts",
+        "what accounts do i have",
+        "show my accounts",
+        "my accounts overview"
+      ],
+      "it": [
+        "list my accounts",
+        "what accounts do i have",
+        "show my accounts",
+        "my accounts overview"
+      ],
+      "lt": [
+        "list my accounts",
+        "what accounts do i have",
+        "show my accounts",
+        "my accounts overview"
+      ],
+      "lv": [
+        "list my accounts",
+        "what accounts do i have",
+        "show my accounts",
+        "my accounts overview"
+      ],
+      "nb": [
+        "list my accounts",
+        "what accounts do i have",
+        "show my accounts",
+        "my accounts overview"
+      ],
+      "nl": [
+        "list my accounts",
+        "what accounts do i have",
+        "show my accounts",
+        "my accounts overview"
+      ],
+      "pl": [
+        "list my accounts",
+        "what accounts do i have",
+        "show my accounts",
+        "my accounts overview"
+      ],
+      "pt": [
+        "list my accounts",
+        "what accounts do i have",
+        "show my accounts",
+        "my accounts overview"
+      ],
+      "ro": [
+        "list my accounts",
+        "what accounts do i have",
+        "show my accounts",
+        "my accounts overview"
+      ],
+      "sk": [
+        "list my accounts",
+        "what accounts do i have",
+        "show my accounts",
+        "my accounts overview"
+      ],
+      "sl": [
+        "list my accounts",
+        "what accounts do i have",
+        "show my accounts",
+        "my accounts overview"
+      ],
+      "sv": [
+        "list my accounts",
+        "what accounts do i have",
+        "show my accounts",
+        "my accounts overview"
+      ]
+    },
+    "spending_per_day": {
+      "bg": [
+        "daily spending",
+        "daily average",
+        "average daily spending",
+        "spending each day"
+      ],
+      "cs": [
+        "daily spending",
+        "daily average",
+        "average daily spending",
+        "spending each day"
+      ],
+      "da": [
+        "daily spending",
+        "daily average",
+        "average daily spending",
+        "spending each day"
+      ],
+      "de": [
+        "daily spending",
+        "daily average",
+        "average daily spending",
+        "spending each day"
+      ],
+      "el": [
+        "daily spending",
+        "daily average",
+        "average daily spending",
+        "spending each day"
+      ],
+      "en": [
+        "daily spending",
+        "daily average",
+        "average daily spending",
+        "spending each day",
+        "per day"
+      ],
+      "es": [
+        "daily spending",
+        "daily average",
+        "average daily spending",
+        "spending each day"
+      ],
+      "et": [
+        "daily spending",
+        "daily average",
+        "average daily spending",
+        "spending each day"
+      ],
+      "fi": [
+        "daily spending",
+        "daily average",
+        "average daily spending",
+        "spending each day"
+      ],
+      "fr": [
+        "daily spending",
+        "daily average",
+        "average daily spending",
+        "spending each day"
+      ],
+      "hu": [
+        "daily spending",
+        "daily average",
+        "average daily spending",
+        "spending each day"
+      ],
+      "it": [
+        "daily spending",
+        "daily average",
+        "average daily spending",
+        "spending each day"
+      ],
+      "lt": [
+        "daily spending",
+        "daily average",
+        "average daily spending",
+        "spending each day"
+      ],
+      "lv": [
+        "daily spending",
+        "daily average",
+        "average daily spending",
+        "spending each day"
+      ],
+      "nb": [
+        "daily spending",
+        "daily average",
+        "average daily spending",
+        "spending each day"
+      ],
+      "nl": [
+        "daily spending",
+        "daily average",
+        "average daily spending",
+        "spending each day"
+      ],
+      "pl": [
+        "daily spending",
+        "daily average",
+        "average daily spending",
+        "spending each day"
+      ],
+      "pt": [
+        "daily spending",
+        "daily average",
+        "average daily spending",
+        "spending each day"
+      ],
+      "ro": [
+        "daily spending",
+        "daily average",
+        "average daily spending",
+        "spending each day"
+      ],
+      "sk": [
+        "daily spending",
+        "daily average",
+        "average daily spending",
+        "spending each day"
+      ],
+      "sl": [
+        "daily spending",
+        "daily average",
+        "average daily spending",
+        "spending each day"
+      ],
+      "sv": [
+        "daily spending",
+        "daily average",
+        "average daily spending",
+        "spending each day"
+      ]
+    },
+    "merchant_count": {
+      "bg": [
+        "how many different shops",
+        "how many merchants",
+        "number of merchants",
+        "how many different stores"
+      ],
+      "cs": [
+        "how many different shops",
+        "how many merchants",
+        "number of merchants",
+        "how many different stores"
+      ],
+      "da": [
+        "how many different shops",
+        "how many merchants",
+        "number of merchants",
+        "how many different stores"
+      ],
+      "de": [
+        "how many different shops",
+        "how many merchants",
+        "number of merchants",
+        "how many different stores"
+      ],
+      "el": [
+        "how many different shops",
+        "how many merchants",
+        "number of merchants",
+        "how many different stores"
+      ],
+      "en": [
+        "how many different shops",
+        "how many merchants",
+        "number of merchants",
+        "how many different stores",
+        "distinct shops",
+        "distinct merchants",
+        "different shops",
+        "how many shops"
+      ],
+      "es": [
+        "how many different shops",
+        "how many merchants",
+        "number of merchants",
+        "how many different stores"
+      ],
+      "et": [
+        "how many different shops",
+        "how many merchants",
+        "number of merchants",
+        "how many different stores"
+      ],
+      "fi": [
+        "how many different shops",
+        "how many merchants",
+        "number of merchants",
+        "how many different stores"
+      ],
+      "fr": [
+        "how many different shops",
+        "how many merchants",
+        "number of merchants",
+        "how many different stores"
+      ],
+      "hu": [
+        "how many different shops",
+        "how many merchants",
+        "number of merchants",
+        "how many different stores"
+      ],
+      "it": [
+        "how many different shops",
+        "how many merchants",
+        "number of merchants",
+        "how many different stores"
+      ],
+      "lt": [
+        "how many different shops",
+        "how many merchants",
+        "number of merchants",
+        "how many different stores"
+      ],
+      "lv": [
+        "how many different shops",
+        "how many merchants",
+        "number of merchants",
+        "how many different stores"
+      ],
+      "nb": [
+        "how many different shops",
+        "how many merchants",
+        "number of merchants",
+        "how many different stores"
+      ],
+      "nl": [
+        "how many different shops",
+        "how many merchants",
+        "number of merchants",
+        "how many different stores"
+      ],
+      "pl": [
+        "how many different shops",
+        "how many merchants",
+        "number of merchants",
+        "how many different stores"
+      ],
+      "pt": [
+        "how many different shops",
+        "how many merchants",
+        "number of merchants",
+        "how many different stores"
+      ],
+      "ro": [
+        "how many different shops",
+        "how many merchants",
+        "number of merchants",
+        "how many different stores"
+      ],
+      "sk": [
+        "how many different shops",
+        "how many merchants",
+        "number of merchants",
+        "how many different stores"
+      ],
+      "sl": [
+        "how many different shops",
+        "how many merchants",
+        "number of merchants",
+        "how many different stores"
+      ],
+      "sv": [
+        "how many different shops",
+        "how many merchants",
+        "number of merchants",
+        "how many different stores"
+      ]
+    },
+    "first_payment": {
+      "bg": [
+        "when did i first pay",
+        "since when do i pay",
+        "first time i paid",
+        "when did i start paying"
+      ],
+      "cs": [
+        "when did i first pay",
+        "since when do i pay",
+        "first time i paid",
+        "when did i start paying"
+      ],
+      "da": [
+        "when did i first pay",
+        "since when do i pay",
+        "first time i paid",
+        "when did i start paying"
+      ],
+      "de": [
+        "when did i first pay",
+        "since when do i pay",
+        "first time i paid",
+        "when did i start paying"
+      ],
+      "el": [
+        "when did i first pay",
+        "since when do i pay",
+        "first time i paid",
+        "when did i start paying"
+      ],
+      "en": [
+        "when did i first pay",
+        "since when do i pay",
+        "first time i paid",
+        "when did i start paying",
+        "first payment",
+        "very first"
+      ],
+      "es": [
+        "when did i first pay",
+        "since when do i pay",
+        "first time i paid",
+        "when did i start paying"
+      ],
+      "et": [
+        "when did i first pay",
+        "since when do i pay",
+        "first time i paid",
+        "when did i start paying"
+      ],
+      "fi": [
+        "when did i first pay",
+        "since when do i pay",
+        "first time i paid",
+        "when did i start paying"
+      ],
+      "fr": [
+        "when did i first pay",
+        "since when do i pay",
+        "first time i paid",
+        "when did i start paying"
+      ],
+      "hu": [
+        "when did i first pay",
+        "since when do i pay",
+        "first time i paid",
+        "when did i start paying"
+      ],
+      "it": [
+        "when did i first pay",
+        "since when do i pay",
+        "first time i paid",
+        "when did i start paying"
+      ],
+      "lt": [
+        "when did i first pay",
+        "since when do i pay",
+        "first time i paid",
+        "when did i start paying"
+      ],
+      "lv": [
+        "when did i first pay",
+        "since when do i pay",
+        "first time i paid",
+        "when did i start paying"
+      ],
+      "nb": [
+        "when did i first pay",
+        "since when do i pay",
+        "first time i paid",
+        "when did i start paying"
+      ],
+      "nl": [
+        "when did i first pay",
+        "since when do i pay",
+        "first time i paid",
+        "when did i start paying"
+      ],
+      "pl": [
+        "when did i first pay",
+        "since when do i pay",
+        "first time i paid",
+        "when did i start paying"
+      ],
+      "pt": [
+        "when did i first pay",
+        "since when do i pay",
+        "first time i paid",
+        "when did i start paying"
+      ],
+      "ro": [
+        "when did i first pay",
+        "since when do i pay",
+        "first time i paid",
+        "when did i start paying"
+      ],
+      "sk": [
+        "when did i first pay",
+        "since when do i pay",
+        "first time i paid",
+        "when did i start paying"
+      ],
+      "sl": [
+        "when did i first pay",
+        "since when do i pay",
+        "first time i paid",
+        "when did i start paying"
+      ],
+      "sv": [
+        "when did i first pay",
+        "since when do i pay",
+        "first time i paid",
+        "when did i start paying"
+      ]
+    },
+    "recurring_count": {
+      "bg": [
+        "how many subscriptions",
+        "number of subscriptions",
+        "how many recurring payments"
+      ],
+      "cs": [
+        "how many subscriptions",
+        "number of subscriptions",
+        "how many recurring payments"
+      ],
+      "da": [
+        "how many subscriptions",
+        "number of subscriptions",
+        "how many recurring payments"
+      ],
+      "de": [
+        "how many subscriptions",
+        "number of subscriptions",
+        "how many recurring payments"
+      ],
+      "el": [
+        "how many subscriptions",
+        "number of subscriptions",
+        "how many recurring payments"
+      ],
+      "en": [
+        "how many subscriptions",
+        "number of subscriptions",
+        "recurring services"
+      ],
+      "es": [
+        "how many subscriptions",
+        "number of subscriptions",
+        "how many recurring payments"
+      ],
+      "et": [
+        "how many subscriptions",
+        "number of subscriptions",
+        "how many recurring payments"
+      ],
+      "fi": [
+        "how many subscriptions",
+        "number of subscriptions",
+        "how many recurring payments"
+      ],
+      "fr": [
+        "how many subscriptions",
+        "number of subscriptions",
+        "how many recurring payments"
+      ],
+      "hu": [
+        "how many subscriptions",
+        "number of subscriptions",
+        "how many recurring payments"
+      ],
+      "it": [
+        "how many subscriptions",
+        "number of subscriptions",
+        "how many recurring payments"
+      ],
+      "lt": [
+        "how many subscriptions",
+        "number of subscriptions",
+        "how many recurring payments"
+      ],
+      "lv": [
+        "how many subscriptions",
+        "number of subscriptions",
+        "how many recurring payments"
+      ],
+      "nb": [
+        "how many subscriptions",
+        "number of subscriptions",
+        "how many recurring payments"
+      ],
+      "nl": [
+        "how many subscriptions",
+        "number of subscriptions",
+        "how many recurring payments"
+      ],
+      "pl": [
+        "how many subscriptions",
+        "number of subscriptions",
+        "how many recurring payments"
+      ],
+      "pt": [
+        "how many subscriptions",
+        "number of subscriptions",
+        "how many recurring payments"
+      ],
+      "ro": [
+        "how many subscriptions",
+        "number of subscriptions",
+        "how many recurring payments"
+      ],
+      "sk": [
+        "how many subscriptions",
+        "number of subscriptions",
+        "how many recurring payments"
+      ],
+      "sl": [
+        "how many subscriptions",
+        "number of subscriptions",
+        "how many recurring payments"
+      ],
+      "sv": [
+        "how many subscriptions",
+        "number of subscriptions",
+        "how many recurring payments"
+      ]
+    },
+    "recurring_expense_count": {
+      "en": [
+        "how many recurring payments",
+        "many recurring",
+        "count recurring",
+        "number of recurring"
+      ]
+    },
+    "largest_merchant_in_category": {
+      "bg": [
+        "where do i spend my",
+        "which shop for my",
+        "top store for my"
+      ],
+      "cs": [
+        "where do i spend my",
+        "which shop for my",
+        "top store for my"
+      ],
+      "da": [
+        "where do i spend my",
+        "which shop for my",
+        "top store for my"
+      ],
+      "de": [
+        "where do i spend my",
+        "which shop for my",
+        "top store for my"
+      ],
+      "el": [
+        "where do i spend my",
+        "which shop for my",
+        "top store for my"
+      ],
+      "en": [
+        "where do i spend my",
+        "which shop for my",
+        "top store for my",
+        "biggest merchant",
+        "largest merchant",
+        "biggest shop",
+        "largest shop",
+        "top merchant",
+        "merchant within"
+      ],
+      "es": [
+        "where do i spend my",
+        "which shop for my",
+        "top store for my"
+      ],
+      "et": [
+        "where do i spend my",
+        "which shop for my",
+        "top store for my"
+      ],
+      "fi": [
+        "where do i spend my",
+        "which shop for my",
+        "top store for my"
+      ],
+      "fr": [
+        "where do i spend my",
+        "which shop for my",
+        "top store for my"
+      ],
+      "hu": [
+        "where do i spend my",
+        "which shop for my",
+        "top store for my"
+      ],
+      "it": [
+        "where do i spend my",
+        "which shop for my",
+        "top store for my"
+      ],
+      "lt": [
+        "where do i spend my",
+        "which shop for my",
+        "top store for my"
+      ],
+      "lv": [
+        "where do i spend my",
+        "which shop for my",
+        "top store for my"
+      ],
+      "nb": [
+        "where do i spend my",
+        "which shop for my",
+        "top store for my"
+      ],
+      "nl": [
+        "where do i spend my",
+        "which shop for my",
+        "top store for my"
+      ],
+      "pl": [
+        "where do i spend my",
+        "which shop for my",
+        "top store for my"
+      ],
+      "pt": [
+        "where do i spend my",
+        "which shop for my",
+        "top store for my"
+      ],
+      "ro": [
+        "where do i spend my",
+        "which shop for my",
+        "top store for my"
+      ],
+      "sk": [
+        "where do i spend my",
+        "which shop for my",
+        "top store for my"
+      ],
+      "sl": [
+        "where do i spend my",
+        "which shop for my",
+        "top store for my"
+      ],
+      "sv": [
+        "where do i spend my",
+        "which shop for my",
+        "top store for my"
+      ]
+    },
+    "time_to_goal": {
+      "bg": [
+        "when will i reach my goal",
+        "how long until my goal",
+        "time to reach my goal",
+        "when will i hit my target"
+      ],
+      "cs": [
+        "when will i reach my goal",
+        "how long until my goal",
+        "time to reach my goal",
+        "when will i hit my target"
+      ],
+      "da": [
+        "when will i reach my goal",
+        "how long until my goal",
+        "time to reach my goal",
+        "when will i hit my target"
+      ],
+      "de": [
+        "when will i reach my goal",
+        "how long until my goal",
+        "time to reach my goal",
+        "when will i hit my target"
+      ],
+      "el": [
+        "when will i reach my goal",
+        "how long until my goal",
+        "time to reach my goal",
+        "when will i hit my target"
+      ],
+      "en": [
+        "when will i reach my goal",
+        "how long until my goal",
+        "time to reach my goal",
+        "when will i hit my target",
+        "until i reach",
+        "months until",
+        "done saving",
+        "how long until",
+        "reach my goal"
+      ],
+      "es": [
+        "when will i reach my goal",
+        "how long until my goal",
+        "time to reach my goal",
+        "when will i hit my target"
+      ],
+      "et": [
+        "when will i reach my goal",
+        "how long until my goal",
+        "time to reach my goal",
+        "when will i hit my target"
+      ],
+      "fi": [
+        "when will i reach my goal",
+        "how long until my goal",
+        "time to reach my goal",
+        "when will i hit my target"
+      ],
+      "fr": [
+        "when will i reach my goal",
+        "how long until my goal",
+        "time to reach my goal",
+        "when will i hit my target"
+      ],
+      "hu": [
+        "when will i reach my goal",
+        "how long until my goal",
+        "time to reach my goal",
+        "when will i hit my target"
+      ],
+      "it": [
+        "when will i reach my goal",
+        "how long until my goal",
+        "time to reach my goal",
+        "when will i hit my target"
+      ],
+      "lt": [
+        "when will i reach my goal",
+        "how long until my goal",
+        "time to reach my goal",
+        "when will i hit my target"
+      ],
+      "lv": [
+        "when will i reach my goal",
+        "how long until my goal",
+        "time to reach my goal",
+        "when will i hit my target"
+      ],
+      "nb": [
+        "when will i reach my goal",
+        "how long until my goal",
+        "time to reach my goal",
+        "when will i hit my target"
+      ],
+      "nl": [
+        "when will i reach my goal",
+        "how long until my goal",
+        "time to reach my goal",
+        "when will i hit my target"
+      ],
+      "pl": [
+        "when will i reach my goal",
+        "how long until my goal",
+        "time to reach my goal",
+        "when will i hit my target"
+      ],
+      "pt": [
+        "when will i reach my goal",
+        "how long until my goal",
+        "time to reach my goal",
+        "when will i hit my target"
+      ],
+      "ro": [
+        "when will i reach my goal",
+        "how long until my goal",
+        "time to reach my goal",
+        "when will i hit my target"
+      ],
+      "sk": [
+        "when will i reach my goal",
+        "how long until my goal",
+        "time to reach my goal",
+        "when will i hit my target"
+      ],
+      "sl": [
+        "when will i reach my goal",
+        "how long until my goal",
+        "time to reach my goal",
+        "when will i hit my target"
+      ],
+      "sv": [
+        "when will i reach my goal",
+        "how long until my goal",
+        "time to reach my goal",
+        "when will i hit my target"
+      ]
+    }
+  },
+  "periods": {
+    "today": {
+      "bg": [
+        "today",
+        "so far today"
+      ],
+      "cs": [
+        "today",
+        "so far today"
+      ],
+      "da": [
+        "today",
+        "so far today"
+      ],
+      "de": [
+        "today",
+        "so far today"
+      ],
+      "el": [
+        "today",
+        "so far today"
+      ],
+      "en": [
+        "today",
+        "so far today"
+      ],
+      "es": [
+        "today",
+        "so far today"
+      ],
+      "et": [
+        "today",
+        "so far today"
+      ],
+      "fi": [
+        "today",
+        "so far today"
+      ],
+      "fr": [
+        "today",
+        "so far today"
+      ],
+      "hu": [
+        "today",
+        "so far today"
+      ],
+      "it": [
+        "today",
+        "so far today"
+      ],
+      "lt": [
+        "today",
+        "so far today"
+      ],
+      "lv": [
+        "today",
+        "so far today"
+      ],
+      "nb": [
+        "today",
+        "so far today"
+      ],
+      "nl": [
+        "today",
+        "so far today"
+      ],
+      "pl": [
+        "today",
+        "so far today"
+      ],
+      "pt": [
+        "today",
+        "so far today"
+      ],
+      "ro": [
+        "today",
+        "so far today"
+      ],
+      "sk": [
+        "today",
+        "so far today"
+      ],
+      "sl": [
+        "today",
+        "so far today"
+      ],
+      "sv": [
+        "today",
+        "so far today"
+      ]
+    },
+    "yesterday": {
+      "bg": [
+        "yesterday"
+      ],
+      "cs": [
+        "yesterday"
+      ],
+      "da": [
+        "yesterday"
+      ],
+      "de": [
+        "yesterday"
+      ],
+      "el": [
+        "yesterday"
+      ],
+      "en": [
+        "yesterday"
+      ],
+      "es": [
+        "yesterday"
+      ],
+      "et": [
+        "yesterday"
+      ],
+      "fi": [
+        "yesterday"
+      ],
+      "fr": [
+        "yesterday"
+      ],
+      "hu": [
+        "yesterday"
+      ],
+      "it": [
+        "yesterday"
+      ],
+      "lt": [
+        "yesterday"
+      ],
+      "lv": [
+        "yesterday"
+      ],
+      "nb": [
+        "yesterday"
+      ],
+      "nl": [
+        "yesterday"
+      ],
+      "pl": [
+        "yesterday"
+      ],
+      "pt": [
+        "yesterday"
+      ],
+      "ro": [
+        "yesterday"
+      ],
+      "sk": [
+        "yesterday"
+      ],
+      "sl": [
+        "yesterday"
+      ],
+      "sv": [
+        "yesterday"
+      ]
+    },
+    "this_week": {
+      "bg": [
+        "this week"
+      ],
+      "cs": [
+        "this week"
+      ],
+      "da": [
+        "this week"
+      ],
+      "de": [
+        "this week"
+      ],
+      "el": [
+        "this week"
+      ],
+      "en": [
+        "this week"
+      ],
+      "es": [
+        "this week"
+      ],
+      "et": [
+        "this week"
+      ],
+      "fi": [
+        "this week"
+      ],
+      "fr": [
+        "this week"
+      ],
+      "hu": [
+        "this week"
+      ],
+      "it": [
+        "this week"
+      ],
+      "lt": [
+        "this week"
+      ],
+      "lv": [
+        "this week"
+      ],
+      "nb": [
+        "this week"
+      ],
+      "nl": [
+        "this week"
+      ],
+      "pl": [
+        "this week"
+      ],
+      "pt": [
+        "this week"
+      ],
+      "ro": [
+        "this week"
+      ],
+      "sk": [
+        "this week"
+      ],
+      "sl": [
+        "this week"
+      ],
+      "sv": [
+        "this week"
+      ]
+    },
+    "last_week": {
+      "bg": [
+        "last week",
+        "previous week"
+      ],
+      "cs": [
+        "last week",
+        "previous week"
+      ],
+      "da": [
+        "last week",
+        "previous week"
+      ],
+      "de": [
+        "last week",
+        "previous week"
+      ],
+      "el": [
+        "last week",
+        "previous week"
+      ],
+      "en": [
+        "last week",
+        "previous week"
+      ],
+      "es": [
+        "last week",
+        "previous week"
+      ],
+      "et": [
+        "last week",
+        "previous week"
+      ],
+      "fi": [
+        "last week",
+        "previous week"
+      ],
+      "fr": [
+        "last week",
+        "previous week"
+      ],
+      "hu": [
+        "last week",
+        "previous week"
+      ],
+      "it": [
+        "last week",
+        "previous week"
+      ],
+      "lt": [
+        "last week",
+        "previous week"
+      ],
+      "lv": [
+        "last week",
+        "previous week"
+      ],
+      "nb": [
+        "last week",
+        "previous week"
+      ],
+      "nl": [
+        "last week",
+        "previous week"
+      ],
+      "pl": [
+        "last week",
+        "previous week"
+      ],
+      "pt": [
+        "last week",
+        "previous week"
+      ],
+      "ro": [
+        "last week",
+        "previous week"
+      ],
+      "sk": [
+        "last week",
+        "previous week"
+      ],
+      "sl": [
+        "last week",
+        "previous week"
+      ],
+      "sv": [
+        "last week",
+        "previous week"
+      ]
+    },
+    "last_month": {
+      "bg": [
+        "миналия месец",
+        "предишния месец"
+      ],
+      "cs": [
+        "minulý měsíc",
+        "předchozí měsíc"
+      ],
+      "da": [
+        "sidste måned",
+        "forrige måned"
+      ],
+      "de": [
+        "im letzten monat",
+        "vormonat"
+      ],
+      "el": [
+        "τον περασμένο μήνα",
+        "προηγούμενος μήνας"
+      ],
+      "en": [
+        "last month",
+        "previous month"
+      ],
+      "es": [
+        "el mes pasado",
+        "mes anterior"
+      ],
+      "et": [
+        "eelmisel kuul",
+        "eelmine kuu"
+      ],
+      "fi": [
+        "viime kuussa",
+        "edellinen kuukausi"
+      ],
+      "fr": [
+        "le mois dernier",
+        "mois précédent"
+      ],
+      "hu": [
+        "a múlt hónapban",
+        "előző hónap"
+      ],
+      "it": [
+        "il mese scorso",
+        "mese precedente"
+      ],
+      "lt": [
+        "praėjusį mėnesį",
+        "praėjusį mėnesį"
+      ],
+      "lv": [
+        "pagājušajā mēnesī",
+        "iepriekšējais mēnesis"
+      ],
+      "nb": [
+        "forrige måned",
+        "forrige måned"
+      ],
+      "nl": [
+        "vorige maand",
+        "vorige maand"
+      ],
+      "pl": [
+        "w zeszłym miesiącu",
+        "poprzedni miesiąc"
+      ],
+      "pt": [
+        "no mês passado",
+        "mês anterior"
+      ],
+      "ro": [
+        "luna trecută",
+        "luna precedentă"
+      ],
+      "sk": [
+        "minulý mesiac",
+        "predchádzajúci mesiac"
+      ],
+      "sl": [
+        "prejšnji mesec",
+        "prejšnji mesec"
+      ],
+      "sv": [
+        "förra månaden",
+        "föregående månad"
+      ]
+    },
+    "this_month": {
+      "bg": [
+        "този месец",
+        "досега през този месец"
+      ],
+      "cs": [
+        "tento měsíc",
+        "dosud v tomto měsíci"
+      ],
+      "da": [
+        "denne måned",
+        "hidtil i denne måned"
+      ],
+      "de": [
+        "in diesem monat",
+        "bisher in diesem monat"
+      ],
+      "el": [
+        "αυτόν τον μήνα",
+        "μέχρι στιγμής αυτό το μήνα"
+      ],
+      "en": [
+        "this month",
+        "so far this month"
+      ],
+      "es": [
+        "este mes",
+        "en lo que va de mes"
+      ],
+      "et": [
+        "sel kuul",
+        "käesoleva kuu jooksul"
+      ],
+      "fi": [
+        "tässä kuussa",
+        "tähän mennessä tässä kuussa"
+      ],
+      "fr": [
+        "ce mois-ci",
+        "depuis le début du mois"
+      ],
+      "hu": [
+        "ebben a hónapban",
+        "ebben a hónapban eddig"
+      ],
+      "it": [
+        "questo mese",
+        "finora questo mese"
+      ],
+      "lt": [
+        "šį mėnesį",
+        "šį mėnesį iki šiol"
+      ],
+      "lv": [
+        "šomēnes",
+        "šomēnes līdz šim"
+      ],
+      "nb": [
+        "denne måneden",
+        "så langt denne måneden"
+      ],
+      "nl": [
+        "deze maand",
+        "tot nu toe deze maand"
+      ],
+      "pl": [
+        "w tym miesiącu",
+        "jak dotąd w tym miesiącu"
+      ],
+      "pt": [
+        "este mês",
+        "até agora, neste mês"
+      ],
+      "ro": [
+        "luna aceasta",
+        "până acum, în această lună"
+      ],
+      "sk": [
+        "tento mesiac",
+        "zatiaľ tento mesiac"
+      ],
+      "sl": [
+        "ta mesec",
+        "doslej v tem mesecu"
+      ],
+      "sv": [
+        "den här månaden",
+        "hittills denna månad"
+      ]
+    },
+    "this_year": {
+      "bg": [
+        "тази година",
+        "от началото на годината"
+      ],
+      "cs": [
+        "letos",
+        "od začátku roku"
+      ],
+      "da": [
+        "i år",
+        "siden årets begyndelse"
+      ],
+      "de": [
+        "in diesem jahr",
+        "seit jahresbeginn"
+      ],
+      "el": [
+        "φέτος",
+        "από την αρχή του έτους"
+      ],
+      "en": [
+        "this year",
+        "year to date"
+      ],
+      "es": [
+        "este año",
+        "en lo que va de año"
+      ],
+      "et": [
+        "sel aastal",
+        "aasta algusest"
+      ],
+      "fi": [
+        "tänä vuonna",
+        "vuoden alusta lähtien"
+      ],
+      "fr": [
+        "cette année",
+        "depuis le début de l'année"
+      ],
+      "hu": [
+        "ebben az évben",
+        "az év eleje óta"
+      ],
+      "it": [
+        "quest'anno",
+        "da inizio anno"
+      ],
+      "lt": [
+        "šiais metais",
+        "nuo metų pradžios"
+      ],
+      "lv": [
+        "šogad",
+        "kopš gada sākuma"
+      ],
+      "nb": [
+        "i år",
+        "hittil i år"
+      ],
+      "nl": [
+        "dit jaar",
+        "sinds het begin van het jaar"
+      ],
+      "pl": [
+        "w tym roku",
+        "od początku roku"
+      ],
+      "pt": [
+        "este ano",
+        "desde o início do ano"
+      ],
+      "ro": [
+        "anul acesta",
+        "de la începutul anului până în prezent"
+      ],
+      "sk": [
+        "tento rok",
+        "od začiatku roka"
+      ],
+      "sl": [
+        "letos",
+        "od začetka leta"
+      ],
+      "sv": [
+        "i år",
+        "hittills i år"
+      ]
+    },
+    "last_year": {
+      "bg": [
+        "миналата година",
+        "предишната година"
+      ],
+      "cs": [
+        "minulý rok",
+        "předchozí rok"
+      ],
+      "da": [
+        "sidste år",
+        "forrige år"
+      ],
+      "de": [
+        "im letzten jahr",
+        "vorjahr"
+      ],
+      "el": [
+        "πέρυσι",
+        "προηγούμενο έτος"
+      ],
+      "en": [
+        "last year",
+        "previous year"
+      ],
+      "es": [
+        "el año pasado",
+        "año anterior"
+      ],
+      "et": [
+        "eelmisel aastal",
+        "eelmine aasta"
+      ],
+      "fi": [
+        "viime vuonna",
+        "edellinen vuosi"
+      ],
+      "fr": [
+        "l'année dernière",
+        "année précédente"
+      ],
+      "hu": [
+        "tavaly",
+        "előző év"
+      ],
+      "it": [
+        "l'anno scorso",
+        "anno precedente"
+      ],
+      "lt": [
+        "praėjusiais metais",
+        "praėjusiais metais"
+      ],
+      "lv": [
+        "pagājušajā gadā",
+        "iepriekšējais gads"
+      ],
+      "nb": [
+        "i fjor",
+        "forrige år"
+      ],
+      "nl": [
+        "vorig jaar",
+        "vorig jaar"
+      ],
+      "pl": [
+        "w zeszłym roku",
+        "poprzedni rok"
+      ],
+      "pt": [
+        "no ano passado",
+        "ano anterior"
+      ],
+      "ro": [
+        "anul trecut",
+        "anul precedent"
+      ],
+      "sk": [
+        "minulý rok",
+        "predchádzajúci rok"
+      ],
+      "sl": [
+        "lani",
+        "preteklo leto"
+      ],
+      "sv": [
+        "förra året",
+        "föregående år"
+      ]
+    },
+    "last_3_months": {
+      "bg": [
+        "последните 3 месеца",
+        "последните три месеца",
+        "през последните 3 месеца"
+      ],
+      "cs": [
+        "poslední 3 měsíce",
+        "poslední tři měsíce",
+        "poslední 3 měsíce"
+      ],
+      "da": [
+        "de sidste 3 måneder",
+        "de seneste tre måneder",
+        "de seneste 3 måneder"
+      ],
+      "de": [
+        "die letzten 3 monate",
+        "die letzten drei monate",
+        "in den letzten 3 monaten"
+      ],
+      "el": [
+        "τους τελευταίους 3 μήνες",
+        "τους τελευταίους τρεις μήνες",
+        "τους τελευταίους 3 μήνες"
+      ],
+      "en": [
+        "last 3 months",
+        "last three months",
+        "past 3 months"
+      ],
+      "es": [
+        "los últimos 3 meses",
+        "los últimos tres meses",
+        "los últimos 3 meses"
+      ],
+      "et": [
+        "viimased 3 kuud",
+        "viimased kolm kuud",
+        "viimased 3 kuud"
+      ],
+      "fi": [
+        "viimeiset 3 kuukautta",
+        "viimeiset kolme kuukautta",
+        "viimeiset 3 kuukautta"
+      ],
+      "fr": [
+        "les 3 derniers mois",
+        "les trois derniers mois",
+        "au cours des 3 derniers mois"
+      ],
+      "hu": [
+        "az elmúlt 3 hónap",
+        "az elmúlt három hónap",
+        "az elmúlt 3 hónap"
+      ],
+      "it": [
+        "ultimi 3 mesi",
+        "ultimi tre mesi",
+        "negli ultimi 3 mesi"
+      ],
+      "lt": [
+        "per pastaruosius 3 mėnesius",
+        "per pastaruosius tris mėnesius",
+        "per pastaruosius 3 mėnesius"
+      ],
+      "lv": [
+        "pēdējie 3 mēneši",
+        "pēdējie trīs mēneši",
+        "pēdējie 3 mēneši"
+      ],
+      "nb": [
+        "de siste 3 månedene",
+        "de siste tre månedene",
+        "de siste 3 månedene"
+      ],
+      "nl": [
+        "de afgelopen 3 maanden",
+        "de afgelopen drie maanden",
+        "de afgelopen 3 maanden"
+      ],
+      "pl": [
+        "ostatnie 3 miesiące",
+        "ostatnie trzy miesiące",
+        "ostatnie 3 miesiące"
+      ],
+      "pt": [
+        "últimos 3 meses",
+        "últimos três meses",
+        "últimos 3 meses"
+      ],
+      "ro": [
+        "ultimele 3 luni",
+        "ultimele trei luni",
+        "ultimele 3 luni"
+      ],
+      "sk": [
+        "posledné 3 mesiace",
+        "posledné tri mesiace",
+        "posledné 3 mesiace"
+      ],
+      "sl": [
+        "zadnjih 3 mesecev",
+        "zadnji trije meseci",
+        "v zadnjih 3 mesecih"
+      ],
+      "sv": [
+        "de senaste 3 månaderna",
+        "de senaste tre månaderna",
+        "de senaste 3 månaderna"
+      ]
+    }
+  },
+  "months": {
+    "bg": [
+      "януари",
+      "февруари",
+      "март",
+      "април",
+      "май",
+      "юни",
+      "юли",
+      "август",
+      "септември",
+      "октомври",
+      "ноември",
+      "декември"
+    ],
+    "cs": [
+      "leden",
+      "únor",
+      "březen",
+      "duben",
+      "květen",
+      "červen",
+      "červenec",
+      "srpen",
+      "září",
+      "říjen",
+      "listopad",
+      "prosinec"
+    ],
+    "da": [
+      "januar",
+      "februar",
+      "marts",
+      "april",
+      "maj",
+      "juni",
+      "juli",
+      "august",
+      "september",
+      "oktober",
+      "november",
+      "december"
+    ],
+    "de": [
+      "januar",
+      "februar",
+      "märz",
+      "april",
+      "mai",
+      "juni",
+      "juli",
+      "august",
+      "september",
+      "oktober",
+      "november",
+      "dezember"
+    ],
+    "el": [
+      "ιανουαρίου",
+      "φεβρουαρίου",
+      "μαρτίου",
+      "απριλίου",
+      "μαΐου",
+      "ιουνίου",
+      "ιουλίου",
+      "αυγούστου",
+      "σεπτεμβρίου",
+      "οκτωβρίου",
+      "νοεμβρίου",
+      "δεκεμβρίου"
+    ],
+    "en": [
+      "january",
+      "february",
+      "march",
+      "april",
+      "may",
+      "june",
+      "july",
+      "august",
+      "september",
+      "october",
+      "november",
+      "december"
+    ],
+    "es": [
+      "enero",
+      "febrero",
+      "marzo",
+      "abril",
+      "mayo",
+      "junio",
+      "julio",
+      "agosto",
+      "septiembre",
+      "octubre",
+      "noviembre",
+      "diciembre"
+    ],
+    "et": [
+      "jaanuar",
+      "veebruar",
+      "märts",
+      "aprill",
+      "mai",
+      "juuni",
+      "juuli",
+      "august",
+      "september",
+      "oktoober",
+      "november",
+      "detsember"
+    ],
+    "fi": [
+      "tammikuu",
+      "helmikuu",
+      "maaliskuu",
+      "huhtikuu",
+      "toukokuu",
+      "kesäkuu",
+      "heinäkuu",
+      "elokuu",
+      "syyskuu",
+      "lokakuu",
+      "marraskuu",
+      "joulukuu"
+    ],
+    "fr": [
+      "janvier",
+      "février",
+      "mars",
+      "avril",
+      "mai",
+      "juin",
+      "juillet",
+      "août",
+      "septembre",
+      "octobre",
+      "novembre",
+      "décembre"
+    ],
+    "hu": [
+      "január",
+      "február",
+      "március",
+      "április",
+      "május",
+      "június",
+      "július",
+      "augusztus",
+      "szeptember",
+      "október",
+      "november",
+      "december"
+    ],
+    "it": [
+      "gennaio",
+      "febbraio",
+      "marzo",
+      "aprile",
+      "maggio",
+      "giugno",
+      "luglio",
+      "agosto",
+      "settembre",
+      "ottobre",
+      "novembre",
+      "dicembre"
+    ],
+    "lt": [
+      "sausis",
+      "vasaris",
+      "kovas",
+      "balandis",
+      "gegužė",
+      "birželis",
+      "liepa",
+      "rugpjūtis",
+      "rugsėjis",
+      "spalis",
+      "lapkritis",
+      "gruodis"
+    ],
+    "lv": [
+      "janvāris",
+      "februāris",
+      "marts",
+      "aprīlis",
+      "maijs",
+      "jūnijs",
+      "jūlijs",
+      "augusts",
+      "septembris",
+      "oktobris",
+      "novembris",
+      "decembris"
+    ],
+    "nb": [
+      "januar",
+      "februar",
+      "mars",
+      "april",
+      "mai",
+      "juni",
+      "juli",
+      "august",
+      "september",
+      "oktober",
+      "november",
+      "desember"
+    ],
+    "nl": [
+      "januari",
+      "februari",
+      "maart",
+      "april",
+      "mei",
+      "juni",
+      "juli",
+      "augustus",
+      "september",
+      "oktober",
+      "november",
+      "december"
+    ],
+    "pl": [
+      "styczeń",
+      "luty",
+      "marzec",
+      "kwiecień",
+      "maj",
+      "czerwiec",
+      "lipiec",
+      "sierpień",
+      "wrzesień",
+      "październik",
+      "listopad",
+      "grudzień"
+    ],
+    "pt": [
+      "janeiro",
+      "fevereiro",
+      "março",
+      "abril",
+      "maio",
+      "junho",
+      "julho",
+      "agosto",
+      "setembro",
+      "outubro",
+      "novembro",
+      "dezembro"
+    ],
+    "ro": [
+      "ianuarie",
+      "februarie",
+      "martie",
+      "aprilie",
+      "mai",
+      "iunie",
+      "iulie",
+      "august",
+      "septembrie",
+      "octombrie",
+      "noiembrie",
+      "decembrie"
+    ],
+    "sk": [
+      "január",
+      "február",
+      "marec",
+      "apríl",
+      "máj",
+      "jún",
+      "júl",
+      "august",
+      "september",
+      "október",
+      "november",
+      "december"
+    ],
+    "sl": [
+      "januar",
+      "februar",
+      "marec",
+      "april",
+      "maj",
+      "junij",
+      "julij",
+      "avgust",
+      "september",
+      "oktober",
+      "november",
+      "december"
+    ],
+    "sv": [
+      "januari",
+      "februari",
+      "mars",
+      "april",
+      "maj",
+      "juni",
+      "juli",
+      "augusti",
+      "september",
+      "oktober",
+      "november",
+      "december"
+    ]
+  }
+}

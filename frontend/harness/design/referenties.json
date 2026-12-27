@@ -1,0 +1,132 @@
+{
+  "_comment": [
+    "HER EIGHTEEN REFERENCES, and what measures each one. TRACKED ON PURPOSE.",
+    "",
+    "The harness's case list lives in `local.config.json`, which is gitignored — so which of her",
+    "surfaces are compared at all was a per-machine fact that nobody could review, ratchet or",
+    "notice going backwards. Twelve of her seventeen references had no case for weeks and the",
+    "only way to find that out was to read one developer's untracked file.",
+    "",
+    "This file is the tracked half: not the paths (those are per-machine) but the DISPOSITION —",
+    "for every reference she names, what compares it, or why nothing can. `bronnen.mjs` reads it",
+    "and prints the count on every run, so a reference that quietly loses its case shows up.",
+    "",
+    "disposition:",
+    "  case          a component case compares it two-sided; `case` names the case id",
+    "  covered       another mechanism measures the same surface; `by` names it",
+    "  gate          a source-reading gate covers it, because the difference is copy or a rule",
+    "  incomparable  the two sides are not the same surface, and `why` says so",
+    "",
+    "An entry may never be `covered` or `gate` without naming the thing that covers it, and never",
+    "`incomparable` without a reason a reader can check."
+  ],
+
+  "accountmenu": {
+    "geldigVoor": "het accountmenu: indeling, rijhoogtes, groepering, de scheidingen",
+    "disposition": "case",
+    "case": "accountmenu"
+  },
+  "accountmenu in situ": {
+    "geldigVoor": "het menu t.o.v. de kopbalk: ankerpunt, offset, breedte",
+    "disposition": "case",
+    "case": "accountmenu-in-situ",
+    "note": "The menu itself is the case above; this one is the only thing that measures where it HANGS — 252px wide, 26px in from the right gutter, 56px below the top. Added in the references round."
+  },
+  "paneel": {
+    "geldigVoor": "de paneelvarianten: kop, secties, voet, breedte",
+    "disposition": "case",
+    "case": "panel-accounts · panel-wachtwoord · panel-budgetten · panel-abonnement · panel-transactie"
+  },
+  "paneel standaard": {
+    "geldigVoor": "het standaardpaneel; sectiepadding 16 rondom",
+    "disposition": "case",
+    "case": "paneel-standaard",
+    "note": "Five cases already measure the VARIANTS against `paneel.dc.html`; none measured the standard shell they all inherit. Added in the references round."
+  },
+  "modal kaarten aanpassen": {
+    "geldigVoor": "de kaartenmodal: maat en indeling, rijhoogte 42px",
+    "disposition": "case",
+    "case": "cards-modal"
+  },
+  "categoriseren": {
+    "geldigVoor": "de categoriseerstroom en zijn keuzelijst",
+    "disposition": "case",
+    "case": "categoriseren"
+  },
+  "bevestigen": {
+    "geldigVoor": "de bevestigingsdialoog — maat, kopregel, de gevaarregel, de voet, en wat er op de knop staat",
+    "disposition": "case",
+    "case": "bevestigen"
+  },
+  "dialogen en rekeningen": {
+    "geldigVoor": "de beoordelingsdialoog D1 en het rekeningenoverzicht D2-D4",
+    "disposition": "case",
+    "case": "dialogen-rekeningen"
+  },
+  "terugkerend uitgewerkt": {
+    "geldigVoor": "het uitgewerkte paneel van Terugkerend",
+    "disposition": "case",
+    "case": "terugkerend-uitgewerkt",
+    "note": "The one file of the Terugkerend three that draws a SURFACE rather than an argument. Added in the references round."
+  },
+  "uitgavenpatroon periodes": {
+    "geldigVoor": "de PERIODEVARIANTEN van Uitgavenpatroon. NIET de kaart",
+    "disposition": "case",
+    "case": "uitgavenpatroon-periodes",
+    "note": "Her own header excludes the card, so the case measures the STRIP only. Our card has no week/month/year control at all, which the case reports rather than papers over."
+  },
+
+  "uitklapmenus": {
+    "geldigVoor": "de uitklapmenus: breedte, rijhoogte, scheidingen, plaatsing",
+    "disposition": "covered",
+    "by": "laden.mjs",
+    "note": "Despite the name it draws five expanding DRAWERS on dashboard cards, and the expand pass opens every drawer on both boards and compares their content. A separate case would measure the same five surfaces in isolation, which is the weaker of the two comparisons."
+  },
+  "vijf kaarten en toestanden": {
+    "geldigVoor": "de TOESTANDEN (leeg, laden, fout, gedeeltelijk). NIET de kaarten zelf",
+    "disposition": "covered",
+    "by": "states.mjs + check-verboden.mjs",
+    "note": "Her skeleton, error and empty rules are asserted against her JSON values; the one state she names and never drew — `gedeeltelijk` — is a gap in the design, not in the build."
+  },
+  "slepen en lange lijsten": {
+    "geldigVoor": "koprij, scrollgedrag, sleepgreep in een lijst",
+    "disposition": "covered",
+    "by": "toestanden.json → kaart.slepen, via states.mjs",
+    "note": "Her own `referenties.md` says the drag behaviour itself lives in `toestanden.json`, and that cell (v4.8) OVERRULES this file (v4.6): the board stands still with a 2px insert line, where this file draws cards sliding aside. Measuring against the older drawing would pin the superseded design."
+  },
+
+  "lege kaarten": {
+    "geldigVoor": "de lege toestanden — 21 regels, bijgewerkt 31 juli",
+    "disposition": "gate",
+    "by": "check-empty-sentences.mjs",
+    "note": "The difference here is COPY, not geometry: her sentences name a concrete threshold and count down for you where ours say 'as soon as there is data'. A rendered comparison would measure two boxes of the right size holding the wrong words."
+  },
+
+  "assistent": {
+    "geldigVoor": "het assistentpaneel: vraag, denkstand, antwoord, bronregel",
+    "disposition": "incomparable",
+    "why": "The file draws the assistant CARD, which her own later ruling removed — ANTWOORD-ronde-11 §E4: the orb is not a card and has no id in the cards modal, because hiding it would leave no route to the assistant. This file is v4.9 and predates that decision. Of the four things its header claims, it draws exactly one (the question), and there is no drawing of the panel anywhere in the delivery."
+  },
+  "orb": {
+    "geldigVoor": "de orb: maat, boring, lip, niveau",
+    "disposition": "incomparable",
+    "why": "Her header claims size, bore, lip and level; the orb DRAWN in the file has none of them — it is woven cloth with a brass thread around the outside, no hole, no lip, no rising level. Her three other sources agree with each other and with our build (the ijkpunt at 54px, code/Orb.jsx 'dit is een GAT in de pagina met goud eronder', toestanden.json §orb). By her own header rule, this file is the one that lags. Reported; the orb's sizes and states are measured by states.mjs against the ijkpunt instead."
+  },
+  "samenvoegen terugkerend": {
+    "geldigVoor": "het samenvoegen van terugkerende posten",
+    "disposition": "incomparable",
+    "why": "A CHOICE page: three working variants of the same card side by side so one can be picked. We built the one she recommended, and that build is measured against `terugkerend uitgewerkt`. Comparing our single card against a page of three alternatives would report two rejected options as differences."
+  },
+  "terugkerend samen": {
+    "geldigVoor": "de samengevoegde weergave van terugkerend",
+    "disposition": "incomparable",
+    "why": "An ARGUMENT page in three columns — the old card, the merged answer, and prose explaining why they are one story. Its column A is a card we deliberately no longer have (Aankomende betalingen, absorbed into Veilig and Terugkerend), so two thirds of the page is not a surface this app has."
+  },
+
+  "insights": {
+    "geldigVoor": "de pagina Insights: de kop, Wat opviel en de grafiekkaart van Door de jaren",
+    "disposition": "case",
+    "case": "insights-kop · insights-opviel · insights-jaren",
+    "note": "Her brief of 25 September 2026 (PROMPT-bouwer-insights.md). Light only: the drawing has no dark copy and her v4.12 dark values are provisional. The slope, the ribbon, net worth, the grid and the picker have no case yet."
+  }
+}

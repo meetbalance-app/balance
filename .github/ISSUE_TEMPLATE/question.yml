@@ -1,0 +1,32 @@
+name: Question
+description: Ask about installing, configuring or using Balance.
+labels: ["type:question"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Before you ask: the [README](https://github.com/meetbalance-app/balance#readme)
+        covers installing and updating, the [docs](https://github.com/meetbalance-app/balance/tree/main/docs)
+        cover self-hosting and configuration in depth, and the app has a Help section
+        (the book icon in the header) that explains every screen and every figure.
+
+        For a suspected vulnerability, use a
+        [security advisory](https://github.com/meetbalance-app/balance/security/advisories/new)
+        instead — not a public issue.
+
+        **Never paste real financial data.** Redact IBANs, account numbers and amounts.
+  - type: textarea
+    id: question
+    attributes:
+      label: What would you like to know?
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Context
+      description: >-
+        Version (**Settings → System → App version**), how you installed, and what you have
+        already tried.
+    validations:
+      required: false

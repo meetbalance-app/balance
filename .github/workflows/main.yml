@@ -1,0 +1,81 @@
+name: Main
+
+# THE PUSH TO MAIN (owner, 6 November 2026, "BALANCE TURBO MODE"). `fast check` (fast.yml) ran on the
+# pull request and in the merge queue, on the very commit that lands here, so it does not run again.
+# What runs here is only what a deploy needs: a deploy that follows the app's main waits for a green
+# run of a workflow on the push to main, and this is that run. It scans the pushed commits for
+# secrets (the pattern scan and gitleaks), so a commit that carries one is never deployed.
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: main-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  secrets:
+    name: "main: no secret in the pushed commits"
+    # GitHub-hosted on purpose: a security check (14 October 2026), never on a shared slot.
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GITLEAKS_URL: https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
+      GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+    steps:
+      - name: Harden the runner (audit egress)
+        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: audit
+      - name: Checkout (full history, for the pushed commits)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Secret pattern scan
+        run: python3 scripts/scan_secret_patterns.py
+      # The pinned gitleaks from the cache under .git, so an outage of the release host does not
+      # redden this check (#2707). Bounded (one minute: the job has five) and never fatal: a miss or
+      # a slow cache means a download, and scripts/pinned_tool.sh checks the sha256 of whatever it
+      # uses, cache entry or download.
+      - name: Note when the cache restore starts
+        run: echo "PINNED_RESTORE_START=$(date +%s)" >> "$GITHUB_ENV"
+      - name: Restore the pinned gitleaks from the cache
+        id: gitleaks-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        timeout-minutes: 1
+        continue-on-error: true
+        with:
+          path: .git/pinned-cache/${{ env.GITLEAKS_SHA256 }}
+          key: pinned-${{ env.GITLEAKS_SHA256 }}
+      - name: Install gitleaks (pinned, sha256-verified, into the job's own temp)
+        id: gitleaks-install
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/bin"
+          bash scripts/pinned_tool.sh "$GITLEAKS_URL" "$GITLEAKS_SHA256" "$RUNNER_TEMP/gitleaks.tar.gz"
+          tar -xz -C "$RUNNER_TEMP/bin" -f "$RUNNER_TEMP/gitleaks.tar.gz" gitleaks
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+      - name: Save the pinned gitleaks to the cache
+        if: steps.gitleaks-install.outputs.save == 'true' && steps.gitleaks-cache.outcome == 'success' && steps.gitleaks-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        timeout-minutes: 1
+        continue-on-error: true
+        with:
+          path: .git/pinned-cache/${{ env.GITLEAKS_SHA256 }}
+          key: pinned-${{ env.GITLEAKS_SHA256 }}
+      # The commits the push brought; the whole history when the commit before it does not resolve.
+      - name: "gitleaks: the pushed commits"
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          gitleaks version
+          if [ -n "$BEFORE" ] && git cat-file -e "${BEFORE}^{commit}" 2>/dev/null; then
+            gitleaks git . --redact --no-banner --verbose --log-opts="$BEFORE..HEAD"
+          else
+            gitleaks git . --redact --no-banner --verbose
+          fi

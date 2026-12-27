@@ -1,0 +1,12 @@
+[Unit]
+Description=Balance — weekly restore-drill of the latest backup
+
+[Timer]
+# Weekly, Monday 04:30 local time (after the daily auto-backup). Persistent so a
+# missed run (host off) fires on next boot.
+OnCalendar=Mon *-*-* 04:30:00
+Persistent=true
+RandomizedDelaySec=300
+
+[Install]
+WantedBy=timers.target

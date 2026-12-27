@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- Preload the above-the-fold fonts to cut LCP. Self-hosted (SIL OFL 1.1) — nothing third-party.
+         Newsreader carries the hero headline (the LCP element); Instrument Serif dropped off this list
+         when the headline changed face — it now first paints in the section headings, below the fold. -->
+    <link rel="preload" href="/fonts/newsreader-latin-opsz72-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/newsreader-latin-opsz72-400-italic.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/hanken-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+
+    <title>Balance — Wissen, wo du stehst. Wissen, was du ausgeben kannst</title>
+    <meta name="description" content="Balance bringt deine Finanzen zusammen und macht daraus ein klares Bild: was du hast, was du ausgeben kannst und was deine Aufmerksamkeit braucht." />
+    <meta name="keywords" content="Haushaltsbuch, selbst gehostet, Budget-App, Open Source, Vermögen, Ausgaben verfolgen, kostenlose Budget-App" />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://meetbalance.app/de/" />
+    <link rel="alternate" hreflang="en" href="https://meetbalance.app/" />
+    <link rel="alternate" hreflang="nl" href="https://meetbalance.app/nl/" />
+    <link rel="alternate" hreflang="de" href="https://meetbalance.app/de/" />
+    <link rel="alternate" hreflang="x-default" href="https://meetbalance.app/" />
+
+    <!-- Favicons -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+
+    <!-- Open Graph (WhatsApp / Facebook / iMessage preview) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://meetbalance.app/de/" />
+    <meta property="og:title" content="Balance — Wissen, wo du stehst. Wissen, was du ausgeben kannst" />
+    <meta property="og:description" content="Balance bringt deine Finanzen zusammen und macht daraus ein klares Bild: was du hast, was du ausgeben kannst und was deine Aufmerksamkeit braucht." />
+    <meta property="og:image" content="https://meetbalance.app/og-image-de.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:site_name" content="Balance" />
+    <meta property="og:locale" content="de_DE" />
+    <meta property="og:locale:alternate" content="en_US" />
+    <meta property="og:locale:alternate" content="nl_NL" />
+
+    <!-- Twitter / X Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@meetbalance" />
+    <meta name="twitter:title" content="Balance — Wissen, wo du stehst. Wissen, was du ausgeben kannst" />
+    <meta name="twitter:description" content="Balance bringt deine Finanzen zusammen und macht daraus ein klares Bild: was du hast, was du ausgeben kannst und was deine Aufmerksamkeit braucht." />
+    <meta name="twitter:image" content="https://meetbalance.app/og-image-de.png" />
+
+    <!-- Structured data — offers match the visible pricing (self-hosted 0 €). Balance Cloud is not
+         offered here until it opens (#2073); at the launch its offer (69 €/Jahr) comes back. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "SoftwareApplication",
+          "@id": "https://meetbalance.app/#app",
+          "name": "Balance",
+          "url": "https://meetbalance.app/de/",
+          "description": "Balance bringt deine Finanzen zusammen und macht daraus ein klares Bild: was du hast, was du ausgeben kannst und was deine Aufmerksamkeit braucht.",
+          "applicationCategory": "FinanceApplication",
+          "operatingSystem": "Linux, Web",
+          "softwareLicense": "https://www.gnu.org/licenses/agpl-3.0.html",
+          "offers": [
+            {
+              "@type": "Offer",
+              "name": "Self-hosted",
+              "price": "0",
+              "priceCurrency": "EUR",
+              "description": "Balance kostenlos selbst hosten — Open Source unter AGPL-3.0."
+            }
+          ],
+          "publisher": { "@id": "https://meetbalance.app/#org" }
+        },
+        {
+          "@type": "Organization",
+          "@id": "https://meetbalance.app/#org",
+          "name": "Balance",
+          "url": "https://meetbalance.app/",
+          "logo": "https://meetbalance.app/android-chrome-512x512.png"
+        }
+      ]
+    }
+    </script>
+
+    <!-- Brand fonts are self-hosted (SIL OFL 1.1) via @font-face in src/styles.css. -->
+  </head>
+  <body style="background:#f3f0ec; margin:0;">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

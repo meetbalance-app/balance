@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://meetbalance.app/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://meetbalance.app/"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://meetbalance.app/nl/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://meetbalance.app/de/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://meetbalance.app/"/>
+  </url>
+  <url>
+    <loc>https://meetbalance.app/nl/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://meetbalance.app/"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://meetbalance.app/nl/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://meetbalance.app/de/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://meetbalance.app/"/>
+  </url>
+  <url>
+    <loc>https://meetbalance.app/de/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://meetbalance.app/"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://meetbalance.app/nl/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://meetbalance.app/de/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://meetbalance.app/"/>
+  </url>
+  <url>
+    <loc>https://meetbalance.app/founding/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://meetbalance.app/founding/"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://meetbalance.app/founding/nl/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://meetbalance.app/founding/de/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://meetbalance.app/founding/"/>
+  </url>
+  <url>
+    <loc>https://meetbalance.app/founding/nl/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://meetbalance.app/founding/"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://meetbalance.app/founding/nl/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://meetbalance.app/founding/de/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://meetbalance.app/founding/"/>
+  </url>
+  <url>
+    <loc>https://meetbalance.app/founding/de/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://meetbalance.app/founding/"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://meetbalance.app/founding/nl/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://meetbalance.app/founding/de/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://meetbalance.app/founding/"/>
+  </url>
+</urlset>

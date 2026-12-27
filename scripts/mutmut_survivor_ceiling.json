@@ -1,0 +1,31 @@
+{
+  "_": "The most mutants the weekly mutation run on the money modules may leave alive: survived plus no tests (scripts/mutmut_summary.py, #1369). A run above it is red. It only comes down: set ceiling to what a counted run left alive, and append the same value to history with its date and the run it came from. A history that goes up, or a ceiling that is not its last value, is refused by the run and by backend/tests/test_mutmut_summary.py, and a recorded step rewritten in place by that test (#1745). null until the first counted run, and every run is red while it is null.",
+  "ceiling": 54,
+  "history": [
+    {
+      "on": "2026-09-26",
+      "ceiling": 327,
+      "why": "first counted run: 1641 mutants on money_agg, fx and transfer_matcher, 1314 killed, 327 survived, 0 without tests (mutmut 3, run by hand on the branch that adds this file)"
+    },
+    {
+      "on": "2026-09-26",
+      "ceiling": 217,
+      "why": "after the tests for the pot steps and the payment-service funding pass (#1645), Hypothesis derandomized for the run: 1641 mutants, 1424 killed, 217 survived, 0 without tests; the nine left in the funding pass are equivalent"
+    },
+    {
+      "on": "2026-09-27",
+      "ceiling": 59,
+      "why": "after the tests for the matcher's main pass, refresh_rates and the Easter computus (#1652): 1641 mutants, 1582 killed, 59 survived, 0 without tests; the fifteen left in the main pass are the equivalent ones the tests name"
+    },
+    {
+      "on": "2026-09-29",
+      "ceiling": 56,
+      "why": "forecast added to the run with its conditions, the rate memo's expiry pinned, the property walks selected under the no-shrink profile (#1789): 2204 mutants, 2148 killed, 56 survived, 0 without tests, in a clean copy on the box at eight children; every survivor is named with its reason in a test file's docstring or in pyproject.toml"
+    },
+    {
+      "on": "2026-11-08",
+      "ceiling": 54,
+      "why": "the weekly run dispatched on main after the money tests of #2692 (run 42482645263): 3743 mutants, 3688 killed, 54 survived, 0 without tests, 1 other status"
+    }
+  ]
+}

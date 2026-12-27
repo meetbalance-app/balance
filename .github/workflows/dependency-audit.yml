@@ -1,0 +1,226 @@
+name: Dependency audit
+
+# Nightly CVE surfacing on the shipped tree. Between
+# releases the local `release_preflight.sh` audit is the only CVE check, so a newly-disclosed
+# advisory is otherwise invisible until the next manual release. This mirrors that gate into a
+# scheduled + pull-request CI job so it runs without a human.
+on:
+  # EVERY NIGHT, NOT ON A PUSH (#1854). An advisory is published on a day, not with a commit: on
+  # 30 September three arrived in one afternoon and the push was the first to hear of them. The
+  # push trigger it had fired on ANY branch touching a lockfile, so a pull request's branch ran
+  # this twice on the same commit, once for `push` and once for `pull_request`.
+  # WEEKLY AND BY HAND ONLY (owner, 6 November 2026): a pull request and the merge queue are checked
+  # by `fast check` (fast.yml) alone.
+  schedule:
+    - cron: "17 2 * * 1" # Mondays 02:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dependency-audit-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: true
+
+jobs:
+  # WHAT A PULL REQUEST CAN CHANGE FOR THE AUDITS: a manifest, a lockfile, or a file the audits run or
+  # read. A ready pull request that changes none of them skips both audits whole (a required job
+  # skipped whole reports success); a draft skips them until it is marked ready. Fail-closed: on a
+  # ready pull request the audits skip only when this job SUCCEEDED and said so; the queue, the
+  # night, a dispatch, a failed job, a diff it cannot read or a grep that errs runs them. The runner
+  # as in codeql.yml's scope job: this skip decision runs on a self-hosted slot, and the merge
+  # queue's audits, on GitHub's runner and never skipped by this job, are the backstop before main.
+  scope:
+    if: ${{ github.event.pull_request.draft != true && github.event_name == 'pull_request' }}
+    runs-on: ${{ vars.CI_SELF_HOSTED == 'on' && github.event_name != 'merge_group' && ((github.actor == 'dependabot[bot]' || startsWith(github.head_ref, 'dependabot/') || startsWith(github.ref_name, 'dependabot/') || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository)) && 'ubuntu-24.04' || (vars.CI_FAST_POOL == 'on' && fromJSON('["self-hosted","linux","x64","balance-fast"]') || fromJSON('["self-hosted","linux","x64","balance"]'))) || 'ubuntu-24.04' }}
+    timeout-minutes: 6
+    name: Dependency audit scope
+    outputs:
+      audit: ${{ steps.scope.outputs.audit }}
+    steps:
+      - name: Harden the runner (audit egress)
+        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: audit
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2  # the first parent: the diff a pull request's change is read from
+      - name: Can this change reach the audits
+        id: scope
+        run: |
+          set -u
+          answer() { echo "audit=$1" >> "$GITHUB_OUTPUT" || exit 1; }
+          list="${RUNNER_TEMP}/dependency-audit-changed"
+          if ! git -c core.quotePath=false diff --name-only -z --no-renames HEAD^1 HEAD > "$list" \
+              || [ ! -s "$list" ]; then
+            echo "The diff is unknown or empty: the audits run."
+            answer true
+            exit 0
+          fi
+          # Manifests, lockfiles, requirement files and the Python and uv settings anywhere, npm's
+          # config, and every file the two jobs below run or read
+          # (backend/tests/test_dependency_audit_scope.py holds a row for each).
+          reach='^((.*/)?(pyproject\.toml|uv\.lock|uv\.toml|\.python-version|package\.json'
+          reach+='|package-lock\.json|npm-shrinkwrap\.json|\.npmrc|requirements[^/]*\.txt)'
+          reach+='|\.github/requirements/[^/]+\.txt|\.github/workflows/dependency-audit\.yml'
+          reach+='|\.osv-scanner\.toml|scripts/audit_dependencies\.sh|scripts/pinned_tool\.sh'
+          reach+='|scripts/check_renderer_chromium\.py|scripts/check_scalar_advisories\.py'
+          reach+='|backend/scripts/install_scalar_assets\.sh)$'
+          # 1 alone is "no match"; any other exit (2, 127, ...) is a grep that could not answer.
+          rc=0
+          grep -zqE "$reach" "$list" || rc=$?
+          case "$rc" in
+            0) echo "A manifest, a lockfile or an audit's own file changed: the audits run."
+               answer true ;;
+            1) echo "No manifest, lockfile or audit file changed: the audits skip."
+               answer false ;;
+            *) echo "grep exited $rc: the audits run."
+               answer true ;;
+          esac
+
+  # pip-audit (backend) + npm audit (frontend + landing). Reuses scripts/audit_dependencies.sh
+  # so the CI thresholds stay byte-identical to the release gate: backend blocks on ANY known
+  # vulnerability, frontend and landing production deps on HIGH or CRITICAL, and an audit that
+  # could not run fails.
+  pip-npm-audit:
+    needs: [scope]
+    if: ${{ github.event.pull_request.draft != true && !cancelled() && (needs.scope.result != 'success' || needs.scope.outputs.audit == 'true') }}
+    # GITHUB-HOSTED ON PURPOSE: a required security check (the owner and the security review,
+    # 14 October 2026). The runner's slots run as one user and keep their home and tools between
+    # jobs, so a job in another slot could change what this one runs and turn its verdict green.
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    name: pip-audit + npm audit
+    steps:
+      - name: Harden the runner (audit egress)
+        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: audit
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
+
+      - name: Install uv
+        run: pip install --require-hashes -r .github/requirements/uv.txt
+
+      - name: Sync backend env (frozen)
+        run: |
+          cd backend
+          uv sync --frozen --extra dev
+
+      - name: Audit backend (pip-audit) + frontend (npm audit)
+        run: bash scripts/audit_dependencies.sh
+
+      - name: Audit landing production deps (npm audit, high-blocking)
+        # The same one-call JSON audit the frontend gets, on the landing tree — the script judges
+        # on the count, never on a second call's exit code (4 September 2026: thirteen minutes,
+        # then "CRITICAL" over a clean tree).
+        run: bash scripts/audit_dependencies.sh --only landing
+
+      - name: Name the PDF renderer's Chromium and hold it to the fix time
+        # No advisory database lists a Chromium build, so neither audit above reads the one
+        # Playwright downloads for the renderer (#2097): the script reads it from the locked package.
+        run: python3 scripts/check_renderer_chromium.py
+
+      - name: Hold the API reference's Scalar bundle to the advisory database
+        # No lockfile holds the Scalar bundle the installer pins, so neither audit above reads it
+        # (#2175): the script asks OSV about that exact version.
+        run: python3 scripts/check_scalar_advisories.py
+
+  # Cross-ecosystem OSV database check over every committed lockfile. Complements pip/npm audit
+  # (a different advisory source). Installed as a PINNED, SHA256-verified release binary — NOT a
+  # runtime `go install`, which put the binary off-PATH and made the scan silently exit 127 (a
+  # no-op the old masking swallowed as a warning). Exit handling here is explicit and NEVER masked:
+  #   0 = scan ran, no non-ignored vulnerabilities  -> pass
+  #   1 = scan ran, vulnerabilities found            -> FAIL (honours .osv-scanner.toml filtering)
+  #   any other non-zero (127 / tooling / parse)     -> FAIL loudly (a security scan that silently
+  #                                                     no-ops is worse than none).
+  osv-scanner:
+    needs: [scope]
+    if: ${{ github.event.pull_request.draft != true && !cancelled() && (needs.scope.result != 'success' || needs.scope.outputs.audit == 'true') }}
+    # GITHUB-HOSTED ON PURPOSE: a required security check (the owner and the security review,
+    # 14 October 2026). The runner's slots run as one user and keep their home and tools between
+    # jobs, so a job in another slot could change what this one runs and turn its verdict green.
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    name: osv-scanner (all lockfiles)
+    env:
+      OSV_URL: https://github.com/google/osv-scanner/releases/download/v2.4.0/osv-scanner_linux_amd64
+      OSV_SHA256: 15314940c10d26af9c6649f150b8a47c1262e8fc7e17b1d1029b0e479e8ed8a0
+    steps:
+      - name: Harden the runner (audit egress)
+        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: audit
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # The pinned osv-scanner from the cache under .git, so an outage of the release host does not
+      # redden this check (#2707). Bounded and never fatal: a miss or a slow cache means a download,
+      # and scripts/pinned_tool.sh checks the sha256 of whatever it uses, cache entry or download.
+      - name: Note when the cache restore starts
+        run: echo "PINNED_RESTORE_START=$(date +%s)" >> "$GITHUB_ENV"
+      - name: Restore the pinned osv-scanner from the cache
+        id: osv-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        timeout-minutes: 2
+        continue-on-error: true
+        with:
+          path: .git/pinned-cache/${{ env.OSV_SHA256 }}
+          key: pinned-${{ env.OSV_SHA256 }}
+      - name: Install osv-scanner (pinned release binary, SHA256-verified)
+        id: osv-install
+        run: |
+          set -euo pipefail
+          # scripts/pinned_tool.sh: from the cache or the release host (retried), and written only
+          # when its sha256 is the pin; anything else fails this step.
+          bash scripts/pinned_tool.sh "$OSV_URL" "$OSV_SHA256" "${RUNNER_TEMP}/osv-scanner"
+          chmod +x "${RUNNER_TEMP}/osv-scanner"
+          "${RUNNER_TEMP}/osv-scanner" --version   # smoke-test the binary before trusting it
+          mkdir -p "${HOME}/.local/bin"
+          mv "${RUNNER_TEMP}/osv-scanner" "${HOME}/.local/bin/osv-scanner"
+          echo "${HOME}/.local/bin" >> "$GITHUB_PATH"
+      - name: Save the pinned osv-scanner to the cache
+        if: steps.osv-install.outputs.save == 'true' && steps.osv-cache.outcome == 'success' && steps.osv-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        timeout-minutes: 2
+        continue-on-error: true
+        with:
+          path: .git/pinned-cache/${{ env.OSV_SHA256 }}
+          key: pinned-${{ env.OSV_SHA256 }}
+
+      - name: Scan committed lockfiles
+        run: |
+          set -uo pipefail
+          # Fail hard if the binary somehow isn't runnable (defence in depth — the install step
+          # already verified it), so a broken scanner can never pass as "clean".
+          command -v osv-scanner >/dev/null || { echo "::error::osv-scanner not on PATH"; exit 1; }
+          # --config points at the repo-root ignore list (dev-only advisories accepted with a hard
+          # ignoreUntil expiry — see .osv-scanner.toml). npm audit stays --omit=dev.
+          set +e
+          osv-scanner scan source \
+            --config=.osv-scanner.toml \
+            --lockfile=backend/uv.lock \
+            --lockfile=frontend/package-lock.json \
+            --lockfile=landing/package-lock.json
+          code=$?
+          set -e
+          if [ "$code" -eq 0 ]; then
+            echo "✓ osv-scanner ran and found no known (non-ignored) vulnerabilities"
+          elif [ "$code" -eq 1 ]; then
+            echo "✗ osv-scanner found known vulnerabilities (see table above)"
+            exit 1
+          else
+            echo "::error::osv-scanner failed to run (exit $code) — hard failure. A security scan that silently no-ops is worse than none."
+            exit 1
+          fi

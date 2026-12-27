@@ -1,0 +1,34 @@
+{
+  "_": "Categorisation floors \u2014 the best figure measured so far on the reader's fresh sample per condition and figure (scripts/measure_categorisation.py). Percentages and seconds only; the truth files stay outside the repo. A floor moves in the good direction only (--ratchet), never back.",
+  "ledger": "balance.db",
+  "truth_rows": {
+    "sample": 271,
+    "old": 470
+  },
+  "truth_sha": "a80d921c33abe5e4",
+  "truth_files": [
+    "steekproef-20260922-0456.keuzes.json"
+  ],
+  "corrections_files": [
+    "balance.db.pre-reset-all.20260922_045414.bak"
+  ],
+  "corrections_sha": "fbfed7dab6570ce5",
+  "ratcheted_at": "2026-10-06T04:11:44",
+  "floors": {
+    "fit.fit_rss_mb": 390.0,
+    "fit.fit_seconds": 49.0,
+    "sample.cold.accuracy": 0.786,
+    "sample.cold.coverage_filed": 0.7232,
+    "sample.cold.precision_auto": 0.9763,
+    "sample.cold.precision_filed": 0.9796,
+    "sample.corrections.accuracy": 0.7897,
+    "sample.corrections.coverage_filed": 0.7528,
+    "sample.corrections.precision_auto": 0.95,
+    "sample.corrections.precision_filed": 0.9559,
+    "sample.fresh.accuracy": 0.786,
+    "sample.fresh.coverage_filed": 0.7232,
+    "sample.fresh.precision_auto": 0.9763,
+    "sample.fresh.precision_filed": 0.9796
+  },
+  "reset_note": "2026-10-06T04:11:44: re-baselined on truth a80d921c33abe5e4 (the floors stood against a27b27e291fd6d5d); what fell: no figure fell. Owner, 6 October 2026: \"Sestrene: optie a\" (one label in the truth set, S\u00f8strene Grene, moved from Shopping to Home & Garden, as the shipped category list already files it).\nOwner, 22 September 2026: \"Akkoord, deze keer, met de reden vastgelegd. Een vloer zakt verder alleen met mijn akkoord.\" The gate enforces that: --rebaseline takes his sentence and refuses without one.\n5 October 2026 (#1985): sample.corrections.ml_precision_above_threshold (0.6667) left the floors: the model's precision above its threshold now counts only from ten rows, as the top band's already did, and a --ratchet floors it again once a run measures ten. Owner, 4 October 2026: \"Akkoord eigenaar 4 oktober 2026: de modelprecisie telt pas vanaf tien rijen; daaronder niet gemeten.\"\n2026-09-22T11:13:23: re-baselined on truth a27b27e291fd6d5d (the floors stood against 28f569b92775a5c7); what fell: sample.cold.accuracy 0.7881 -> 0.7860, sample.corrections.accuracy 0.7918 -> 0.7897, sample.fresh.accuracy 0.7881 -> 0.7860.\n22 September 2026, 09:20: re-baselined on the frozen truth of 09:18 (sha 28f569b92775a5c7). The reader labelled eight more rows (39 -> 31 'onbekend' at the freeze) while the block ran; the new rows are the hard ones and the figures fell with the truth, not with the code: accuracy 0.7893 -> 0.7509, precision 0.9563 -> 0.9372 on the same tree. From here every step is measured against this frozen file. The earlier one-row note stands below.\n22 September 2026: sample.fresh.precision_auto and sample.cold.precision_auto set to 0.9563 from 0.9583/0.9596 \u2014 one row \u2014 when the floors moved from the ledger's alias table to a fresh seed of the shipped lists (dead '&'-aliases had flattered the table)."
+}

@@ -1,0 +1,22 @@
+[Unit]
+Description=Balance — check that the app is actually serving
+After=network-online.target
+# THE ALARM MUST NOT LIVE IN THE THING THAT CAN BE BROKEN (#540). Balance's sixteen alert kinds are
+# rendered in the dashboard, so a frontend that cannot load its own JavaScript cannot show the alert
+# saying so — and the sync alarms fire in the tail of the run they describe, with dashboard state in
+# process globals that go back to None on every restart. This unit is outside the app process
+# entirely: systemd runs it, and a failed run stays a failed unit (`systemctl --failed`).
+
+[Service]
+Type=oneshot
+User=balance
+Group=balance
+WorkingDirectory=/opt/balance
+# `--health` is the periodic form of the post-deploy check: the same backend, frontend, asset and
+# proxy checks, without the PDF round-trip that launches a headless Chromium. It fails when the app
+# does not answer at all (`wait_up` gives up after 60s) and when it answers with a page whose own
+# stylesheets and scripts do not load — the failure that stood for two days while every other check
+# was green.
+ExecStart=/usr/bin/env bash /opt/balance/scripts/smoke_check.sh --health
+# Output goes to the journal:  journalctl -u balance-health.service
+Nice=10
