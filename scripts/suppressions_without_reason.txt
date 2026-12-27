@@ -36,7 +36,6 @@ backend/app/services/assistant_agent.py: # noqa: BLE001
 backend/app/services/brand_colors.py: # noqa: E402
 backend/app/services/categorization_governance.py: # noqa: ANN001
 backend/app/services/categorization_ml.py: # noqa: PLR2004
-backend/app/services/categorization_ml.py: # type: ignore[arg-type]
 backend/app/services/categorization_ml.py: # type: ignore[index]
 backend/app/services/copilot_digest.py: # type: ignore[index]
 backend/app/services/demo_data.py: # noqa: C901
@@ -85,7 +84,6 @@ backend/tests/test_broad_excepts_say_why.py: # noqa: BLE001, S110
 backend/tests/test_budget_envelopes.py: # noqa: ANN001
 backend/tests/test_capability_health.py: # noqa: ANN002, ANN003, ANN202
 backend/tests/test_check_dependency_licenses.py: # noqa: E402
-backend/tests/test_check_i18n_variant_siblings.py: # noqa: S603, S607
 backend/tests/test_check_mypy_overrides.py: # noqa: E402
 backend/tests/test_check_source_language.py: # noqa: E402
 backend/tests/test_duplicate_suspects_bounds.py: # noqa: E731
