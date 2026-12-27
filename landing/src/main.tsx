@@ -2,17 +2,19 @@ import React, { useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 import App, { OgCard } from './App';
 import { COPY, type Locale } from './copy';
-import { prefersReducedMotion } from './reveal';
+import { settle } from './page/glide';
+import { isStill } from './page/scroll';
 import { loadUmami } from './umami';
 import './styles.css';
+import './page.css';
 import Lenis from 'lenis';
 
 // The build-time prerenderer sets this before the app loads (scripts/prerender.mjs) so
 // animations/smooth-scroll are skipped and the captured HTML is the final visible state.
 const isPrerender = typeof window !== 'undefined' && (window as { __PRERENDER__?: boolean }).__PRERENDER__;
 
-/* Locale from the path: '/', '/nl/', '/de/'. The founding pages use their own entry
-   (founding-main.tsx), so main.tsx only ever runs on the home routes. */
+/* Locale from the path: '/', '/nl/', '/de/'. The legal pages use their own entry
+   (legal-main.tsx), so main.tsx only ever runs on the home routes. */
 function localeFromPath(): Locale {
   const p = window.location.pathname;
   if (p.startsWith('/de')) return 'de';
@@ -25,8 +27,9 @@ function SmoothScroll({ children }: { children: React.ReactNode }) {
     if (isPrerender) return; // no smooth-scroll side effects during capture
     // Wheel-smoothing is motion the reader did not ask for: it keeps moving after the gesture
     // stops. Under `prefers-reduced-motion` the browser's own instant scroll is the final state.
-    if (prefersReducedMotion()) return;
+    if (isStill()) return;
     const lenis = new Lenis({ lerp: 0.1, duration: 1.5, smoothWheel: true });
+    const unsettle = settle(lenis);
     /* Lenis was driven by GSAP's ticker, and the reveals were kept in step with
        `ScrollTrigger.update` on every Lenis scroll. Neither is needed now: rAF is the
        ticker GSAP's was wrapping, and IntersectionObserver reads the real scroll
@@ -40,6 +43,7 @@ function SmoothScroll({ children }: { children: React.ReactNode }) {
     frame = requestAnimationFrame(raf);
     return () => {
       cancelAnimationFrame(frame);
+      unsettle();
       lenis.destroy();
     };
   }, []);
@@ -70,6 +74,8 @@ function SmoothScroll({ children }: { children: React.ReactNode }) {
   // markers), which hydration rejects. createRoot commits the identical tree in one
   // pass — no visible flash, fully interactive. True hydration would need a
   // renderToString SSR build, which is out of scope here.
+  // The mobile hangs the words on its discs (page.css, `.staged`); without a canvas they stay in the text.
+  if (!isPrerender) document.documentElement.classList.add('staged');
   loadUmami();
   createRoot(root).render(tree);
 }

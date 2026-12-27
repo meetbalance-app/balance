@@ -1,8 +1,8 @@
 """While the repository is private, no landing page's head names it (#2874).
 
 The JSON-LD in each page's head linked the repository on GitHub (`sameAs`, `softwareLicense`),
-which answers 404 while it is private. `REPO_PUBLIC` in landing/src/config.ts is the switch the
-page's own links follow, and `scripts/check_landing_claims.mjs` holds every head to it: off, no
+which answers 404 while it is private. `REPO_PUBLIC` in landing/src/config.ts is the
+switch, and `scripts/check_landing_claims.mjs` holds every head to it: off, no
 github.com address in a `<head>`, source or built; on, nothing is held. These tests drive the gate's
 function through node, as test_landing_security_contact.py does, and hold the real tree to it.
 """
@@ -21,9 +21,6 @@ PAGES = [
     "landing/index.html",
     "landing/nl/index.html",
     "landing/de/index.html",
-    "landing/founding/index.html",
-    "landing/founding/nl/index.html",
-    "landing/founding/de/index.html",
 ]
 
 PROBE = """
@@ -82,7 +79,7 @@ def test_nothing_is_held_while_the_switch_is_on() -> None:
 
 
 def test_the_body_is_not_this_check() -> None:
-    # The page's links follow the switch in the components, and check_landing_render.mjs holds them.
+    # The page links the repository, and check_landing_render.mjs refuses that while the switch is off.
     assert _findings(_config(False), page=BODY_WITH_REPO) == []
 
 

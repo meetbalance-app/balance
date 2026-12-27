@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The install one-liner is ONE command, wherever it is written.
 
-The landing shows it (``INSTALL_CMD`` in landing/src/App.tsx); README.md, the self-hosting docs
+The landing shows it (``COMMAND`` in landing/src/page/Install.tsx); README.md, the self-hosting docs
 and the incident log tell the same reader the same thing. On 2026-09-04 the landing said
 ``wget -qO- … | bash`` while five docs still said ``curl -fsSL … | bash``: one command on six
 places drifts the moment one of them moves, and the reader who copies from the docs and the one
@@ -28,7 +28,7 @@ import sys
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-SOURCE = REPO_ROOT / "landing" / "src" / "App.tsx"
+SOURCE = REPO_ROOT / "landing" / "src" / "page" / "Install.tsx"
 TEXT_SUFFIXES = {".md", ".sh", ".py", ".ts", ".tsx", ".mjs", ".js", ".yml", ".yaml", ".txt", ".html"}
 # Point-in-time records quote what was run at the time; a built tree is not a source.
 SKIP_PREFIXES = ("docs/records/", "landing/dist/")
@@ -38,9 +38,9 @@ ONE_LINER = re.compile(r"meetbalance\.app/install\.sh[^\n]*\|\s*(?:bash|sh)\b")
 
 def canonical() -> str:
     text = SOURCE.read_text(encoding="utf-8")
-    match = re.search(r"INSTALL_CMD = '([^']+)'", text)
+    match = re.search(r"COMMAND = '([^']+)'", text)
     if not match:
-        print(f"[install-oneliner] INSTALL_CMD not found in {SOURCE.relative_to(REPO_ROOT)} — nothing to compare against")
+        print(f"[install-oneliner] COMMAND not found in {SOURCE.relative_to(REPO_ROOT)} — nothing to compare against")
         sys.exit(1)
     return match.group(1)
 
@@ -81,7 +81,7 @@ def main() -> int:
         print(f"[install-oneliner] {len(findings)} place(s) that do not write the landing's command `{command}`:")
         for finding in findings:
             print(f"  - {finding}")
-        print("Change the docs to the landing's form, or change INSTALL_CMD in landing/src/App.tsx and the docs together.")
+        print("Change the docs to the landing's form, or change COMMAND in landing/src/page/Install.tsx and the docs together.")
         return 1
     print(f"[install-oneliner] {sites} one-liner(s) across the tree, all `{command}`.")
     print("  NIET GEMETEN: what meetbalance.app serves — that is scripts/smoke_public.sh.")

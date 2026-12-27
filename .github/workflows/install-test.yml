@@ -458,8 +458,8 @@ jobs:
           set -euo pipefail
           cd /opt/balance/backend
 
-          echo "== with LANDING_PAGE on, the SEO prerender produced 6 populated pages =="
-          for f in index nl/index de/index founding/index founding/nl/index founding/de/index; do
+          echo "== with LANDING_PAGE on, the SEO prerender produced 3 populated pages =="
+          for f in index nl/index de/index; do
             p="../landing/dist/$f.html"
             test -s "$p" || { echo "FAIL: missing $p"; exit 1; }
             if grep -q '<div id="root"></div>' "$p"; then

@@ -3,9 +3,8 @@ import { INK, DOT } from './theme';
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
 
-/* ─── Brand marks ("Tegenwicht") — shared by the home and founding pages.
-   Moved verbatim from App.tsx; identical markup, no visual change. ───────────── */
-export function Mark({ h = 32, stroke = INK, sw = 5 }: { h?: number; stroke?: string; sw?: number }) {
+/* ─── Brand marks ("Tegenwicht") — shared by the home and legal pages. ───────────── */
+function Mark({ h = 32, stroke = INK, sw = 5 }: { h?: number; stroke?: string; sw?: number }) {
   /* THE BOX IS TIGHT AROUND THE INK ON BOTH AXES, matching the app's `brand-mark.tsx`. The paint
      runs y 9 (23 − 11.5 − 2.5) to y 87.5 (63 + 22 + 2.5) and x 5.5 (30 − 22 − 2.5) to x 54.5, so
      a 49 × 78.5 window on the 60 × 96 grid holds exactly the mark and nothing else.
@@ -86,8 +85,4 @@ export function Lockup({ size, stroke = INK, color = INK, sw = 5, style }: {
       <Wordmark size={size} color={color} />
     </span>
   );
-}
-
-export function Arrow() {
-  return <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M7 17L17 7M8 7h9v9" /></svg>;
 }

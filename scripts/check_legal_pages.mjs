@@ -21,7 +21,7 @@
  *   Switch on: the page is built and prerendered in all three locales, carrying the marker for
  *     itself under `<html lang>` of its own locale; it shows every placeholder it still has
  *     (`[FULL NAME]`, landing/src/legal.ts) inside a marked element, never as bare text that could
- *     pass for a real detail; and every built page, home and founding included, links to it in its
+ *     pass for a real detail; and every built page, the home page included, links to it in its
  *     own locale.
  *   The privacy page as it goes live (acceptance 1 and 3 of #487): no placeholder at all, marked or
  *     not, because it goes live on the lawyer's text; and no Mollie, no KvK number and no table of
@@ -67,9 +67,9 @@ const SWITCH_OF = { privacy: "PRIVACY_ENABLED", terms: "CLOUD_LEGAL_ENABLED", im
 const DOC_OF = { privacy: "PRIVACY", terms: "TERMS", impressum: "IMPRESSUM" };
 /** The other built pages, which carry the same foot; mirrors landing/scripts/prerender.mjs ROUTES. */
 const OTHER_PAGES = {
-  en: ["index.html", "founding/index.html"],
-  nl: ["nl/index.html", "founding/nl/index.html"],
-  de: ["de/index.html", "founding/de/index.html"],
+  en: ["index.html"],
+  nl: ["nl/index.html"],
+  de: ["de/index.html"],
 };
 const MARKER = "data-legal-page";
 /** CI's draft build (vite.config.ts): the privacy page may show its placeholders, marked. */

@@ -8,7 +8,7 @@ import {
   INK_BODY, SERIF_DISPLAY, SURFACE, TINT,
 } from '../theme';
 import { HOME_URLS, LEGAL_URLS, type LegalPage } from '../urls';
-import { ClosingBand, LocaleDropdown, LocaleSwitcher, rememberLocale } from './Shared';
+import { Foot, LocaleDropdown, LocaleSwitcher, rememberLocale } from './Shared';
 
 /**
  * The three legal pages: privacy, terms and the imprint (#487).
@@ -143,7 +143,7 @@ export function Legal({ page, doc, locale, copy }: { page: LegalPage; doc: Legal
       <div className="lp" data-legal-page={page} style={{ width: '100%', maxWidth: 1440, margin: '0 auto', fontFamily: "'Hanken Grotesk', sans-serif" }}>
 
         {/* Her bar: the lockup home, the way back, and the language; nothing else. */}
-        <header style={{ height: 66, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 20, padding: '0 96px', borderBottom: `1px solid ${BORDER}` }}>
+        <header className="legal-bar" style={{ height: 66, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 20, padding: '0 96px', borderBottom: `1px solid ${BORDER}` }}>
           <a href={HOME_URLS[locale]} style={{ display: 'flex' }}><Lockup size={23} /></a>
           <div style={{ display: 'flex', alignItems: 'center', gap: 26, fontSize: 15 }}>
             <a className="lnk" href={HOME_URLS[locale]}>← {copy.legal.back}</a>
@@ -195,7 +195,7 @@ export function Legal({ page, doc, locale, copy }: { page: LegalPage; doc: Legal
           </article>
         </div>
 
-        <ClosingBand locale={locale} copy={copy} page={page} onPickLocale={rememberLocale} />
+        <Foot locale={locale} copy={copy} page={page} />
       </div>
     </div>
   );

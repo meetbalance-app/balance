@@ -37,11 +37,7 @@
       })();
     </script>
 
-    <!-- Preload the above-the-fold fonts to cut LCP. Self-hosted (SIL OFL 1.1) — nothing third-party.
-         Newsreader carries the hero headline (the LCP element); Instrument Serif dropped off this list
-         when the headline changed face — it now first paints in the section headings, below the fold. -->
-    <link rel="preload" href="/fonts/newsreader-latin-opsz72-400-normal.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/newsreader-latin-opsz72-400-italic.woff2" as="font" type="font/woff2" crossorigin />
+    <!-- The page's one face, preloaded to cut LCP. Self-hosted (SIL OFL 1.1) — nothing third-party. -->
     <link rel="preload" href="/fonts/hanken-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
 
     <title>Balance — See what's left before you spend it</title>
@@ -123,7 +119,7 @@
     <!-- Brand fonts are self-hosted (SIL OFL 1.1) via @font-face in src/styles.css —
          no external font CDN, nothing phones home. -->
   </head>
-  <body style="background:#f3f0ec; margin:0;">
+  <body style="background:#e6e5e2; margin:0;">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

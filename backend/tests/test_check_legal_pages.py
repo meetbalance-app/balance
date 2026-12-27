@@ -51,12 +51,11 @@ def _foot(locale: str, pages: tuple[str, ...] = PAGES) -> str:
 
 
 def _site(tmp: Path, *, legal: bool, foot: bool, pages: tuple[str, ...] = PAGES) -> Path:
-    """Home and founding in three locales, their foot with or without the links to `pages`, and
+    """The home page in three locales, their foot with or without the links to `pages`, and
     those pages in three locales when `legal` is set, each with one marked placeholder and the foot."""
     dist = tmp / "dist"
     for locale, prefix in LOCALES.items():
-        for rel in (f"{prefix}index.html", f"founding/{prefix}index.html"):
-            _write(dist, rel, _page(locale, f'<a href="/{prefix}">home</a>{_foot(locale, pages) if foot else ""}'))
+        _write(dist, f"{prefix}index.html", _page(locale, f'<a href="/{prefix}">home</a>{_foot(locale, pages) if foot else ""}'))
         if legal:
             for page in pages:
                 body = (

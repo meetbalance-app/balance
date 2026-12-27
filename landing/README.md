@@ -10,100 +10,42 @@ one before `WAITLIST_ENABLED` goes on.
 
 - Build: `npm ci && npm run build` (the installer/updater do this on every run; the
   prerender reuses the frontend's Playwright browser).
-- Copy lives in `src/copy.ts` (EN/NL/DE — NL and DE are hand-written, never
-  machine-translated). That includes every word the mockup cards show (`cards`) and the
-  mockups' dates, which follow the page's language through `Intl`; a string typed into
-  `App.tsx` appears in English on the Dutch and German pages, and
-  `scripts/check_landing_untranslated.mjs` (repo root) fails the build on it — a text node on a
-  built NL/DE page that is identical to the English page and absent from that locale's copy.
-- The hero's head and subline, the share card, the founding subline and the three heads' title and
-  description are the core sentences of `about` in `frontend/src/lib/i18n/messages/en.json` (Dutch
-  from `nl.json`; German's source is this page's own hero). The founding subline is the benefit and
-  then `about.tagline`, which also opens the founding page's meta description and its three heads'
-  description, og and twitter tags (German's tagline is its founding subline after the benefit,
-  with the hosting clause its short form may drop, #1858). `scripts/check_core_sentences.py` (repo root) fails when one of them says something else
-  (#1821).
-- The stories are one list (`storyList` in `src/App.tsx`: five since the calmer page of 11 October
-  2026, Internal transfers first), and a story's side follows its place in it, never a flag on the
-  story. `scripts/check_landing_render.mjs` (repo root) renders the pages in Node and proves it by
-  taking each story above the last away in turn; it also holds the English pages to American English: no *euro*, no *categorisation*, no
-  *Every dollar has a job*, no decimal comma.
-- The Insights story's card is the app's own finding 01, *What stood out*, in the app's words
-  (`insightsPage.findings` in the app's message files) — the report for the accountant is the
-  story's short last sentence and nothing on the card (#1897). The card holds thirteen months of one
-  category of a demo household (the American household's Shopping on the English page, the Dutch
-  household's groceries on the others) and derives the normal and the figure from them by the
-  server's rules. It draws what a finding in the app draws (#2063): the app's twelve-month line, the
-  shown month and the eleven before it, with a gold dot on the month, and no band, normal line or
-  month initials. `backend/tests/test_landing_insights_card.py` seeds both households and holds
-  those months to what Insights answers for September 2026, the twelve drawn to the finding's own
-  line; `scripts/check_landing_render.mjs` holds the rendered card to the app's words, its drawing
-  and those rules. The figure is in the app's serif, as the app's findings set it.
+- The page tells one story: a month as a hanging mobile, from the statement a bank gives to the
+  amount that is left. `src/App.tsx` sets the order of its parts, `src/page/` holds them, and
+  `src/mobile/` draws the mobile on a canvas: each part names a scene (`data-scene`), and the scroll
+  turns one scene into the next. A reader who asked for less motion gets every scene still, and the
+  prerendered HTML holds every word, so the page reads without JavaScript too.
+- The words live in `src/story.ts` (the page's own sentences) and `src/copy.ts` (what it shares with
+  the app, the legal pages and the checks), in EN/NL/DE; NL and DE are hand-written, never
+  machine-translated. A string typed into a component appears in English on the Dutch and German
+  pages, and `scripts/check_landing_untranslated.mjs` (repo root) fails the build on it.
+- The hero's head and subline, the share card and the three heads' title and description are the core
+  sentences of `about` in `frontend/src/lib/i18n/messages/en.json` (Dutch from `nl.json`; German's
+  source is this page's own hero). `scripts/check_core_sentences.py` (repo root) fails when one of
+  them says something else (#1821).
+- The example month (`untangle` in `src/copy.ts`) is invented: an American statement in dollars, a
+  Dutch and a German one in euros, every IBAN a documented example. Its categories and the lines
+  under the free amount are the app's own words, the free amount is the closing balance less the
+  bills still due and the card balances due, as `safe_to_spend.py` reckons it, and the row Balance
+  asks about is a person the demo household asks about
+  (`backend/tests/test_landing_says_how_balance_files.py`).
 - The currency follows the page's language (#1857): the English page is in dollars, the Dutch and
-  German pages in euros (`currencyForPage` in `src/prices.ts`) — never the browser language, never
-  a stored choice, never an IP address. The prerendered HTML carries the same, and the English
-  head's JSON-LD offers are in dollars. The owner's round prices per currency and what follows from
-  them are `src/prices.ts` (#1797). On the English page the switch € / $ / £ at the prices moves
-  the prices and nothing else (#1877) — the hero's amount, the story cards and the board under the
-  hero stay in dollars — and keeps nothing: no `localStorage`, no cookie, no URL parameter, so a
-  reload or a language chosen again opens in dollars. The English page is American everywhere: its
-  story cards name American shops and account labels with amounts the American demo household
-  books, and write a day and a month as the en-US formatter does, "next Oct 9" (#2129), where the
-  Dutch and German cards put the day first. The German page is German in the same way (#1903): its cards name German shops and
-  services (REWE, Telekom, Aral, Vapiano) and show two documented German example
-  IBANs, with amounts in euros that the Dutch demo household books in September
-  (`backend/tests/test_landing_german_cards.py` holds them to it), written the German way, the
-  sign after the figure with a no-break space ("−64,21 €", #2074), and so is the hero's amount,
-  "1.842 €" (#2129). On every page the row Balance asks about is a person, never a shop it files
-  itself (#2129): the Dutch household's babysitter S. de Boer, the same person as S. Bauer on the
-  German page, and the American household's K. Brooks on the English page, the rows the demos ask
-  about (`backend/tests/test_landing_says_how_balance_files.py`); the Dutch page keeps its Dutch
-  examples and its own figures, and the Dutch and English cards keep the sign in front. It never changes the language, and Dutch and German carry no switch: they
-  write their € prices out in `copy.ts`. The founding page takes no payment and names no amount:
-  its founding checkout went in #2604, and the one-time amounts and the sponsorship with it (the
-  owner's choice A); where the amounts stood, it offers the install and, while `DEMO_LINKED` in
-  `src/config.ts` is on, the live demo. It is off since the launch: nothing on the page links the demo.
-  `scripts/check_landing_render.mjs` holds each page's render to its currency, and
-  `scripts/check_landing_currency.mjs` (both repo root) holds the rest in Chromium over the built
-  pages.
-- The payment line under the Cloud price follows the reader's payment route, never the currency
-  (#1888, the owner's decision in #1802): in the EU *Payment by card, Apple Pay or Google Pay,
-  through Stripe.*, outside it *Payment by card.*, in any currency. The route follows the reader's
-  country, which the page does not know — no request leaves it and no IP address is read — so the
-  page's language decides, as it does the currency: English by card, Dutch and German on the EU
-  route (through Stripe, which the owner's decision of 25 October 2026 put in place of Mollie).
-  `paymentRoute` in `src/prices.ts` takes a country (ISO 3166-1 alpha-2) as the seam a known one
-  plugs into, and `App`'s `country` prop hands it there; nothing passes one yet. Once a country is
-  known it wins over the language. `scripts/check_landing_render.mjs` holds both rules.
+  German pages in euros (`currencyForPage` in `src/prices.ts`), never the browser language, a stored
+  choice or an IP address. On the English page the switch € / $ / £ beside the prices moves the
+  prices and nothing else (#1877) and keeps nothing, so a reload opens in dollars. The owner's round
+  prices per currency are in `src/prices.ts` (#1797).
 - Balance Cloud is not open yet (#2073, the owner's decision of 5 October 2026). Until it is, the
-  Cloud price column carries a line saying so, with no date, across from the install caption
-  (`pricing.cloudNotOpen`); `openSource.cloud` and `cta.sub` speak of it in the future; and the
-  heads' structured data offer only self-hosting. At the launch all three go back: the line goes,
-  the sentences return to the present, and the Cloud offer returns to the three heads.
-  `scripts/check_landing_render.mjs` holds the state until then.
-- The board under the hero is a capture of the live demo: `board-en-<currency>.webp` for the
-  English page, `board-nl.webp` and `board-de.webp` (always euros) for the others, all in
-  `public/screenshots/`, made by `npm run board:capture -- --demo <url> --household <nl|us>
-  --currency <EUR|USD|GBP> [--locale nl|de]` (`scripts/capture-board.mjs`: 1248 CSS px at 2x, the
-  five cards only, on a transparent ground). A dollar or pound board cannot be made honestly yet —
-  the board's totals are in the base currency, EUR until #1851, and there is no household in pounds
-  — so `BOARD_STAND_IN` in `src/prices.ts` lends both the euro board, and the capture refuses a
-  board whose amounts carry another sign. `scripts/check_landing_render.mjs` fails the day a real
-  `board-en-usd.webp` or `board-en-gbp.webp` lands while its stand-in is still there.
-- "Your statement, untangled" (`src/components/Untangle.tsx`, the owner's concept A of 11 October
-  2026) stands between the hero and the board, and the header's first link goes to it
-  (`nav.untangled`). An example statement per language (an American export in dollars, a Dutch and a
-  German one in euros, every name invented and every IBAN a documented example) untangles on
-  scroll in the app's own steps and words, and ends on the hero's figure: the closing balance less
-  the bills still due and the card balances due, as `safe_to_spend.py` reckons it. The data and the
-  labels are `untangle` in `src/copy.ts`; the comment at the top of `Untangle.tsx` cites the backend
-  for each step. The stage and the still pictures are their own chunk (`UntangleScenes.tsx`), built
-  only when the reader comes near the section, or under reduced motion, where a still story (before,
-  after, the number) takes the stage's place. The board under it keeps the demo household's own
-  figures, and its caption carries the story's example label.
-- The reader's language lives in the URL path only (`/`, `/nl/`, `/de/`, `/founding/…`), so a
+  page says so with no date (`pricing.cloudNotOpen`), its sentences about the Cloud speak of later,
+  and the heads' structured data offers only self-hosting. At the launch all three go back.
+- The two pictures of the app are `public/screenshots/app-<locale>-{light,dark}.webp`, the demo with
+  an invented household.
+- `scripts/check_landing_render.mjs` (repo root) renders the page in Node and holds all of the above
+  in the three languages; `scripts/check_landing_currency.mjs` drives the built pages in Chromium.
+- The founding page left the site in December 2026. `public/founding/` keeps its three addresses,
+  each forwarding to the home page of its language.
+- The reader's language lives in the URL path only (`/`, `/nl/`, `/de/`), so a
   link between pages is the language handoff: build every cross-page `href` from
-  `src/urls.ts` (`HOME_URLS[locale]`, `FOUNDING_URLS[locale]`), never a literal. The language
+  `src/urls.ts` (`HOME_URLS[locale]` and its siblings), never a literal. The language
   switchers are the one cross-locale link: they stay in their own page family and declare the
   target with `hrefLang`. `scripts/check_landing_links.mjs` (repo root) fails on a literal path
   in `src/` and on any built page whose navigation target — in whatever URL form — lands in

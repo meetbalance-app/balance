@@ -156,7 +156,6 @@ fonts:
 | Lora | `frontend/public/fonts/`, served by the app (`frontend/src/app/fonts.css`); also `landing/public/fonts/` | `frontend/public/fonts/OFL-lora.txt`, `landing/public/fonts/OFL.txt` |
 | JetBrains Mono | `frontend/public/fonts/`, served by the app (`frontend/src/app/fonts.css`) | `frontend/public/fonts/OFL-jetbrains-mono.txt` |
 | Hanken Grotesk | `landing/public/fonts/` | `landing/public/fonts/OFL.txt` |
-| Instrument Serif | `landing/public/fonts/` | `landing/public/fonts/OFL.txt` |
 
 The app's four families are vendored under `frontend/public/fonts/` (the files named after the
 family and its Google Fonts version, such as `newsreader-v26-latin.woff2`) and served from our own

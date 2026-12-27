@@ -5,8 +5,7 @@ own click confirmed it (`docs/rules/security.md`, "Stored"); the privacy page dr
 `landing/src/legal.ts` says the same. The line under the form said "Just your email": it names all
 three now, in every landing language, and still says what the address is for.
 
-Read from `landing/src/copy.ts` by its literal text, one locale block at a time, as the landing's
-other copy tests do (`test_landing_founding_copy.py`).
+Read from `landing/src/copy.ts` by its literal text, one locale block at a time.
 """
 
 from __future__ import annotations

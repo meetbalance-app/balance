@@ -4,7 +4,7 @@
 WHY. Measured on 30 September 2026 (the inventory in #1821): the main benefit stood in eleven places
 in three forms, what Balance is in six different wordings — the landing's subline, its meta
 description, the README, the GitHub description, the PWA manifest and the backend package — and the
-only sentence for whom sat on the founding page. Each was written for the page it was on, so each
+only sentence for whom sat on a page of its own. Each was written for the page it was on, so each
 drifted from the others the day one of them was rewritten.
 
 THE SOURCE is the app's own dictionary, namespace `about` in
@@ -13,24 +13,15 @@ THE SOURCE is the app's own dictionary, namespace `about` in
 sentence the owner chose on 1 October 2026). English is the source and `nl.json` is hand-written, as
 for every other message. GERMAN IS THE ONE EXCEPTION: `de.json` is filled by the translation route
 like the other twenty languages, while the landing's German is hand-written — so for German the
-landing's own hero is the source, and the other German places are held to it. The German tagline is
-the founding subline after the benefit it opens with.
+landing's own hero is the source, and the other German places are held to it.
 
-THE ONE SHORT FORM (the designer, 1 October 2026): the founding subline stays within two lines at
-1440 and 1024, and where the German cannot, its subline alone may drop the hosting clause
-(` — selbst gehostet oder in der Cloud`). The German meta, og and twitter descriptions keep the
-whole sentence; so do English and Dutch everywhere. The German short form still takes THREE lines
-at both widths, and the owner accepted that on 2 October 2026 (#1858): three German lines are the
-decision, not a regression. English and Dutch take two; the Dutch fits only because the founding
-head column's right margin is 58px rather than her 72 (`landing/src/components/Founding.tsx`).
+`forWhom` AND `tagline` STAND ON NO PAGE since the founding page left the site (December 2026): the
+dictionary keeps them for the next text that needs them, this holds that they are there in English
+and Dutch, and nothing else can be compared with them.
 
 THE PLACES, and what each must say:
   * the landing (`landing/src/copy.ts`, en/nl/de): the hero head is `benefit`, the hero subline
-    `whatItIs`; the share card's head and `og.sub` the same; the founding subline is `benefit`
-    and then `tagline`; the founding page's meta description opens with `tagline`; the founding
-    page's first reader is `forWhom`;
-  * the three founding heads (`landing/founding/index.html`, `nl/`, `de/`): the meta, og and
-    twitter descriptions open with `tagline`;
+    `whatItIs`, and the share card's head `benefit`;
   * the three landing heads (`landing/index.html`, `nl/`, `de/`): the title, og:title and
     twitter:title are "Balance — <benefit>" without its full stop; the meta, og and twitter
     descriptions and the JSON-LD description are `whatItIs`;
@@ -45,10 +36,9 @@ THE PLACES, and what each must say:
     `translate(…, "about.whatItIs")` in the code (a comment that names the key is no read), and
     every `description:` in the file is the name it was read into (#1995).
 
-NO PLACE IS HELD TO ITSELF (#1995). The German source is read from the landing's German hero, its
-founding subline and its first reader, so those places were compared with the sentence read from
-them and could not fail. They are the source and are not counted; the German first reader stands
-nowhere else, so nothing holds it, and the run says so.
+NO PLACE IS HELD TO ITSELF (#1995). The German source is read from the landing's German hero, so its
+head and subline would be compared with the sentence read from them and could not fail. They are the
+source and are not counted.
 
 THE GITHUB DESCRIPTION cannot be read offline, so `--github` reads it with `gh api` and fails on a
 difference, naming the command that sets it. It runs in `public-smoke.yml`, which has a token.
@@ -79,7 +69,6 @@ EN_JSON = "frontend/src/lib/i18n/messages/en.json"
 NL_JSON = "frontend/src/lib/i18n/messages/nl.json"
 COPY_TS = "landing/src/copy.ts"
 HEADS = {"en": "landing/index.html", "nl": "landing/nl/index.html", "de": "landing/de/index.html"}
-FOUNDING_HEADS = {"en": "landing/founding/index.html", "nl": "landing/founding/nl/index.html", "de": "landing/founding/de/index.html"}
 README = "README.md"
 MANIFEST = "frontend/public/manifest.webmanifest"
 PACKAGES = ("frontend/package.json", "landing/package.json")
@@ -87,16 +76,14 @@ PYPROJECT = "backend/pyproject.toml"
 HELP = "docs/help/what-balance-does.md"
 LAYOUT = "frontend/src/app/layout.tsx"
 #: Every file this gate reads, relative to the root: the test copies exactly these.
-FILES = (EN_JSON, NL_JSON, COPY_TS, *HEADS.values(), *FOUNDING_HEADS.values(), README, MANIFEST, *PACKAGES, PYPROJECT, HELP, LAYOUT)
+FILES = (EN_JSON, NL_JSON, COPY_TS, *HEADS.values(), README, MANIFEST, *PACKAGES, PYPROJECT, HELP, LAYOUT)
 
 KEYS = ("benefit", "whatItIs", "forWhom", "tagline")
 #: The German places the German source is read from: never compared with themselves.
-DE_SOURCE_PLACES = frozenset({"hero head", "hero subline", "founding subline", "founding first reader"})
+DE_SOURCE_PLACES = frozenset({"hero head", "hero subline"})
 #: The app's metadata reads `about.whatItIs` into a name, and its descriptions are that name.
 _READ_WHAT_IT_IS = re.compile(r"\bconst\s+(\w+)\s*=\s*translate\(\s*[\w.]+\s*,\s*\"about\.whatItIs\"\s*\)")
 _DESCRIPTION = re.compile(r"\bdescription:\s*([^,\n}]+)")
-#: The clause only the German founding subline may leave out of `tagline` (the designer, 1 October 2026).
-DE_SUBLINE_MAY_DROP = " — selbst gehostet oder in der Cloud"
 
 # One string literal of copy.ts, in either quote.
 _LIT = r"(?:'(?:[^'\\\n]|\\.)*'|\"(?:[^\"\\\n]|\\.)*\")"
@@ -126,25 +113,15 @@ def _pattern(template: str) -> str:
     return template.replace("§", _LIT)
 
 
-def _field(block: str, template: str, name: str) -> str | None:
-    m = re.search(_pattern(template), block)
-    return _unquote(m.group(name)) if m else None
-
-
 def landing_copy(copy: str, locale: str) -> dict[str, str | None]:
     """The core sentences one locale of the landing says, by where it says them."""
     block = _block(copy, locale)
-    founding = block[block.index("\n  founding: {") :]
-    hero = re.search(_pattern(r"\n  hero: \{\s*badge: §,\s*head1: (?P<a>§),\s*headItalic: (?P<b>§),\s*sub: (?P<sub>§),"), block)
-    og = re.search(_pattern(r"\n  og: \{\s*badge: §,\s*head1: (?P<a>§),\s*headItalic: (?P<b>§),\s*sub: (?P<sub>§),"), block)
+    hero = re.search(_pattern(r"\n  hero: \{\s*head1: (?P<a>§),\s*headItalic: (?P<b>§),\s*sub: (?P<sub>§),"), block)
+    og = re.search(_pattern(r"\n  og: \{\s*head1: (?P<a>§),\s*headItalic: (?P<b>§),"), block)
     return {
         "hero head": f"{_unquote(hero['a'])} {_unquote(hero['b'])}" if hero else None,
         "hero subline": _unquote(hero["sub"]) if hero else None,
         "share card head": f"{_unquote(og['a'])} {_unquote(og['b'])}" if og else None,
-        "og.sub": _unquote(og["sub"]) if og else None,
-        "founding subline": _field(founding, r"\n    hero: \{[^}]*?\n      sub: (?P<v>§),", "v"),
-        "founding meta description": _field(founding, r"\n    meta: \{\s*title: §,\s*description: (?P<v>§),", "v"),
-        "founding first reader": _field(founding, r"\n    forWhom: \{\s*head: §,\s*items: \[\s*\{ who: (?P<v>§),", "v"),
     }
 
 
@@ -209,18 +186,7 @@ def sources(root: Path) -> dict[str, dict[str, str]]:
         about = json.loads((root / rel).read_text(encoding="utf-8")).get("about", {})
         out[locale] = {key: about.get(key) or "" for key in KEYS}
     de = landing_copy((root / COPY_TS).read_text(encoding="utf-8"), "de")
-    benefit, sub = de["hero head"] or "", _norm(de["founding subline"] or "")
-    # The German tagline is what the founding subline says after the benefit; a subline in the
-    # short form gets the clause it may drop back, so every other place is held to the whole.
-    tagline = sub[len(benefit) + 1 :] if benefit and sub.startswith(benefit + " ") else ""
-    if tagline and not tagline.endswith(DE_SUBLINE_MAY_DROP + "."):
-        tagline = tagline.removesuffix(".") + DE_SUBLINE_MAY_DROP + "."
-    out["de"] = {
-        "benefit": benefit,
-        "whatItIs": de["hero subline"] or "",
-        "forWhom": de["founding first reader"] or "",
-        "tagline": tagline,
-    }
+    out["de"] = {"benefit": de["hero head"] or "", "whatItIs": de["hero subline"] or ""}
     return out
 
 
@@ -247,11 +213,9 @@ def check(root: Path) -> list[str]:
         for key in KEYS:
             if not src[locale][key]:
                 problems.append(f"{rel}: `about.{key}` is missing or empty — the source has nothing to hold the places to")
-    if not src["de"]["tagline"]:
-        problems.append(
-            f"{COPY_TS}: the German founding subline does not open with the German hero head, so the German "
-            "tagline (the rest of that subline) cannot be read"
-        )
+    for key in ("benefit", "whatItIs"):
+        if not src["de"][key]:
+            problems.append(f"{COPY_TS}: the German hero has no {key}, and it is the German source")
     if problems:
         return problems
 
@@ -272,19 +236,9 @@ def check(root: Path) -> list[str]:
         same(COPY_TS, f"{locale} hero head", landing["hero head"], s["benefit"])
         same(COPY_TS, f"{locale} hero subline", landing["hero subline"], s["whatItIs"])
         same(COPY_TS, f"{locale} share card head", landing["share card head"], s["benefit"])
-        same(COPY_TS, f"{locale} og.sub", landing["og.sub"], s["whatItIs"])
-        subline = f"{s['benefit']} {s['tagline']}"
-        if locale == "de" and _norm(landing["founding subline"] or "") != subline:
-            subline = f"{s['benefit']} {s['tagline'].removesuffix(DE_SUBLINE_MAY_DROP + '.')}."
-        same(COPY_TS, f"{locale} founding subline", landing["founding subline"], subline)
-        same(COPY_TS, f"{locale} founding meta description", landing["founding meta description"], s["tagline"], opens=True)
-        same(COPY_TS, f"{locale} founding first reader", landing["founding first reader"], s["forWhom"])
         title = f"Balance — {s['benefit'].rstrip('.')}"
         for place, found in head_places((root / HEADS[locale]).read_text(encoding="utf-8")).items():
             same(HEADS[locale], place, found, title if "title" in place else s["whatItIs"])
-        founding_head = head_places((root / FOUNDING_HEADS[locale]).read_text(encoding="utf-8"))
-        for place in ("meta description", "og:description", "twitter:description"):
-            same(FOUNDING_HEADS[locale], place, founding_head[place], s["tagline"], opens=True)
 
     en = src["en"]
     readme = readme_places((root / README).read_text(encoding="utf-8"))
@@ -353,8 +307,7 @@ def main(argv: list[str] | None = None) -> int:
     print(
         "  NOT COVERED: the GitHub description (run --github, which public-smoke.yml does), the release\n"
         "  notes of a published tag, the translated help pages and the machine-filled dictionaries; and\n"
-        "  the German landing's hero, founding subline and first reader, which ARE the German source —\n"
-        "  the first reader stands nowhere else, so nothing holds the German for-whom sentence."
+        "  the German landing's hero, which IS the German source. No page says `forWhom` or `tagline`."
     )
     return 0
 

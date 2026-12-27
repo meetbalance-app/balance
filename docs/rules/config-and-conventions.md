@@ -771,7 +771,7 @@ The full gate runs all of the following:
   fresh-box install silently ships a stale installer. Fix: `ln -sf ../../install.sh
   landing/public/install.sh`
 - `python3 scripts/check_install_oneliner.py` — the install one-liner is ONE command: the form
-  the landing shows (the install constant in `landing/src/App.tsx`) is the source, and every doc
+  the landing shows (`COMMAND` in `landing/src/page/Install.tsx`) is the source, and every doc
   line that pipes the public installer into a shell must write it verbatim (the site said `wget`
   while five docs still said `curl`, 2026-09-04)
 - `python3 scripts/scan_secret_patterns.py` — no leaked keys, tokens, or risky log statements
@@ -1388,75 +1388,46 @@ If only touching backend: the backend subset is sufficient. If only touching fro
   `formaction`, meta refresh — resolved as a browser would, so absolute, relative and
   `index.html` forms count) must stay in the page's locale; the one exception is the language
   switcher, which stays in its own page family and declares its target with `hreflang`. A page
-  with no non-switcher internal link, a built page the check does not know, and a missing dist
-  are all red. The source half of the same check (`--src-only`: no literal path in
+  with no `<h1>` (not prerendered), a built page the check does not know, a founding address that
+  does not forward to its language's home page, and a missing dist are all red. The source half of the same check (`--src-only`: no literal path in
   `href`/`action`/`location.*`, no fixed-locale key on the URL maps in `landing/src`) runs in
   every preflight tier (#818). Behind the same build, `scripts/check_landing_untranslated.mjs`
   compares every built NL/DE page with the English one: a text node identical to the English
-  page fails unless that locale's own copy in `landing/src/copy.ts` contains it, it is a figure,
-  a date name the locale spells the same way, or a listed proper noun (merchants, compared
-  tools) — every word a mockup card shows therefore lives in `copy.ts` (`cards`), never in
-  `App.tsx`. Before the build, the same job runs `scripts/check_landing_render.mjs`, which loads
-  the landing's TSX through vite and renders it in Node (#1822): the five stories (`storyList` in
-  `App.tsx`, Internal transfers first, since the calmer page of 11 October 2026) take their side
-  from their place in the row, which it proves by taking each story above the last away in turn, and the English pages and their heads carry
-  no *euro*, no *categorisation*, no *Every dollar has a job*, no decimal comma and no *tick* (a box
-  gets a *checkmark*, #1888 — the English copy is read as well as the render); it holds the
-  designer's answer of 1 October 2026 (#1882) in all three languages — no key for the retired
-  comparison heading in `copy.ts` or `en.json`, no label above the three questions (since 11 October
-  2026 they stand under the board with no heading and open on their first question), the *Bank sync* story naming Enable Banking, SimpleFIN and the import in that
-  order with OFX right after MT940, the import tile *CAMT.053, MT940, OFX, PDF & CSV import*, and no
-  sentence saying budgets are set aside (the copy is read too, since a tile's description renders
-  only while its name is chosen); it also holds
-  the Cloud's prices per currency to `landing/src/prices.ts`, where the monthly figure and the
-  saving are derived from the two prices (28% in € and $, 30% in £, #1797), and each page to its
-  language's currency (#1857): rendered as the prerender renders it, English carries dollars and
-  Dutch and German euros; in each currency of the English switch only the Cloud price column
-  follows and every other amount stays in dollars (#1877), under one English board whatever the
-  currency; the English story cards name no Dutch shop and carry no IBAN but the designer's American
-  shops and account labels, while the Dutch and German cards keep their European ones; the heads'
-  offers match, and an amount a head writes is in the page's currency; until Balance Cloud opens
-  (#2073, the owner's decision of 5 October 2026), no head offers it, the Cloud price column says in
-  a line of its own, across from the install caption, that it is not open and has no date, the two
-  sentences about it speak in the future, and none calls it a pre-order; and the board stand-in in `landing/src/prices.ts` lends the euro board to the English
-  page only while there is no `board-en-usd.webp`. The payment line
-  follows the reader's route, not the currency (#1888, the owner's decision in #1802): through
-  `paymentRoute` in `landing/src/prices.ts`, a country in the EU pays through Stripe (the owner's
-  decision of 25 October 2026 put it in place of Mollie) and any other by card, in any currency;
-  with no country known — and the page knows none — the page's language decides, as it decides the
-  currency. The legal text (`landing/src/legal.ts`, English on every
-  locale and unpublished) keeps the same English words, and every amount in it is one of the price
-  column's own figures (#1859); the terms' bank connection names SimpleFIN Bridge beside Enable
+  page fails unless that locale's own words in `landing/src/copy.ts` or `landing/src/story.ts`
+  contain it, it is a figure, a date name the locale spells the same way, or a listed proper noun —
+  every word the page shows therefore lives in those two files, never in a component. Before the
+  build, the same job runs `scripts/check_landing_render.mjs`, which loads the landing's TSX through
+  vite and renders the home page in Node, in all three languages. The English page, its head and the
+  words behind it carry no *euro*, no *categorisation*, no *Every dollar has a job*, no decimal comma
+  and no *tick* (a box gets a *checkmark*, #1822, #1888). Each page is in its language's currency
+  (#1857), English in dollars, Dutch and German in euros, German with the sign after the figure and a
+  no-break space (#2074), with the switch € / $ / £ on the English page alone, and the heads' offers
+  match. The example month uses the app's own words for its categories and for the lines under the
+  free amount, holds only documented example IBANs, and asks about a person (#2129). Until Balance
+  Cloud opens (#2073, the owner's decision of 5 October 2026), no head offers it, the page says twice
+  that it is not open and has no date, its sentences speak of later, and none calls it a pre-order.
+  Every link leads to a part of the page, a published page of the landing or the repository. The legal text (`landing/src/legal.ts`, English on every
+  locale and unpublished) keeps the same English words, and every amount in it is one of the page's
+  own prices (#1859); the terms' bank connection names SimpleFIN Bridge beside Enable
   Banking, each with its region, and no sentence in it names scenarios (#487,
   `backend/tests/test_legal_names_both_bank_routes.py`, read from the source because the pages are
   built only while their switches are on). The privacy statement covers the public site and the
   waitlist alone until Cloud (the owner's decision of 6 October 2026): no Balance Cloud processing,
   no founding payment, no Mollie, no KvK number, and the build refuses the page while its text
   holds a placeholder (`backend/tests/test_privacy_statement_scope.py`). The worldwide version (#1898), in all three languages: no sentence
-  ties the bank sync to Europe without naming SimpleFIN (the figures under the Bank sync story left
-  the page with it on 11 October 2026), the bank sync tile and the bank line under the
-  prices name both routes, the import tile names OFX, QFX and every PDF reader of
-  `bank_importers.py`, the net worth tile says the chart is in the base currency, and while
-  `receipt_parser.py` reads a date day first only the receipt tile promises no date (it reads the
-  installation's order since #1904, and the tile promises the date again). The story
-  about the year carries the app's own name for Insights in each language (`header.insights`) and no
-  label says Reports, Rapporten or Berichte any more (#1897). The landing says what the app does
-  (#2076), in all three languages: the envelope card's targets are the board's own words
-  (`budgets.target.*`) with its dash where there is none and its bars are the board's, spent of
-  what was in the envelope; the subscriptions card lists the most expensive first with the app's
-  `subscriptions.dateNext`; and the Safe to spend, question, bulk and upcoming tiles promise no
-  buffer, no reason, tags, and this month only. The subscriptions card's next charges are a day and a month as Intl writes them in the page's
-  language, German "9. Okt." where a hand-made day and month read "9 Okt" (#2118). The founding page, its static head
-  included, names no amount and asks for no pledge, and every link on it answers (it takes no
-  payment since its checkout went, #2604), names SimpleFIN wherever it names Enable Banking, and calls
-  Balance neither an app for Europe nor a beta (#1899). Behind the build,
-  `scripts/check_landing_currency.mjs` drives Chromium over the built pages: `/` opens in dollars for
-  every browser language and whatever an earlier visit stored; the switch € / $ / £ at the prices is
-  a radiogroup that moves the prices and nothing else (#1877), stores nothing, and a reload or a language
-  chosen again opens in dollars; the English payment line says *Payment by card.* in every
-  currency; Dutch and German are in euros for an en-US browser; no request
-  leaves the origin; and the price column and the hero amount do not move when the currency
-  changes. Post-deploy smoke:
+  ties the bank sync to Europe without naming SimpleFIN, the bank part and the first question name
+  both routes and the import, with the country count of `core/region.py`, the import tile names OFX
+  and QFX and no page names a bank whose PDF `bank_importers.py` reads, the net worth tile says the
+  chart is in the base currency, and while `receipt_parser.py` reads a date day first only the
+  receipt tile promises no date (it reads the installation's order since #1904, and the tile promises
+  the date again). No label says Reports, Rapporten or Berichte (#1897), and the tiles say what the
+  app does (#2076): Safe to spend, question, bulk and upcoming promise no buffer, no reason, tags,
+  and this month only. Behind the build, `scripts/check_landing_currency.mjs` drives Chromium over
+  the built pages: `/` opens in dollars for every browser language and whatever an earlier visit
+  stored; the switch moves the prices and nothing else (#1877), stores nothing, and a reload or a
+  language chosen again opens in dollars; Dutch and German are in euros for an en-US browser; no
+  request leaves the origin; nothing on the page moves when the currency changes; and from 360 to
+  1920 wide no page is wider than its window and no text is cut off at its edge. Post-deploy smoke:
   loopback `scripts/smoke_check.sh` (gates `apply_update.sh`'s rollback) + public-origin
   `scripts/smoke_public.sh`. The public smoke also reads the commit each served landing page was
   built from — `<meta name="balance-build">`, stamped at build time by

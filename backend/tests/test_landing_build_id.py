@@ -36,7 +36,9 @@ VITE_CONFIG = REPO_ROOT / "landing" / "vite.config.ts"
 ORIGIN = "https://origin.test"
 DEMO = "https://demo.origin.test"
 MARKER = "Probe copy in view-source"
-ROUTES = ("/", "/nl/", "/de/", "/founding/", "/founding/nl/", "/founding/de/")
+ROUTES = ("/", "/nl/", "/de/")
+# The founding page left the site; its addresses forward to the home page of their language.
+FORWARDS = {"/founding/": "/", "/founding/nl/": "/nl/", "/founding/de/": "/de/"}
 
 GIT_ENV = {
     "GIT_AUTHOR_NAME": "Test",
@@ -110,10 +112,12 @@ def _page(canonical: str, served: str | None) -> str:
 
 
 def _smoke(checkout: Path, tmp_path: Path, served: str | None) -> subprocess.CompletedProcess[str]:
-    """Run the copy of the smoke in `checkout` against an origin whose six pages say `served`."""
+    """Run the copy of the smoke in `checkout` against an origin whose three pages say `served`."""
     site: dict[str, list[object]] = {
         f"GET {ORIGIN}{route}": [200, "text/html", _page(route, served)] for route in ROUTES
     }
+    for route, home in FORWARDS.items():
+        site[f"GET {ORIGIN}{route}"] = [200, "text/html", f'<meta http-equiv="refresh" content="0; url={home}" />']
     site[f"POST {ORIGIN}/api/v1/founding/survey"] = [422, "application/json", '{"detail": []}']
     site[f"POST {ORIGIN}/api/v1/waitlist/signups"] = [422, "application/json", '{"detail": []}']
     site[f"GET {ORIGIN}/api/v1/accounts"] = [200, "text/html", _page("/", served)]
@@ -137,7 +141,7 @@ def _smoke(checkout: Path, tmp_path: Path, served: str | None) -> subprocess.Com
         "BALANCE_PUBLIC_SMOKE_URL": ORIGIN,
         "BALANCE_DEMO_URL": DEMO,
         # The hero copy the smoke otherwise reads from landing/src/copy.ts.
-        **{f"MARKER_{page}_{loc}": MARKER for page in ("HOME", "FND") for loc in ("EN", "NL", "DE")},
+        **{f"MARKER_HOME_{loc}": MARKER for loc in ("EN", "NL", "DE")},
         # No checkout above tmp_path may be found: a copy outside a repository must find none,
         # wherever the temporary directory sits.
         "GIT_CEILING_DIRECTORIES": str(tmp_path),
@@ -254,7 +258,7 @@ def test_a_page_built_from_head_is_the_current_landing(tmp_path: Path) -> None:
     repo, built = _repo_with_the_smoke(tmp_path)
     result = _smoke(repo, tmp_path, built)
     assert result.returncode == 0, result.stdout
-    assert result.stdout.count(f"built from {built[:12]}, landing/ unchanged at HEAD") == 6
+    assert result.stdout.count(f"built from {built[:12]}, landing/ unchanged at HEAD") == len(ROUTES)
 
 
 def test_a_merge_that_leaves_the_landing_alone_does_not_make_the_box_stale(tmp_path: Path) -> None:
@@ -262,7 +266,7 @@ def test_a_merge_that_leaves_the_landing_alone_does_not_make_the_box_stale(tmp_p
     _commit(repo, "backend/app/notes.py", "CHANGED = True\n")
     result = _smoke(repo, tmp_path, built)
     assert result.returncode == 0, result.stdout
-    assert result.stdout.count(f"built from {built[:12]}, landing/ unchanged at HEAD") == 6
+    assert result.stdout.count(f"built from {built[:12]}, landing/ unchanged at HEAD") == len(ROUTES)
 
 
 def test_a_landing_change_since_the_served_build_is_red(tmp_path: Path) -> None:
@@ -270,7 +274,7 @@ def test_a_landing_change_since_the_served_build_is_red(tmp_path: Path) -> None:
     _commit(repo, "landing/src/copy.ts", "export const hero = 'new';\n")
     result = _smoke(repo, tmp_path, built)
     assert result.returncode == 1, result.stdout
-    assert result.stdout.count(f"built from {built[:12]}, and landing/ differs at HEAD") == 6
+    assert result.stdout.count(f"built from {built[:12]}, and landing/ differs at HEAD") == len(ROUTES)
 
 
 def test_a_page_without_a_build_id_is_red(tmp_path: Path) -> None:
@@ -278,14 +282,14 @@ def test_a_page_without_a_build_id_is_red(tmp_path: Path) -> None:
     repo, _ = _repo_with_the_smoke(tmp_path)
     result = _smoke(repo, tmp_path, None)
     assert result.returncode == 1, result.stdout
-    assert result.stdout.count("the page carries no build id") == 6
+    assert result.stdout.count("the page carries no build id") == len(ROUTES)
 
 
 def test_a_commit_the_checkout_does_not_hold_is_red(tmp_path: Path) -> None:
     repo, _ = _repo_with_the_smoke(tmp_path)
     result = _smoke(repo, tmp_path, "f" * 40)
     assert result.returncode == 1, result.stdout
-    assert result.stdout.count("which this checkout does not hold") == 6
+    assert result.stdout.count("which this checkout does not hold") == len(ROUTES)
 
 
 def test_without_a_checkout_the_build_check_says_it_measured_nothing(tmp_path: Path) -> None:

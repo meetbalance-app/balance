@@ -133,7 +133,7 @@ export const CLAIMS = [
       "      plain database file (backend/app/main.py, VACUUM INTO). Say 'your backup download'.",
   },
   {
-    // #1747 — the Dutch founding page said "je geheimen en de back-up die je downloadt zijn
+    // #1747 — the Dutch founding page (gone since) said "je geheimen en de back-up die je downloadt zijn
     // versleuteld opgeslagen" while the English and German named the three things that are.
     // "Your secrets" and an encryption word in one sentence, either order, is the shape of it.
     re: /\b(your secrets|je geheimen|jouw geheimen|deine Geheimnisse)\b[^.!?]{0,80}\b(encrypted|versleuteld|verschl(ü|ue)sselt)\b|\b(encrypts?|encrypted|versleutelt|versleuteld|verschl(ü|ue)sselt)\b[^.!?]{0,20}\b(your secrets|je geheimen|jouw geheimen|deine Geheimnisse)\b/i,
@@ -290,8 +290,7 @@ export function securityContactFindings({ config, securityMd, securityTxt }) {
 
 /**
  * A PAGE'S HEAD NAMES THE REPOSITORY ONLY WHILE IT ANSWERS (#2874). The JSON-LD in each page's head
- * (`sameAs`, `softwareLicense`) linked the repository on GitHub, a 404 while it is private; the
- * links in the page follow `REPO_PUBLIC` already (components/Shared.tsx). Off: no page's `<head>`,
+ * (`sameAs`, `softwareLicense`) linked the repository on GitHub, a 404 while it is private. Off: no page's `<head>`,
  * source or built, names a github.com address. On: nothing is held, and the day of the flip puts
  * the repository back by hand, as it does for security.txt. A switch this cannot read is a finding.
  * Takes the texts: `{ config, pages: { path: html } }`.
@@ -332,9 +331,9 @@ const readIfThere = (file) => (existsSync(file) ? readFileSync(file, "utf8") : n
 
 function main() {
   /* Source keeps ts/tsx/html; the built tree adds the JS bundles. The tracked HTML lives beside
-     src in `landing/`, `landing/nl/`, `landing/de/` and `landing/founding/**` — each carrying its
+     src in `landing/`, `landing/nl/`, `landing/de/` and the legal pages' folders — each carrying its
      own JSON-LD copy — so the whole landing tree is walked for `.html` with dist and public
-     excluded. Until #1108 only the root `index.html` was read here: five of the six JSON-LD files
+     excluded. Until #1108 only the root `index.html` was read here: all but one of the JSON-LD files
      reached this gate through `dist` alone, which a fresh checkout does not have. */
   const sourceFiles = [
     ...landingFiles(SRC, /\.(ts|tsx|html)$/),

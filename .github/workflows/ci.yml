@@ -1379,8 +1379,8 @@ jobs:
           cd frontend
           npm run knip:landing
 
-      # The pages rendered in Node from the source (#1822): the five stories take their side from
-      # their place, and the English pages carry no euro, no -isation and no decimal comma.
+      # The pages rendered in Node from the source (#1822): each page in its own currency, every
+      # link on it answers, and the English carries no euro, no -isation and no decimal comma.
       - name: The landing renders what the designer's acceptance says
         run: node scripts/check_landing_render.mjs
 
@@ -1442,13 +1442,14 @@ jobs:
         # scripts/smoke_public.sh tells a box serving an older landing from a current one by the
         # commit in each served page's <meta name="balance-build"> (#1282). A build that stopped
         # stamping would read as stale on every box, so the stamp is held here, on this build,
-        # before the legal-switch build below rewrites dist.
+        # before the legal-switch build below rewrites dist. The three founding addresses are not
+        # built pages: they are files that forward to the home page.
         run: |
           want="$(git rev-parse HEAD)"
           stamp='<meta name="balance-build" content="'"$want"'"'
-          pages="$(find landing/dist -name index.html | wc -l)"
-          missing="$(grep -rLF --include=index.html "$stamp" landing/dist || true)"
-          if [ "$pages" -lt 6 ] || [ -n "$missing" ]; then
+          pages="$(find landing/dist -name index.html -not -path "*/founding/*" | wc -l)"
+          missing="$(grep -rLF --include=index.html --exclude-dir=founding "$stamp" landing/dist || true)"
+          if [ "$pages" -lt 3 ] || [ -n "$missing" ]; then
             echo "::error::$pages built page(s); these do not carry the build id $want:"
             printf '%s\n' "$missing"
             exit 1
@@ -1462,17 +1463,15 @@ jobs:
 
       - name: No English left on a translated page
         # A built NL/DE page must not show a text node identical to the English page unless that
-        # locale's own copy wrote it — the mockup cards carried ten English labels for a month.
+        # locale's own copy wrote it — the cards of an earlier page carried ten English labels for a month.
         run: node scripts/check_landing_untranslated.mjs
 
       - name: Each page in its language's currency (built pages, in Chromium)
         # #1857: / in USD for every browser language; #1877: the switch moves the prices and nothing
-        # else (the hero, the cards and the board stay in USD) and keeps nothing, a reload opens in
-        # USD again, Dutch and German in EUR, no request leaves the origin, and the price column holds
-        # still through the switch; at 820×600, 890×626 and 951×620 (a foldable held sideways) the hero keeps
-        # its two columns and the body has the page's colour. It measures layout
-        # against itself across the three currencies and takes no screenshot, so the fonts this job
-        # skips cannot reach its verdict.
+        # else and keeps nothing, a reload opens in USD again, Dutch and German in EUR, no request
+        # leaves the origin, nothing moves through the switch, and no page is wider than its window.
+        # It measures layout against itself and takes no screenshot, so the fonts this job skips
+        # cannot reach its verdict.
         run: PORT=$(( 41749 + ${BALANCE_CI_SLOT:-0} * 100 )) node scripts/check_landing_currency.mjs
 
       - name: The legal pages follow their switches (built pages)
