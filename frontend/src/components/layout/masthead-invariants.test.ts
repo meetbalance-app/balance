@@ -119,6 +119,11 @@ describe("the mark sits on the column's own line", () => {
     ).toContain(wanted);
   });
 
+  it("draws the counterweight in the brand dot's tan, and the big circle in the text colour", () => {
+    expect(mark).toMatch(/<g className="stroke-brand-dot">\s*<circle cx="30" cy="23" r="11.5" \/>/);
+    expect(mark).toMatch(/stroke="currentColor"/);
+  });
+
   it("compensates for nothing, because there is nothing left to compensate for", () => {
     /* THE INVERSE OF THE OLD ASSERTION, and it is the half that can rot. A tight box makes every
        lockup flush by construction; a margin re-added on top of it would push the ink OFF the
