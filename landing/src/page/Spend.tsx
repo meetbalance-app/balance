@@ -47,7 +47,7 @@ export function Spend({ u, s, money, label }: { u: UntangleCopy; s: Story; money
           <span className="hidden-words">{money.whole(left)}. </span>
           {pick < 0 ? label : left < 0
             ? fill(t.over, { amount: money.whole(Math.abs(Math.round(left))) })
-            : fill(t.perDay, { amount: money.whole(Math.floor(left / (money.days - TODAY))), date: money.date(money.days) }).replace('..', '.')}
+            : fill(t.perDay, { amount: money.whole(Math.floor(left / (money.days - TODAY))), date: money.date(money.days) }).replace(/\.{2}/g, '.')}
         </p>
         <div className="number-foot">
           <Head a={t.head} b={t.italic} />

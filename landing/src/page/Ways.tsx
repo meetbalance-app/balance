@@ -86,7 +86,7 @@ export function Self({ s, t }: { s: Story; t: Copy }) {
 
 /** The version we will run for you: the cloud, and who carries what. */
 export function Cloud({ s, t, money, label }: { s: Story; t: Copy; money: Money; label: string }) {
-  const perDay = fill(s.number.perDay, { amount: money.whole(Math.floor(FREE / (money.days - TODAY))), date: money.date(money.days) }).replace('..', '.');
+  const perDay = fill(s.number.perDay, { amount: money.whole(Math.floor(FREE / (money.days - TODAY))), date: money.date(money.days) }).replace(/\.{2}/g, '.');
   return (
     <>
       <section className="act act-cloud" id="cloud" data-scene="cloud">
