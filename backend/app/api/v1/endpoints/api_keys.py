@@ -48,14 +48,10 @@ async def create_key(
     The plaintext key is returned only in this response; afterwards only the
     prefix is retained. A duplicate name yields a 409 conflict.
     """
-    # A KEY SIGNS IN ON ITS OWN (#1584, the owner's decision of 26 September 2026): no password and
-    # no code, for as long as it exists. So a key is made in a signed-in session only, behind the
-    # step-up a new passkey asks for (#1353): braked by the login's rate limit, the code accepted
-    # once, a refusal audited. The machine API_TOKEN cannot answer a step-up, so it makes no key,
-    # before setup or after; neither does a named key. 403 where the passkey answers 401: this
-    # route is called through the frontend's own request layer, which reads a 401 as an ended
-    # session and shows the sign-in screen. Before setup there is no account to ask, and only
-    # development and the demo leave the API open then.
+    # A key signs in on its own, with no password and no code (#1584), so it is made in a signed-in
+    # session only, behind the step-up a new passkey asks for (#1353). The machine API_TOKEN cannot
+    # answer a step-up, so it makes no key; neither does a named key. 403 where the passkey answers
+    # 401: the frontend's request layer reads a 401 as an ended session.
     machine = _machine_token_ok(request)
     # The session is read before the user: its idle-window touch commits, and a touch it has to
     # roll back would expire a user loaded first.

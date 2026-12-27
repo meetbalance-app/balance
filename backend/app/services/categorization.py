@@ -530,12 +530,9 @@ async def _collect_deterministic_evidence(
         # anyone it does not know.
         elif dictionary_category == CAT_LOANS and tx.amount is not None and tx.amount > 0:
             dictionary_category = _CAT_INCOME_OTHER
-        # Rule 3, the half the word does not carry: the mortgage lender's payment IN is the
-        # bouwdepot being paid out, and its line says only "SEPA Overboeking" (production sample,
-        # 22 September 2026: eight rows). A TREE WITHOUT BOUWDEPOT KEEPS WONEN (the owner, same
-        # day): the money did come from the mortgage, and the reader's own answer for a leaf he
-        # does not have yet is the parent, not the income bucket the fallback would reach for. A
-        # fallback is asked, never filed in silence (#1984): Wonen is the question's answer.
+        # Rule 3, the half the word does not carry: the mortgage lender's payment IN is the bouwdepot
+        # being paid out, though its line says only "SEPA Overboeking". A tree without Bouwdepot keeps
+        # Wonen, the parent, not the income bucket. A fallback is asked, never filed in silence (#1984).
         elif (dictionary_category == CAT_HOUSING and tx.amount is not None and tx.amount > 0
               and is_mortgage_lender(tx.counterparty_name)):
             if _category_absent(CAT_BOUWDEPOT, known_ids, tx.category_id):
@@ -1055,13 +1052,10 @@ async def apply_categorization(
         chosen_source = chosen.source
         chosen_confidence = chosen.confidence
 
-        # THE AUTOMATIC PART (#1310). The answer is always computed and recorded in the decision row
-        # below; it is FILED unless the pair that decided it measured under 98 % right (a bank code
-        # never measured counts as none, #1914) or a certain model answer names something else
-        # (`automatic_filing.py`). Otherwise the row waits in Uncategorized, the answer stays in its
-        # decision row, and the question screen offers it as the proposal.
-        # The row then carries no source at all: nothing automatic was applied to it, so neither the
-        # source badge nor the places calibration may read it as the dictionary's filing.
+        # The automatic part (#1310): the answer is always recorded in the decision row below, but FILED
+        # only where the pair that decided it measured at least 98 % right and no certain model answer
+        # names something else (`automatic_filing.py`). Otherwise the row waits in Uncategorized without
+        # a source, and the question screen offers the answer as the proposal.
         held = None
         if new_cat is not None and new_cat != _CAT_UNCATEGORIZED and chosen_stage != STAGE_INTERNAL_TRANSFER:
             key = question_key(tx.counterparty_iban, tx.counterparty_name, tx.description) if model_answers else None

@@ -162,18 +162,13 @@ async def _category_list(db: AsyncSession) -> tuple[str, frozenset[str]]:
     return "\n".join(lines), frozenset(cid for cid, _name, _parent in offered)
 
 
-# WHAT THE PROMISE NAMES, TAKEN OUT OF THE TEXT ITSELF (#1468). The fields that hold an amount, a
-# date or an account number never leave; but a bank writes the same things into the description as
-# free text ("Termijn NL02RABO… huur", "Aankoop 05-05-2026 14:32"), and `strip_payment_metadata`
-# only knows the boilerplate around a name. So every IBAN, masked card number, date, time, amount
-# and run of five or more digits (a payment reference, a customer number) goes before a line is
-# counted, also written tight: "EUR12.50", "12.50EUR", "1.250", "05mei2026", "13h45" (#1723). A
-# lower-case IBAN loses its digits to the last rule. What stays in the counterparty's name: a bare
-# whole number of up to four digits, because nothing tells it from a store number ("Albert Heijn
-# 1234"), which is what the model needs to name the shop. A description line keeps no number
-# (#1723): there "Huur mei 750" is an amount, and the words say what was paid for without it; only
-# digits with a letter directly behind them stay ("2e termijn"), a word rather than an amount. Every
-# quantifier has a ceiling, for the reason `merchant_lookup` gives.
+# What the promise names, taken out of the text itself (#1468): banks write amounts, dates and account
+# numbers into the description too. So every IBAN, masked card number, date, time, amount and run of
+# five or more digits goes before a line is counted, also written tight: "EUR12.50", "05mei2026",
+# "13h45" (#1723). A counterparty's name keeps a bare number of up to four digits, since it may be a
+# store number ("Albert Heijn 1234"). A description line keeps no number, because "Huur mei 750" is an
+# amount; only digits with a letter directly behind them stay ("2e termijn"). Every quantifier has a
+# ceiling, for the reason `merchant_lookup` gives.
 _IBAN: Final = re.compile(r"\b[A-Z]{2}\d{2}(?:[A-Z0-9]{11,30}|(?: [A-Z0-9]{4}){2,7}(?: [A-Z0-9]{1,3})?)\b")
 # A masked card number with the digits it still shows: "****1234", "XXXX XXXX XXXX 1234", "5412 **** 1234".
 _CARD: Final = re.compile(r"(?<![A-Za-z0-9])(?:\d{4,6}[ -]?)?(?:[*xX•]{2,12}[ -]?){1,4}\d{2,4}(?!\d)")
