@@ -668,21 +668,13 @@ async def dispatch_due_report_subscriptions(
             )
     rows = [subscription for subscription in rows if subscription.template_id]
 
-    # THE DATA EDGE, measured once for the pass. `is_subscription_due` reads it as `data_through`
-    # and without it takes its "cannot tell" branch, which sends — so her three days (section 24)
-    # would never hold anything back. An empty ledger gives `None`, which the rule already reads
-    # as "cannot tell". ONLY WHAT THE BANK BOOKED, NOT PAST TODAY (#2825, TIME-9): a bank lists a
-    # standing order or a hold ahead of its day, often on the due day itself (rent on the 1st), and
-    # that one row read as a ledger complete through the period, so the wait never ran. The rule
-    # the sync's own window reads (`same_booking.latest_booked`): a pending, refused or scheduled
-    # row says nothing about what the bank has delivered, nor does a row typed by hand or imported.
-    # EACH BANK'S OWN EDGE, AND THE SLOWEST DECIDES: one maximum over every account let a quick
-    # bank's last day end the wait for a slow one whose last days were still on their way. Every
-    # linked account the totals count (`counts_in_totals`: not closed, not hidden, not left out)
-    # gives its newest booked day; one with none yet says nothing about a bank being late. An
-    # account that booked nothing since the period began is quiet, not late, so it holds nothing
-    # back either (a dormant savings account would otherwise hold every send its three days);
-    # with every account quiet, the newest of them is the edge, as one edge was before.
+    # The data edge, measured once for the pass; `is_subscription_due` reads it as `data_through`, and
+    # None as "cannot tell". Only what the bank BOOKED, not past today (#2825): a standing order listed
+    # ahead of its day would read as a ledger complete through the period (`same_booking.latest_booked`).
+    # Each bank's own edge, and the slowest decides, or a quick bank would end the wait for a slow one.
+    # Every linked account the totals count gives its newest booked day. One with none yet says nothing,
+    # and one that booked nothing since the period began is quiet, not late, so neither holds a send
+    # back; with every account quiet, the newest of them is the edge.
     from app.services.same_booking import latest_booked
 
     linked = (

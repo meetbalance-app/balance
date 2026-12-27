@@ -1116,12 +1116,6 @@ def _by_day_of_month(members: list[_TxRow]) -> _DayReading:
 _LEVEL_SPREAD = Fraction(6, 5)
 
 
-def _by_price_level(members: list[_TxRow]) -> list[list[_TxRow]] | None:
-    """`_price_levels`' plans, or None."""
-    found = _price_levels(members)
-    return None if found is None else found[0]
-
-
 def _price_levels(members: list[_TxRow]) -> tuple[list[list[_TxRow]], frozenset[int]] | None:
     """A counterparty's debits as two or more plans side by side, each at a price and on a step of its
     own (#3060): 67.48 and 15.00 every four weeks to one IBAN walk over the month together, so their days
@@ -1263,14 +1257,14 @@ def _price_levels(members: list[_TxRow]) -> tuple[list[list[_TxRow]], frozenset[
     return plans, ran
 
 
-def _a_last_payment_in_doubt(plans: list[list[_TxRow]], steps: list[float]) -> bool:
+def _a_last_payment_in_doubt(plans: list[list[_TxRow]], steps_days: list[float]) -> bool:
     """Whether a plan's last payment may be a one-off rather than the plan's (review of #3071): off the plan's
     step (69.22 eleven days after a 62.02 plan's payment, in its price level), or a price the plan paid only
     then (a rise: 107.90 on a 66.53 plan's step, 149.97 on a 138.09 plan's; a fall: 33.28 after 34.61, set
     aside at 34.61 as a fall paid once is). Read as the plan's, its price was set aside on a step the plan
     does not take, or at a price it does not ask. Where the plans were not read before #3071 the bookings do
     not say which, and the days' reading stands, as before."""
-    for plan, step in zip(plans, steps, strict=True):
+    for plan, step in zip(plans, steps_days, strict=True):
         last, before = plan[-1], plan[-2]
         if abs((last.booking_date - before.booking_date).days - step) > _DAYS_APART:
             return True
@@ -1282,7 +1276,7 @@ def _a_last_payment_in_doubt(plans: list[list[_TxRow]], steps: list[float]) -> b
 def _new_prices_off_the_step(
     members: list[_TxRow], plans: list[list[_TxRow]]
 ) -> tuple[tuple[int, list[_TxRow]], ...] | None:
-    """Plans of `_by_price_level` whose new price started off the plan's step (#3071): each such plan's index
+    """Plans of `_price_levels` whose new price started off the plan's step (#3071): each such plan's index
     and its payments at that price. A 67.48 plan rose to 82.00, paid ten days after its last 67.48 and again a
     step on: no 82.00 lands on the plan's step, so none joined it, and once the 67.48 had missed its step
     the payee's 82.00 was set aside nowhere. The new price is a run of at least three debits in no plan, a
@@ -1343,12 +1337,12 @@ def _new_prices_off_the_step(
     return tuple(runs)
 
 
-def _on_the_plans_days(run: list[_TxRow], n: int, plans: list[list[_TxRow]], steps: list[float]) -> bool:
+def _on_the_plans_days(run: list[_TxRow], n: int, plans: list[list[_TxRow]], steps_days: list[float]) -> bool:
     """Whether a new price's run keeps plan ``n``'s days (round 3 of #3071): on a calendar cadence each payment is
     paid near the plan's usual day of the month (`_usual_day`, within ``_DAYS_APART``); every four weeks each gap
     of the run is nearer 28 days than the calendar month it spans, and no plan on a calendar cadence that may
     still pay the run is beside it. Other steps keep no day to hold."""
-    plan, step = plans[n], steps[n]
+    plan, step = plans[n], steps_days[n]
     if round(step) == _FOUR_WEEKS_DAYS:
         # A run a month apart is a monthly plan's, whatever moved its day (a weekend, 1 May, a day's drift), and
         # 28 days across February fits both (reviews of rounds 3 and 4 of #3071). Beside a monthly plan that may
@@ -1362,10 +1356,10 @@ def _on_the_plans_days(run: list[_TxRow], n: int, plans: list[list[_TxRow]], ste
             before = [tx.booking_date for tx in plans[k] if tx.booking_date < first]
             return (
                 k != n
-                and round(steps[k]) != _FOUR_WEEKS_DAYS
-                and _classify_cadence(steps[k]) in _CADENCE_MONTHS
+                and round(steps_days[k]) != _FOUR_WEEKS_DAYS
+                and _classify_cadence(steps_days[k]) in _CADENCE_MONTHS
                 and bool(before)
-                and (first - max(before)).days <= 2 * steps[k] + _DAYS_APART
+                and (first - max(before)).days <= 2 * steps_days[k] + _DAYS_APART
             )
 
         return not any(calendar_rival(k) for k in range(len(plans))) and all(
@@ -1380,7 +1374,7 @@ def _on_the_plans_days(run: list[_TxRow], n: int, plans: list[list[_TxRow]], ste
 
 
 def _nearest_in_price(
-    price: Fraction, n: int, plans: list[list[_TxRow]], steps: list[float], tx: _TxRow, *, tie: bool
+    price: Fraction, n: int, plans: list[list[_TxRow]], steps_days: list[float], tx: _TxRow, *, tie: bool
 ) -> bool:
     """Whether plan ``n``'s lowest price is nearer ``price``, by ratio, than that of every other plan that may
     still pay ``tx`` (with ``tie``, at least as near): one paid before it that has not missed a whole step by
@@ -1392,20 +1386,20 @@ def _nearest_in_price(
     def apart(low: Fraction) -> Fraction:
         return max(price / low, low / price)
 
-    def pays(plan: list[_TxRow], step: float) -> bool:
+    def pays(plan: list[_TxRow], step_days: float) -> bool:
         before = [p.booking_date for p in plan if p.booking_date < tx.booking_date]
-        return bool(before) and (tx.booking_date - max(before)).days <= 2 * step + _DAYS_APART
+        return bool(before) and (tx.booking_date - max(before)).days <= 2 * step_days + _DAYS_APART
 
     return all(
         apart(low) > apart(lows[n]) or (tie and apart(low) == apart(lows[n]))
-        for k, (plan, step, low) in enumerate(zip(plans, steps, lows, strict=True))
+        for k, (plan, step, low) in enumerate(zip(plans, steps_days, lows, strict=True))
         if k != n and pays(plan, step)
     )
 
 
 def _read_bills(members: list[_TxRow]) -> _DayReading:
     """`_by_day_of_month`'s reading, or the bills by rank in the month with it ``beside`` them (#2664).
-    Where neither tells bills apart, plans side by side at prices of their own (`_by_price_level`, #3060)."""
+    Where neither tells bills apart, plans side by side at prices of their own (`_price_levels`, #3060)."""
     reading = _by_day_of_month(members)
     bills = _by_rank_in_month(members)
     # Not where the days kept one bill to its day (`days_decide`, #2656): that whole is waived through the

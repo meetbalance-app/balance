@@ -45,12 +45,9 @@ SPEC_VERSION = "financial_health.v2"
 
 _COMPONENT_MAX = 25.0
 
-#: How many of the four parts have to carry a real measurement before a score may be published.
-#: Every unavailable part hands its 25 points to the survivors, so with two missing a fresh
-#: install whose parts are full for want of anything to fall short of reads as an A
-#: (`tests/test_financial_health_early_days.py`). Three, measured: on day three budget and the
-#: net-worth sign are still available and would rescale to a B; three is the first floor at which
-#: day one has no grade. The cost: a reader without savings goals or budgets sees the em-dash.
+#: How many of the four parts need a real measurement before a score is published: an unavailable
+#: part hands its 25 points to the survivors, so a fresh install would read as an A
+#: (`tests/test_financial_health_early_days.py`). Three is the first floor without a day-one grade.
 MIN_AVAILABLE_COMPONENTS = 3
 
 

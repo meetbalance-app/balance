@@ -553,17 +553,10 @@ async def detect_insights(
     return ranked[:limit]
 
 
-#: Insight kinds whose ``detail`` names a counterparty, a single charge's amount or its date.
-#:
-#: These are withheld from the copilot whenever ``ASSISTANT_SHARE_TRANSACTIONS`` is off. The
-#: switch promises the reader that "individual transactions are NOT sent", and
-#: "A new recurring charge started on 2026-03-14: <merchant>, about EUR 13.99/month" IS an
-#: individual transaction however it is phrased — the counterparty, the amount to the cent and
-#: the date are exactly the three facts the switch names (#469).
-#:
-#: Anything NOT listed here is treated as safe, so a new kind must be classified deliberately —
-#: ``test_every_insight_kind_is_classified`` fails on an unclassified one rather than letting it
-#: through.
+#: Insight kinds whose ``detail`` names a counterparty, a single charge's amount or its date. They
+#: are withheld from the copilot while ``ASSISTANT_SHARE_TRANSACTIONS`` is off, because that switch
+#: promises that individual transactions are NOT sent (#469). A new kind must be classified:
+#: ``test_every_insight_kind_is_classified`` fails on one that is not.
 TRANSACTION_LEVEL_KINDS: frozenset[str] = frozenset({
     "price_creep",
     "new_recurring",
@@ -599,19 +592,14 @@ def summarize_for_brief(insights: list[Insight], *, top: int = 2) -> str:
     return "noteworthy — " + " | ".join(i.detail for i in insights[:top])
 
 
-# Pure functions over monthly series (the designer's brief, §3 and §5), so every rule is one unit
-# test away. A SERIES maps "YYYY-MM" to `Money` in the installation's base (#1849, ADR-0045) and
-# carries EVERY month of the ledger's history window, a month without spending as zero and a month
-# a missing rate withheld as None; a month ABSENT from it lies before the ledger began (for the
-# running month, series counted up to the same day of the month, #1568, under the same rules).
-# That is the line between "spent nothing", which counts toward a normal, and "was not measured",
-# which must not — and only the caller, which knows where the ledger starts, can draw it.
+# Pure functions over monthly series. A series maps "YYYY-MM" to `Money` in the installation's base
+# and carries every month of the history window: zero for a month without spending, None for one a
+# missing rate withheld. A month ABSENT from it lies before the ledger began. "Spent nothing" counts
+# toward a normal and "was not measured" must not.
 #
-# EXACT (#1849). A normal is a mean, so it is the one figure here that is divided: the sum of its
-# months divided once and rounded once, a half away from zero (`money.divide`). A difference from
-# it is in whole minor units of the base. A RATIO is taken against the exact mean (`mean_of`, a
-# fraction of minor units), never against the rounded normal. A percentage stays a float
-# (ADR-0045, decision 7). A withheld month makes its normal and its band None.
+# EXACT (#1849). A normal is the sum of its months divided once and rounded once, a half away from
+# zero (`money.divide`). A ratio is taken against the exact mean (`mean_of`), never the rounded
+# normal. A percentage stays a float (ADR-0045, decision 7). A withheld month makes both None.
 
 #: The normal looks back this many calendar months, and needs at least this many of them (§3).
 NORMAL_WINDOW_MONTHS = 12

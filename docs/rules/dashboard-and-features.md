@@ -2886,7 +2886,7 @@
   the same number of them, and read whole their prices failed the amount check, so neither bill was
   found and nothing was set aside. Where the days and the ranks tell nothing apart, the days did not
   keep the whole to its day (`days_decide`, which waives it through the amount check), and the whole's
-  prices spread past the amount check, `_by_price_level` reads the debits by price: levels within a
+  prices spread past the amount check, `_price_levels` reads the debits by price: levels within a
   fifth of their lowest, each of at least three debits on a calendar cadence a plan, any other debit
   a plan's new price where each is higher and lands on its next step, else one-offs beside them
   (where the plans are read only since #3071, a debit on a plan's step joins it only where that plan's

@@ -32,7 +32,7 @@ from app.services import alerts as alerts_service
 from app.services import recurring_expenses
 from app.services.recurring_expenses import (
     RecurringExpenseGroup,
-    _by_price_level,
+    _price_levels,
     _TxRow,
     bills_set_aside,
 )
@@ -48,6 +48,12 @@ from tests.test_engine import _account, _txn
 from tests.test_loan_extra_repayment_keeps_the_instalment import _at
 
 pytestmark = pytest.mark.asyncio
+
+
+def _by_price_level(members: list[_TxRow]) -> list[list[_TxRow]] | None:
+    """`_price_levels`' plans, or None."""
+    found = _price_levels(members)
+    return None if found is None else found[0]
 
 
 def _rows(history: list[tuple[date, str]]) -> list[_TxRow]:

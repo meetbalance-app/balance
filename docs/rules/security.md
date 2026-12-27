@@ -1036,7 +1036,8 @@ the data levels and the list of log destinations.
   `backend/data/logs/balance.jsonl` (5 MB × 3, set in `configure_logging`; skipped under
   pytest). Every record passes the `SensitiveDataFilter` (`core/redaction.py`: emails, IBANs
   (one glued to an underscore too), bearer tokens, credentials as key/value pairs or URL query
-  parameters (`apikey=`, `access_token=`, `client_secret=`, `password=`), SQLAlchemy's
+  parameters (`apikey=`, `access_token=`, `client_secret=`, `password=`), a session's id but its
+  first eight characters (in a sentence, a key/value pair or a `/sessions/<id>` path), SQLAlchemy's
   `[parameters: (…)]`, name/amount fields — prefix-tolerant (`new_balance=`, `rolled_over=`,
   `breakdown=`) and in JSON, Python-repr, `key=value` or `key value` form (`amount -45.00`) —,
   an amount beside a currency code, sign or abbreviation, before or after it (`EUR 12.50`,

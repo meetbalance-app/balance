@@ -125,12 +125,8 @@ async def archive_report_pdf(
         id=f"rpt_arc_{uuid.uuid4().hex[:16]}",
         user_id=user_id,
         filename=final_filename,
-        # Beside the slug, not instead of it: the two want opposite things. The filename has to
-        # stay safe on every filesystem and inside a Content-Disposition header; the label has to
-        # stay verbatim.
-        # THE REPORT'S NAME WHEN THE CALLER KNOWS IT; the file name otherwise. The register (her
-        # section 16) lists reports by name with the window in its own column, so a row filed
-        # under "Balance - Household cashflow - 2026-09-01-2026-09-12" says everything twice.
+        # Beside the slug: the file name stays safe on every filesystem, the label stays verbatim. The
+        # report's own name when the caller knows it, since the register shows the window in its own column.
         title=(title or requested_file_name or "").strip()[:255] or None,
         storage_path=str(absolute_path),
         period_from=period_from,

@@ -48,6 +48,12 @@ _SECRET_KV_RE = re.compile(
 # that, or by another engine. All of it goes, up to the "(Background on this error …)" link that
 # follows it, or to the end of the text.
 _SQL_PARAMS_RE = re.compile(r"\[parameters: .*?(?:\](?= \(Background on this error)|$)")
+# A session's id, in a sentence or in a provider's path (``/sessions/<id>``): its first eight characters
+# stay, enough to follow one session through the log and not enough to name it to the provider.
+_SESSION_ID_RE = re.compile(
+    r"(?i)(?P<lead>session(?:s/|[ _]?id)?['\"]?[\s:=]{0,3}['\"]?)"
+    r"(?P<head>[0-9a-f]{8})(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\b"
+)
 # Any JSON/KV field whose key ends in ``name`` (name, full_name, owner_name,
 # counterparty_name, creditor_name, creditorName, firstName, …). ``[A-Za-z_]*`` lets the
 # key carry an underscore- or camelCase prefix, which the old fixed list + ``\b`` anchor
@@ -150,7 +156,7 @@ def redact_sensitive_text(raw: str, *, max_length: int | None = None) -> str:
     """Redact sensitive values from free-text log payloads.
 
     Redacts emails, IBAN-like values, bearer tokens, credentials in key/value pairs and
-    URL query parameters, SQL bound parameters, Luhn-valid payment-card numbers, E.164
+    URL query parameters, all but the start of a session's id, SQL bound parameters, Luhn-valid payment-card numbers, E.164
     phone numbers, and values for known name fields (``name``, ``counterparty_name``,
     ``full_name``) and money fields, in JSON, Python-repr and ``key=value`` form, and an
     amount beside a currency code or sign.
@@ -175,6 +181,7 @@ def redact_sensitive_text(raw: str, *, max_length: int | None = None) -> str:
         ),
         text,
     )
+    text = _SESSION_ID_RE.sub(r"\g<lead>\g<head>…", text)
     text = _EMAIL_RE.sub(REDACTION_TOKENS["email"], text)
     text = _IBAN_RE.sub(REDACTION_TOKENS["iban"], text)
     text = _PHONE_RE.sub(REDACTION_TOKENS["phone"], text)

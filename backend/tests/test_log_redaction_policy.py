@@ -248,3 +248,28 @@ def test_a_long_run_of_letters_is_read_in_linear_time(text: str) -> None:
 )
 def test_the_bounded_patterns_still_mask_what_they_masked(line: str, secret: str) -> None:
     assert secret not in redact_sensitive_text(line)
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "Reconnect: closing stale session {} for ING/NL",
+        "force_sync provider error for session={} account=1",
+        "Skipped auth session touch due SQLite lock (session_id={}).",
+        "Enable Banking GET /sessions/{} -> 404",
+        '{{"session_id": "{}"}}',
+        "{{'session_id': '{}'}}",
+    ],
+)
+def test_a_session_id_keeps_only_its_start(line: str) -> None:
+    session = "4f1c2d3e-aaaa-4bbb-8ccc-1234567890ab"
+
+    once = redact_sensitive_text(line.format(session))
+
+    assert once == line.format("4f1c2d3e…")
+    assert redact_sensitive_text(once) == once
+
+
+def test_an_id_that_is_no_session_stays_whole() -> None:
+    line = "request_id=4f1c2d3e-aaaa-4bbb-8ccc-1234567890ab"
+    assert redact_sensitive_text(line) == line

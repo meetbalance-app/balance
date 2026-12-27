@@ -70,13 +70,9 @@ ASSIGNMENT: Final[dict[str, tuple[int | str, str]]] = {
     "cat_childcare": (1, "stipple"),
     "cat_gifts": (3, "stipple"),
     "cat_charity": (0, "stipple"),
-    # KINDEREN'S TONE, by her five-step rule of 22 September 2026: not the child's tone
-    # (Kinderopvang is `--c2` stipple, and parent and child appear together when the group opens),
-    # not the neutral (that one means "no name here"), then the least-occupied tone among the eight
-    # top-level groups in `--c1 … --c4` order, and within it the first free texture in the order
-    # solid, hatch, stipple. A GATE DECIDES THE TIE: `test_no_combination_is_overcrowded` allows at
-    # most three categories on one pair, and every `--c1` and `--c2` pair already carries three.
-    # `--c3` and `--c4` carry two each; order takes `--c3`, where only stipple is free.
+    # Kinderen's tone: not the child's (Kinderopvang is `--c2` stipple, shown beside it), not the
+    # neutral, then the least-occupied tone and its first free texture. `--c3` because
+    # `test_no_combination_is_overcrowded` allows three categories on one pair.
     "cat_children": (2, "stipple"),
     "cat_shopping": (1, "hatch"),
     "cat_sport": (0, "stipple"),

@@ -397,14 +397,11 @@ _phrase_windows = phrase_windows  # backwards-compat internal alias
 # chains, which replaced the OSM rows on 21 September 2026) beats the legacy builtin dump.
 _SOURCE_RANK = {"user": 0, "curated": 1, "places": 2, "builtin": 3}
 
-# A PAYMENT CHANNEL IS NOT A MERCHANT (owner, 21 September 2026). When the counterparty is the
-# processor — Mollie, Adyen, PayPal, a Tikkie, a payment request — the shop is in the description,
-# and a merchant alias on the channel's name would file every Tikkie as whatever the first one
-# was. The name search is skipped for these and the description decides, the same fallback the
-# lookup already takes when there is no name at all. Matched on the normalised name's first
-# tokens, so "stg mollie payments", "aab retail inz tikkie" and "paypal europe s a r l" all count.
-# The channels themselves, written once: the head below reads one after a bank's own prefixes, and
-# `payment_channel_named` finds one anywhere in the name a reader gave an account (#1395).
+# A payment channel is not a merchant. When the counterparty is the processor (Mollie, Adyen, PayPal,
+# a Tikkie), the shop is in the description, and an alias on the channel's name would file every
+# Tikkie as the first one was: the name search is skipped and the description decides. Matched on the
+# normalised name's first tokens. The head below reads a channel after a bank's own prefixes, and
+# `payment_channel_named` finds one anywhere in an account's name (#1395).
 _PAYMENT_CHANNEL_NAMES = (
     r"mollie|multisafepay|adyen|worldpay|alipay|ppro|ingenico|pay nl|paynl|buckaroo|klarna|afterpay|riverty|"
     r"in 3|sumup|zettle|izettle|payconiq|tikkie|betaalverzoek|paypal|apple pay|google pay|stripe|"

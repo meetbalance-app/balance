@@ -14,14 +14,9 @@ if TYPE_CHECKING:
     from app.models.rule import Rule
     from app.models.transaction import Transaction
 
-#: The kinds of target an envelope can carry (designer's spec §7, 8 September 2026). Each one
-#: reads ``target_amount`` differently, which is why the type is stored beside it rather than
-#: inferred: "500" means "assign 500 every month" under ``monthly`` and "top up to 500" under
-#: ``refill``, and no value can tell those apart on its own.
-#:
-#: The database's CHECK constraint is BUILT from this tuple below, so a value added here reaches the
-#: constraint in the same edit. Adding one still needs a migration — the constraint is written into
-#: the table — but the two can never disagree about what the list is.
+#: The kinds of target an envelope can carry. Each reads ``target_amount`` differently ("assign 500
+#: every month" or "top up to 500"), so the type is stored beside it. The CHECK constraint is built
+#: from this tuple; adding a value still needs a migration.
 TARGET_TYPES: tuple[str, ...] = (
     "monthly",  # assign X every month
     "refill",   # top the available balance back up to X every month

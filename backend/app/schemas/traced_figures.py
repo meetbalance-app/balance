@@ -48,12 +48,9 @@ class TracedFigure:
     #   "live"      — emitted only for a period that reaches today; null by design otherwise
     #   "post_only" — not reachable by a GET at all, so no sweep round can see it
     period_scope: str = "any"
-    # WHETHER A SCREEN SHOWS THIS FIGURE (#893, her rule of 20 September 2026: the unit is the
-    # grip, and every figure a card shows opens its panel). `False` marks a figure that is
-    # deliberately backend-only — computed, traced and reconciled, and shown by nothing — so a
-    # sweep of "every shown figure has a grip" can leave it out on record rather than by omission.
-    # `monthly_burn` is the one such: it answers the same question as `per_day` in another
-    # rhythm, and two figures for one question on one board is what was taken away elsewhere.
+    # Whether a screen shows this figure (#893). `False` marks one that is computed, traced and
+    # reconciled but shown by nothing, so a sweep of "every shown figure has a grip" can leave it out:
+    # `monthly_burn`, which answers the same question as `per_day` in another rhythm.
     shown: bool = True
 
 
