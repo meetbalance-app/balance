@@ -34,7 +34,7 @@ import {
 } from "@/hooks/use-api";
 import { cn } from "@/lib/utils";
 import { ActivityList, useActivity } from "@/components/layout/activity-row";
-import { BottomSheet } from "@/components/mobile/mobile-ui";
+import { BottomSheet, THUMB_AREA } from "@/components/mobile/mobile-ui";
 import { alertText, insightLabel } from "@/components/dashboard/insights-pills";
 import { RecoveryCodesPanel } from "@/components/auth/recovery-codes-panel";
 import { TotpReenrollPanel } from "@/components/auth/totp-reenroll-panel";
@@ -276,6 +276,7 @@ function AccountSheet({
         <span className="text-[17px] font-semibold">{t("mobile.theme")}</span>
         <ThemeSwitcher
           variant="row"
+          className={THUMB_AREA}
           labels={{
             light: t("settings.theme.light"),
             dark: t("settings.theme.dark"),

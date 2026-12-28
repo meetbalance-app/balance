@@ -224,6 +224,13 @@ for (const width of [360, 390]) {
       await expectFit(page, [], "/");
     });
 
+    test(`the settings, ${name}`, async ({ page }) => {
+      test.setTimeout(45_000);
+      await open(page, "/settings", width, theme, lang, scale);
+      await expect(page.locator('[data-settings-row="region"]')).toBeVisible();
+      await expectFit(page, [], "/settings");
+    });
+
     test(`the payments and the questions, ${name}`, async ({ page }) => {
       test.setTimeout(60_000);
       await answerPayments(page);
@@ -238,7 +245,7 @@ for (const width of [360, 390]) {
   }
 }
 
-for (const path of ["/", "/budgets", "/insights", "/transactions", "/questions"]) {
+for (const path of ["/", "/budgets", "/insights", "/transactions", "/questions", "/settings"]) {
   test(`${path} on the narrowest phone, 320 px`, async ({ page }) => {
     test.setTimeout(60_000);
     if (path === "/questions") await answerQuestions(page);

@@ -85,6 +85,8 @@ export const TILES = {
  * shows, so her 32-36 px pills keep their measure. The control needs the room above and below it.
  */
 export const THUMB_HEIGHT = "relative after:absolute after:inset-x-0 after:-inset-y-1.5";
+/** The same to every side, for a small control that is an icon alone. */
+export const THUMB_AREA = "relative after:absolute after:-inset-2";
 
 /**
  * Monetary / display figure in Newsreader serif, tabular. It never breaks: "−€329" went over two
@@ -263,6 +265,7 @@ export function Toggle({
       label={label ?? ""}
       size="md"
       disabled={disabled}
+      className="relative after:absolute after:inset-x-0 after:-inset-y-2.5"
     />
   );
 }
