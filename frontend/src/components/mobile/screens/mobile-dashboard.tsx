@@ -450,7 +450,7 @@ export function MobileDashboard() {
                 {formatEur(sts?.per_day ?? null, "exact")}
               </strong>
               {t("mobile.perDaySuffix")}
-              {sts &&
+              {sts?.remaining_days != null &&
                 ` · ${
                   sts.remaining_days === 1
                     ? t("safeToSpend.dayLeftOne")

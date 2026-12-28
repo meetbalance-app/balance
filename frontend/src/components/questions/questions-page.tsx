@@ -185,7 +185,7 @@ export function QuestionsPage() {
 }
 
 /** A thumb's 44 px over a link of one line: what it answers to, not what it shows. */
-const THUMB_LINK = "relative after:absolute after:-inset-x-2 after:-inset-y-3";
+const THUMB_LINK = "relative after:absolute after:-inset-x-3 after:-inset-y-3";
 
 /** The title, its line under it and Stop on the title's baseline; under them one 3px bar with the
  *  round's position on the left and the share on the right (her brief, §2). The bar fills with the

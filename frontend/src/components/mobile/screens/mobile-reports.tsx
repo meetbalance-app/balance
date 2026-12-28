@@ -341,7 +341,7 @@ function OverviewTab({
         </Card>
       )}
       {months.some((m) => m.income || m.expenses || m.net === null) && (
-        <Card className="p-5">
+        <Card className="p-5 max-[359px]:px-3">
           <div className="text-[17px] font-bold tracking-[-0.01em] mb-3.5">
             {t("mobile.monthlyData", { year })}
           </div>

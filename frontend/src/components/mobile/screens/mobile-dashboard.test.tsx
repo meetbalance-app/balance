@@ -465,7 +465,11 @@ describe("Safe to spend says what the desktop's card says", () => {
     expect(screen.getByText(new RegExp(words))).toBeInTheDocument();
   });
 
-  it("names no number of days before the answer is there", () => {
+  it.each([
+    ["before the answer is there", undefined],
+    ["when the answer holds none", figures({ remaining_days: null })],
+  ])("names no number of days %s", (_case, sts) => {
+    state.sts = sts;
     render(<MobileDashboard />);
     expect(screen.queryByText(/days left/)).toBeNull();
   });

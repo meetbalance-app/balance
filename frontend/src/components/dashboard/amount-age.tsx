@@ -44,7 +44,7 @@ export function AmountBehind({ accounts }: { accounts: AccountRead[] | undefined
     >
       <AlertTriangle size={12} className="mt-[2px] flex-none text-warn" aria-hidden="true" />
       {/* "19. Dez." closes a sentence with its own full stop. */}
-      <span className="min-w-0">{line.replace("..", ".")}</span>
+      <span className="min-w-0">{line.replaceAll("..", ".")}</span>
     </p>
   ));
 }
