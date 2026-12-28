@@ -198,7 +198,7 @@ READS_WORKFLOWS = {
     [
         (".github/requirements/uv.txt", "run on"),
         (".github/actions/setup/action.yml", "run on"),
-        (".github/FUNDING.yml", "does not place"),
+        (".github/unplaced.yml", "does not place"),
         (".github/workflows/called.yml", "named by the suite's jobs"),
     ],
 )
