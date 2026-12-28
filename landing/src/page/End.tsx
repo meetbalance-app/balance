@@ -8,9 +8,12 @@ import { HOME_URLS, IMPRESSUM_URLS, PRIVACY_URLS, TERMS_URLS } from '../urls';
 import { Install } from './Install';
 import { REPO } from './Ways';
 import { Head } from './Head';
+import { fill } from './money';
 
-/** Where a founder contributes, opened on the one-time amount. */
+/** Where a founder contributes, opened on a one-time amount; `&amount=` fills one in. The three are
+    the owner's of September 2026, in the dollars GitHub Sponsors counts in. */
 const SPONSORS = 'https://github.com/sponsors/meetbalance-app?frequency=one-time';
+const AMOUNTS = [10, 25, 50];
 
 /** Where each group of `tiles` begins; the names of the groups are `tileGroups`. */
 const GROUPS = [0, 6, 14, 26];
@@ -49,7 +52,9 @@ export function Faq({ s }: { s: Story }) {
         <p className="note-head" id="founder-head">{s.founder.head}</p>
         <p>{s.founder.body}</p>
         <p>{s.founder.honest}</p>
-        <p><a className="pill" href={SPONSORS} target="_blank" rel="noopener noreferrer">{s.founder.go}</a></p>
+        <p className="pick">{s.founder.pick}</p>
+        <p className="pills">{AMOUNTS.map((n) => <a key={n} className="pill" href={`${SPONSORS}&amount=${n}`} target="_blank" rel="noopener noreferrer">{fill(s.founder.amount, { n })}</a>)}</p>
+        <p><a className="textlink" href={SPONSORS} target="_blank" rel="noopener noreferrer">{s.founder.other}</a></p>
         <button type="button" className="textlink" popoverTarget="founder" popoverTargetAction="hide">{s.cloud.close}</button>
       </div>
     </section>

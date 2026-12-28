@@ -37,7 +37,7 @@ export interface Story {
   lift: Head & { body: string; parts: [string, string, string] };
   choice: { self: string; cloud: string; selfDoes: string; cloudDoes: string };
   /** Support through GitHub Sponsors: a contribution, never a sale, so nothing is promised for it. */
-  founder: { head: string; body: string; honest: string; go: string };
+  founder: { head: string; body: string; honest: string; pick: string; amount: string; other: string };
   /** `founder` marks the answer that carries the button to the founders' card. */
   faq: Head & { items: { q: string; a: string; founder?: true }[] };
 }
@@ -95,9 +95,9 @@ const en: Story = {
   compare: { head: 'The same Balance.', italic: 'You pick where it lives.' },
   founder: {
     head: 'Become a founder',
-    body: 'Founders help pay for the making of Balance. You choose the amount, once or every month, and pay through GitHub Sponsors. You need a GitHub account for that.',
+    body: 'Founders help pay for the making of Balance. You pay through GitHub Sponsors, in US dollars, and you need a GitHub account for that.',
     honest: 'It is a contribution, not a purchase. You get nothing in return, no Balance Cloud subscription either, and Balance itself stays free.',
-    go: 'Go to GitHub Sponsors',
+    pick: 'Pick a one-time amount', amount: '${n}', other: 'Another amount, or every month',
   },
   faq: {
     head: 'Still', italic: 'wondering?',
@@ -165,9 +165,9 @@ const nl: Story = {
   compare: { head: 'Dezelfde Balance.', italic: 'Jij kiest waar hij staat.' },
   founder: {
     head: 'Word founder',
-    body: 'Founders helpen mee om Balance te kunnen maken. Je kiest zelf het bedrag, eenmalig of per maand, en betaalt via GitHub Sponsors. Daar heb je een GitHub-account voor nodig.',
+    body: 'Founders helpen mee om Balance te kunnen maken. Je betaalt via GitHub Sponsors, in Amerikaanse dollars, en hebt daar een GitHub-account voor nodig.',
     honest: 'Het is een bijdrage, geen aankoop. Je krijgt er niets voor terug, ook geen abonnement op Balance Cloud. En Balance zelf blijft gratis.',
-    go: 'Naar GitHub Sponsors',
+    pick: 'Kies een eenmalig bedrag', amount: '{n} dollar', other: 'Een ander bedrag, of per maand',
   },
   faq: {
     head: 'Nog', italic: 'vragen?',
@@ -235,9 +235,9 @@ const de: Story = {
   compare: { head: 'Dasselbe Balance.', italic: 'Du entscheidest, wo.' },
   founder: {
     head: 'Founder werden',
-    body: 'Founder helfen mit, dass Balance entstehen kann. Du wählst den Betrag selbst, einmalig oder monatlich, und bezahlst über GitHub Sponsors. Dafür brauchst du ein GitHub-Konto.',
+    body: 'Founder helfen mit, dass Balance entstehen kann. Du bezahlst über GitHub Sponsors, in US-Dollar, und brauchst dafür ein GitHub-Konto.',
     honest: 'Es ist ein Beitrag, kein Kauf. Du bekommst nichts dafür, auch kein Abo für Balance Cloud. Und Balance selbst bleibt kostenlos.',
-    go: 'Zu GitHub Sponsors',
+    pick: 'Wähle einen einmaligen Betrag', amount: '{n} Dollar', other: 'Ein anderer Betrag, oder monatlich',
   },
   faq: {
     head: 'Noch', italic: 'Fragen?',
