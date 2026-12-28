@@ -25,7 +25,7 @@ vi.mock("@/lib/bank-route", () => ({
 }));
 
 vi.mock("@/hooks/queries/region", () => ({
-  useInstallationRegion: () => ({ isPending: config.regionPending }),
+  useInstallationRegion: () => ({ isFetched: !config.regionPending }),
 }));
 
 vi.mock("@/hooks/use-api", () => {
@@ -33,8 +33,8 @@ vi.mock("@/hooks/use-api", () => {
     useAttachmentInbox: () => ({ data: [] }),
     useSystemConfig: () =>
       config.pending
-        ? { data: undefined, isPending: true }
-        : { data: { deployment: config.deployment }, isPending: false },
+        ? { data: undefined, isFetched: false }
+        : { data: { deployment: config.deployment }, isFetched: true },
   };
 });
 

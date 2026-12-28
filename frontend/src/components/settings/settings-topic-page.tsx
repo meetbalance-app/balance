@@ -50,7 +50,7 @@ export function SettingsTopicPage({ topicId }: { topicId: string }) {
      through state did to the router. */
   const [query, setQuery] = useState("");
 
-  const regionPending = useInstallationRegion().isPending;
+  const region = useInstallationRegion();
   const { route } = useBankRoute();
   const systemConfig = useSystemConfig();
   const deployment = systemConfig.data?.deployment;
@@ -59,9 +59,11 @@ export function SettingsTopicPage({ topicId }: { topicId: string }) {
   if (!topic) return null;
   /* A topic offered on some installations only is judged once both answers are in: before them,
      the default route would 404 a SimpleFIN installation's page and an unknown deployment would
-     show a cloud tenant a self-host screen. */
+     show a cloud tenant a self-host screen. In is answered OR refused (`isFetched`): a refused read
+     goes back to pending when the topic's own card asks again, so waiting on `isPending` took the
+     page away, brought it back and asked once more, without end. */
   const gated = Boolean(topic.selfHostOnly) || topic.offeredOnly === "simplefin";
-  if (gated && (regionPending || systemConfig.isPending)) return null;
+  if (gated && !(region.isFetched && systemConfig.isFetched)) return null;
   if (!isTopicOffered(topic, route, deployment)) {
     notFound();
   }
