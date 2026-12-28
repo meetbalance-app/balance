@@ -62,6 +62,7 @@ async function issueSessionTokenAutomatically() {
     const message = error instanceof Error ? error.message : String(error);
     throw new Error(
       `Automatic session bootstrap failed via backend/scripts.issue_dev_session. ${message}`,
+      { cause: error },
     );
   }
 }

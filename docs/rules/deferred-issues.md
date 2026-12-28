@@ -111,9 +111,11 @@ money/hygiene Lows were fixed on `fix/delta-2026-07`. The remaining Lows are dis
 - **ESLint flat-config — DONE (2026-07-15), decoupled from the Next 16 bump.** Linting migrated off
   the deprecated `next lint` to `eslint src` on a flat config (`eslint.config.mjs`, bridging
   `next/core-web-vitals`+`next/typescript` via FlatCompat); `.eslintrc.json` removed and
-  `eslint.ignoreDuringBuilds` set so the build no longer runs its own pass. Next 16 landed in #870;
-  eslint 10 waits upstream on three plugins that do not accept it yet (`eslint-plugin-react`,
-  `eslint-plugin-jsx-a11y`, `eslint-plugin-import`), tracked in #141.
+  `eslint.ignoreDuringBuilds` set so the build no longer runs its own pass. Next 16 landed in #870.
+  eslint 10 followed on 28 December 2026. `eslint-plugin-react`, `eslint-plugin-jsx-a11y` and
+  `eslint-plugin-import` still name eslint 9 as their highest version, so `npm ci` warns about the
+  three and installs without a flag. Measured before taking it: a file with nineteen seeded mistakes
+  gives the same nineteen findings under 9.39.5 and 10.17.0, and the parked list fires unchanged.
 - **mypy posture — UNCHANGED this pass.** See C5 above.
 - **Login challenge/rate-limit in-memory state — no action.** `auth.py` prunes the spent-challenge /
   fail-count maps lazily on the next request; minting a challenge needs a valid password and
@@ -466,6 +468,17 @@ hand a backup to someone or somewhere without that file. It would need either a 
 today. The owner's decision of 20 September 2026 was not to build it. The consequence to keep in
 view is the one `docs/help` already states: the `.env` and the backup belong in the same place,
 because a backup restored without its key leaves the encrypted values unreadable.
+
+### wcmatch waits for Semgrep — HELD (2026-12-28)
+
+`.github/requirements/semgrep.txt` pins wcmatch 8.5.2, which two advisories cover
+(GHSA-53pm-wgxf-c6qf, fixed in 11.2, and GHSA-5fhc-4v76-7q52, fixed in 13.0.0): matching a long,
+hostile path against a pattern with several wildcards can keep a processor busy. Every Semgrep
+release up to 1.190.0 requires `wcmatch~=8.3`, so no resolved set holds the fix
+(semgrep/semgrep#12098, open). What it can reach here is one CI job with a ten-minute limit: Semgrep
+is not part of the app, and the path patterns in `.semgrep/balance.yml` hold one `**` each. This
+entry goes when a Semgrep release accepts wcmatch 13 and the file is resolved again; a rule whose
+path pattern needs a second wildcard reads this first.
 
 ### TypeScript majors wait for typescript-eslint — HELD (2026-09-25, filed from #1308)
 

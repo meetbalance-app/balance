@@ -400,7 +400,7 @@ export function AccountCard({ account }: { account: AccountRead }) {
   /* Hiding a manual account keeps everything and is undone under Hidden accounts; the question
      says so, with the count, the same way the bank-account dialog does (#579). */
   async function askHideManual() {
-    let count: number | null = null;
+    let count: number | null;
     try {
       count = await rowsOnAccount(account.id);
     } catch {
@@ -417,7 +417,7 @@ export function AccountCard({ account }: { account: AccountRead }) {
   }
 
   async function askDelete() {
-    let count: number | null = null;
+    let count: number | null;
     try {
       count = await rowsOnAccount(account.id);
     } catch {
