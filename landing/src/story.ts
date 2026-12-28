@@ -97,7 +97,7 @@ const en: Story = {
     head: 'Become a founder',
     body: 'Founders help pay for the making of Balance. You pay through GitHub Sponsors, in US dollars, and you need a GitHub account for that.',
     honest: 'It is a contribution, not a purchase. You get nothing in return, no Balance Cloud subscription either, and Balance itself stays free.',
-    pick: 'Pick a one-time amount', amount: '${n}', other: 'Another amount, or every month',
+    pick: 'Pick a one-time amount', amount: '${n}', other: 'Another amount',
   },
   faq: {
     head: 'Still', italic: 'wondering?',
@@ -167,7 +167,7 @@ const nl: Story = {
     head: 'Word founder',
     body: 'Founders helpen mee om Balance te kunnen maken. Je betaalt via GitHub Sponsors, in Amerikaanse dollars, en hebt daar een GitHub-account voor nodig.',
     honest: 'Het is een bijdrage, geen aankoop. Je krijgt er niets voor terug, ook geen abonnement op Balance Cloud. En Balance zelf blijft gratis.',
-    pick: 'Kies een eenmalig bedrag', amount: '{n} dollar', other: 'Een ander bedrag, of per maand',
+    pick: 'Kies een eenmalig bedrag', amount: '{n} dollar', other: 'Een ander bedrag',
   },
   faq: {
     head: 'Nog', italic: 'vragen?',
@@ -237,7 +237,7 @@ const de: Story = {
     head: 'Founder werden',
     body: 'Founder helfen mit, dass Balance entstehen kann. Du bezahlst über GitHub Sponsors, in US-Dollar, und brauchst dafür ein GitHub-Konto.',
     honest: 'Es ist ein Beitrag, kein Kauf. Du bekommst nichts dafür, auch kein Abo für Balance Cloud. Und Balance selbst bleibt kostenlos.',
-    pick: 'Wähle einen einmaligen Betrag', amount: '{n} Dollar', other: 'Ein anderer Betrag, oder monatlich',
+    pick: 'Wähle einen einmaligen Betrag', amount: '{n} Dollar', other: 'Ein anderer Betrag',
   },
   faq: {
     head: 'Noch', italic: 'Fragen?',

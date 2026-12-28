@@ -585,7 +585,7 @@ AREA_WORKFLOWS: dict[str, tuple[str, ...]] = {
 # or app file names them but tests and docs).
 # Exact names, and one directory.
 _GITHUB_INERT = frozenset({".github/PULL_REQUEST_TEMPLATE.md", ".github/copilot-instructions.md",
-                           ".github/dependabot.yml", ".github/allowed_signers"})
+                           ".github/dependabot.yml", ".github/allowed_signers", ".github/FUNDING.yml"})
 _GITHUB_INERT_DIRS = (".github/ISSUE_TEMPLATE/",)
 
 

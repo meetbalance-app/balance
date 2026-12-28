@@ -139,6 +139,7 @@ GITHUB_PLACED = (
     ".github/workflows/",
     ".github/ISSUE_TEMPLATE/",
     ".github/PULL_REQUEST_TEMPLATE.md",
+    ".github/FUNDING.yml",
     ".github/allowed_signers",
     ".github/copilot-instructions.md",
     ".github/dependabot.yml",
