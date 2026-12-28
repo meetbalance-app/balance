@@ -478,6 +478,8 @@
     "dayLeftOne": "vielä 1 päivän ajan",
     "thresholdWarning": "Alin piste {amount}, alle asettamasi rajan {threshold}",
     "emptyLine": "Kun ensimmäiset tapahtumasi saapuvat, laskemme, kuinka paljon voit käyttää kuun loppuun asti.",
+    "behindOne": "{name}, päivitetty viimeksi: {when}. Sen jälkeiset tapahtumat eivät vielä näy tässä summassa.",
+    "behindMany": "{count} tiliä on jäljessä. Vanhin päivitys: {when}. Sen jälkeiset tapahtumat eivät vielä näy tässä summassa.",
     "committed_plural": "Sitoutunut {count} toistuvaan maksuhun",
     "committedWithCards": "Sitoutunut {count} toistuvan maksun ja korttisaldojen osalta",
     "committedWithCards_plural": "Sitoutunut {count} toistuviin maksuihin ja korttisaldoihin",

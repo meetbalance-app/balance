@@ -41,6 +41,10 @@ info@meetbalance.app, so the list is that mailbox, kept by hand (`src/components
   an invented household.
 - The demo at `/demo/` is not in this folder: `scripts/static_demo/build.sh` (repo root) records the app
   into `dist/demo` after the build, so `npm run dev` has none. Link it with `demoUrl` in `src/urls.ts`.
+- The bank finder (`src/page/BankFinder.tsx`) knows only the names in `src/banks.ts`, each looked up
+  by hand in Enable Banking's own list on the day in `CHECKED`; its terms forbid collecting that list
+  with a program. Look a name up again before changing it, and move the day with it.
+- "Who makes Balance?" (`maker` in `src/story.ts`) is the owner's own voice: change it with their words.
 - `scripts/check_landing_render.mjs` (repo root) renders the page in Node and holds all of the above
   in the three languages; `scripts/check_landing_currency.mjs` drives the built pages in Chromium.
 - The founding page left the site in December 2026. `public/founding/` keeps its three addresses,

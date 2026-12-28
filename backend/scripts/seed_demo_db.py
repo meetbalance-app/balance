@@ -6,14 +6,15 @@ Alembic migrations on it, creates a demo user (username: demo / password:
 balance, no TOTP), and populates it with synthetic demo data from
 ``app.services.demo_data._build_dataset``. With ``--household us`` it seeds the
 American household (``app.services.demo_household_us``, #1822) into
-``balance_demo_us.db`` instead.
+``balance_demo_us.db`` instead, and with ``--household tight`` the family on a tight budget
+(``app.services.demo_household_tight``), which only the recorded demo on the website asks for.
 
 Called from ``app/main.py`` at startup when ``DEMO_INSTANCE=true``, once per
 household.
 
 Usage (manual):
     cd /opt/balance/backend
-    python -m scripts.seed_demo_db [--household nl|us]
+    python -m scripts.seed_demo_db [--household nl|us|tight]
 """
 from __future__ import annotations
 
@@ -32,7 +33,7 @@ from app.core import security
 from app.models.auth import AuthUser
 from app.services.demo_data import (
     DEMO_ARCHIVE_FILES,
-    DEMO_HOUSEHOLDS,
+    RECORDED_HOUSEHOLDS,
     _demo_db_url,
     _month_anchor,
     build_household,
@@ -251,7 +252,7 @@ if __name__ == "__main__":
     from app.core.config import get_settings
 
     parser = argparse.ArgumentParser(description="Seed a demo household's database.")
-    parser.add_argument("--household", choices=DEMO_HOUSEHOLDS, default="nl")
+    parser.add_argument("--household", choices=RECORDED_HOUSEHOLDS, default="nl")
     args = parser.parse_args()
 
     from app.api.deps import _is_demo_subprocess

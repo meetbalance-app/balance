@@ -2,6 +2,7 @@ import type { Copy, Locale } from '../copy';
 import { CLOUD_LEGAL_ENABLED, PRIVACY_ENABLED } from '../config';
 import { Lockup } from '../Brand';
 import { rememberLocale } from '../components/Shared';
+import { ADDRESS } from '../components/WaitlistForm';
 import { LOCALE_LABEL } from '../copy';
 import type { Story } from '../story';
 import { HOME_URLS, IMPRESSUM_URLS, PRIVACY_URLS, TERMS_URLS } from '../urls';
@@ -10,7 +11,7 @@ import { REPO } from './Ways';
 import { Head } from './Head';
 import { fill } from './money';
 
-/** Where a founder contributes, opened on a one-time amount; `&amount=` fills one in. The three are
+/** Where somebody contributes, opened on a one-time amount; `&amount=` fills one in. The three are
     the owner's of September 2026, in the dollars GitHub Sponsors counts in. */
 const SPONSORS = 'https://github.com/sponsors/meetbalance-app?frequency=one-time';
 const AMOUNTS = [10, 25, 50];
@@ -41,21 +42,38 @@ export function Features({ t }: { t: Copy }) {
   );
 }
 
+/** Who makes it, what they earn from it, and where to find them. */
+export function Maker({ s }: { s: Story }) {
+  const m = s.maker;
+  return (
+    <section className="maker" id="maker">
+      <div className="wrap faq-in">
+        <Head a={m.head} b={m.italic} />
+        <div>
+          <p className="lead">{m.why}</p>
+          <p className="lead">{m.money}</p>
+          <p className="lead">{m.reach} <a className="textlink" href={`mailto:${ADDRESS}`}>{ADDRESS}</a>, <a className="textlink" href={`${REPO}/issues`} target="_blank" rel="noopener noreferrer">{m.code}</a>.</p>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export function Faq({ s }: { s: Story }) {
   return (
     <section className="faq" id="faq">
       <div className="wrap faq-in">
         <Head a={s.faq.head} b={s.faq.italic} />
-        <div>{s.faq.items.map((item) => <details key={item.q}><summary>{item.q}</summary><p>{item.a}{item.founder && <> <button type="button" className="textlink" popoverTarget="founder">{s.founder.head}</button></>}</p></details>)}</div>
+        <div>{s.faq.items.map((item) => <details key={item.q}><summary>{item.q}</summary><p>{item.a}{item.card && <> <button type="button" className="textlink" popoverTarget={item.card}>{item.card === 'support' ? s.support.head : s.finder.open}</button></>}</p></details>)}</div>
       </div>
-      <div className="note" id="founder" popover="auto" role="dialog" aria-labelledby="founder-head" data-lenis-prevent="">
-        <p className="note-head" id="founder-head">{s.founder.head}</p>
-        <p>{s.founder.body}</p>
-        <p>{s.founder.honest}</p>
-        <p className="pick">{s.founder.pick}</p>
-        <p className="pills">{AMOUNTS.map((n) => <a key={n} className="pill" href={`${SPONSORS}&amount=${n}`} target="_blank" rel="noopener noreferrer">{fill(s.founder.amount, { n })}</a>)}</p>
-        <p><a className="textlink" href={SPONSORS} target="_blank" rel="noopener noreferrer">{s.founder.other}</a></p>
-        <button type="button" className="textlink" popoverTarget="founder" popoverTargetAction="hide">{s.cloud.close}</button>
+      <div className="note" id="support" popover="auto" role="dialog" aria-labelledby="support-head" data-lenis-prevent="">
+        <p className="note-head" id="support-head">{s.support.head}</p>
+        <p>{s.support.body}</p>
+        <p>{s.support.honest}</p>
+        <p className="pick">{s.support.pick}</p>
+        <p className="pills">{AMOUNTS.map((n) => <a key={n} className="pill" href={`${SPONSORS}&amount=${n}`} target="_blank" rel="noopener noreferrer">{fill(s.support.amount, { n })}</a>)}</p>
+        <p><a className="textlink" href={SPONSORS} target="_blank" rel="noopener noreferrer">{s.support.other}</a></p>
+        <button type="button" className="textlink" popoverTarget="support" popoverTargetAction="hide">{s.cloud.close}</button>
       </div>
     </section>
   );
@@ -68,7 +86,7 @@ export function Closing({ s, t, locale }: { s: Story; t: Copy; locale: Locale })
       <div className="closing-in" data-pin="">
         <div className="hung"><div className="closing-words" data-disc="1"><Head a={t.cta.head} b={t.cta.headItalic} /></div></div>
         <Install c={t.cards} />
-        <p className="closing-links"><a className="textlink" href="#cloud">{s.hero.cloud}</a><button type="button" className="textlink" popoverTarget="founder">{s.founder.head}</button></p>
+        <p className="closing-links"><a className="textlink" href="#cloud">{s.hero.cloud}</a><button type="button" className="textlink" popoverTarget="support">{s.support.head}</button></p>
         <footer>
           <Lockup size={21} stroke="currentColor" color="currentColor" />
           <span>{t.footerLegal}</span>

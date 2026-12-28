@@ -45,15 +45,15 @@ export function Header({ s, locale }: { s: Story; locale: Locale }) {
   const chapters = CHAPTERS.map((id, i) => <a key={id} href={`#${id}`} aria-current={i === at ? 'location' : undefined} onClick={() => setOpen(false)}>{s.nav[id]}</a>);
   const languages = LOCALES.map((l) => <a key={l} href={HOME_URLS[l]} hrefLang={l} data-umami-event="language-switch" data-umami-event-lang={l} aria-current={l === locale ? 'page' : undefined} onClick={() => rememberLocale(l)}>{LOCALE_LABEL[l]}</a>);
   const code = <a className="bar-code" href={REPO} target="_blank" rel="noopener noreferrer" data-umami-event="github">GitHub</a>;
-  const founder = <button type="button" className="bar-founder" popoverTarget="founder" onClick={() => setOpen(false)}>{s.founder.head}</button>;
+  const support = <button type="button" className="bar-support" popoverTarget="support" onClick={() => setOpen(false)}>{s.support.nav}</button>;
   return (
     <header className={`bar ${open ? 'is-open' : ''}`} ref={bar}>
       <a href="#top" className="bar-logo" aria-label="Balance" onClick={() => setOpen(false)}><Lockup size={24} stroke="currentColor" color="currentColor" /></a>
       <nav aria-label={s.nav.menu}>{chapters}</nav>
-      <div className="bar-end"><span className="bar-langs">{languages}</span>{founder}{code}</div>
+      <div className="bar-end"><span className="bar-langs">{languages}</span>{support}{code}</div>
       <button type="button" className="bar-menu" aria-expanded={open} aria-controls="chapters" onClick={() => setOpen(!open)}>{at >= 0 && !open ? s.nav[CHAPTERS[at]] : s.nav.menu}<i aria-hidden="true" /></button>
       <i className="bar-bead" aria-hidden="true" />
-      <div className="bar-sheet" id="chapters" hidden={!open}>{chapters}<p>{languages}{founder}{code}</p></div>
+      <div className="bar-sheet" id="chapters" hidden={!open}>{chapters}<p>{languages}{support}{code}</p></div>
     </header>
   );
 }

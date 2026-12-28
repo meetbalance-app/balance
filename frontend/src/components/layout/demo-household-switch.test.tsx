@@ -83,6 +83,21 @@ describe("the Demo pill's households", () => {
     expect(item(en.header.demoSwitchToUs)).toHaveAttribute("aria-checked", "true");
   });
 
+  it("checks neither on the recorded demo's third household, and lets both be chosen", async () => {
+    document.documentElement.dataset.recordedHousehold = "tight";
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response("{}", { status: 200 })),
+    );
+    const load = vi.fn();
+    renderWithI18n(<DemoHouseholdSwitch load={load} />);
+    openMenu();
+    expect(item(en.header.demoSwitchToNl)).toHaveAttribute("aria-checked", "false");
+    await act(async () => fireEvent.click(item(en.header.demoSwitchToNl)));
+    delete document.documentElement.dataset.recordedHousehold;
+    expect(load).toHaveBeenCalledWith(expect.stringContaining("household=nl"));
+  });
+
   it("signs in at the other household, clears the previous one's figures, then loads the page", async () => {
     vi.stubGlobal(
       "fetch",

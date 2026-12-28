@@ -1,6 +1,7 @@
 # The public landing page (https://meetbalance.app), built from main and published on GitHub Pages.
 # The demo (/demo/) is the app itself, recorded: files only, with no server behind them
-# (scripts/static_demo/build.sh). It stands at the day it was recorded, so it is built anew every week.
+# (scripts/static_demo/build.sh). It stands at the day it was recorded, so it is built anew every week,
+# and after every release, so that the demo shows the version a visitor can install.
 name: Landing page
 
 on:
@@ -20,6 +21,12 @@ on:
       - ".github/workflows/landing-page.yml"
   schedule:
     - cron: "17 5 * * 1"
+  # Not `on: release`: release.yml publishes with its own token, which starts no workflow, and the
+  # Pages environment takes a deployment from main alone. This runs on main and takes nothing from
+  # the run it follows.
+  workflow_run:
+    workflows: [Release]
+    types: [completed]
   workflow_dispatch:
 
 permissions:
@@ -31,7 +38,8 @@ concurrency:
 
 jobs:
   build:
-    if: github.event.pull_request.draft != true && (github.ref == 'refs/heads/main' || github.event_name == 'pull_request')
+    # A release that failed, and release.yml's dry run (dispatched by hand), publish nothing new.
+    if: github.event.pull_request.draft != true && (github.ref == 'refs/heads/main' || github.event_name == 'pull_request') && (github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'))
     runs-on: ubuntu-latest
     timeout-minutes: 20
     name: build the pages

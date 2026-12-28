@@ -478,6 +478,8 @@
     "dayLeftOne": "na ďalší 1 deň",
     "thresholdWarning": "Najnižší bod {amount}, pod vašou hranicou {threshold}",
     "emptyLine": "Akonáhle prídu vaše prvé transakcie, vypočítame, čo máte voľné na výdaje do konca mesiaca.",
+    "behindOne": "{name}, posledná aktualizácia: {when}. Čo prišlo potom, v tejto sume ešte nie je.",
+    "behindMany": "Účty s oneskorením: {count}. Najstaršia aktualizácia: {when}. Čo prišlo potom, v tejto sume ešte nie je.",
     "committed_plural": "Zaviazaný na {count} opakujúcich sa poplatkov",
     "committedWithCards": "Zaviazaný/á na {count} opakujúci sa poplatek a váš saldo karty",
     "committedWithCards_plural": "Zaviazaný/á na {count} opakujúce sa poplatky a váš saldo karty",

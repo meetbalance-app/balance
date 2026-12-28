@@ -3279,7 +3279,8 @@ found unenforced is an issue, not a row.
   main database's directory whatever the main file is called (`demo_data.py::_demo_db_url`, #2100:
   a main file by the demo's name, or a main database that is no SQLite file, stops the start
   instead of being seeded over; `test_demo_db_url.py`), each via
-  `scripts/seed_demo_db.py --household nl|us`, run as a process of its own in that backend's
+  `scripts/seed_demo_db.py --household nl|us` (a third, `tight`, is seeded only for the recorded demo
+  on the website, `demo_household_tight.py`), run as a process of its own in that backend's
   environment (there it seeds the `DATABASE_URL` it was given; run by hand anywhere else it derives
   the demo's file, so the ZAP scan's provisioning hands it `balance.db` to fill the
   `balance_demo.db` its backend reads), and spawns a **uvicorn subprocess per household** (loopback-only `127.0.0.1:8100` for the Dutch household and `:8101` for the American

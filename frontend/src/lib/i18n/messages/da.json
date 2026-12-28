@@ -478,6 +478,8 @@
     "dayLeftOne": "i 1 dag mere",
     "thresholdWarning": "Laveste punkt {amount}, under din grænse på {threshold}",
     "emptyLine": "Så snart dine første transaktioner ankommer, beregner vi, hvad du kan bruge frem til månedens slutning.",
+    "behindOne": "{name}, senest opdateret: {when}. Det, der er sket siden, er endnu ikke med i beløbet.",
+    "behindMany": "{count} konti er bagud. Ældste opdatering: {when}. Det, der er sket siden, er endnu ikke med i beløbet.",
     "committed_plural": "Forpligtet til {count} tilbagevendende gebyrer",
     "committedWithCards": "Forpligtet til {count} tilbagevendende gebyr og dine kortsamlinger",
     "committedWithCards_plural": "Forpligtet til {count} tilbagevendende gebyrer og dine kortsamlinger",

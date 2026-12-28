@@ -83,6 +83,10 @@ FIXED: dict[str, tuple[frozenset[str], str]] = {
         frozenset({"_build_dataset"}),
         "the Dutch demo household: its accounts, rows and stories are in euros",
     ),
+    "backend/app/services/demo_household_tight.py": (
+        frozenset({"build_tight_dataset"}),
+        "the recorded demo's Dutch household, in euros as the other one",
+    ),
     "backend/app/services/receipt_parser.py": (
         frozenset({"_AMOUNT_TOKEN_RE", "_CURRENCY_RE", "_CURRENCY_MARKS"}),
         "the currency a receipt names by its symbol: € is the euro",

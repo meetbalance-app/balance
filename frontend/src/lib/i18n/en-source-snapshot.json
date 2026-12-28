@@ -2698,6 +2698,8 @@
     "reports.previewNoWidgets": "80c4c15f53dc",
     "reports.previewNotAvailable": "3216cdb635a0",
     "safeToSpend.alreadyDeducted": "21af08bcd8d9",
+    "safeToSpend.behindMany": "dba35e8c810e",
+    "safeToSpend.behindOne": "a3481a2ca8e3",
     "safeToSpend.buffer": "a2807144bb55",
     "safeToSpend.cardBalancesDue": "1477aedef799",
     "safeToSpend.committed": "d119d31cb107",

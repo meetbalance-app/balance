@@ -834,3 +834,54 @@ describe("a row its card covers (#3065)", () => {
     expect(screen.queryByText(/known bills and your card balances/i)).toBeNull();
   });
 });
+
+/** How old the figure is, beside it: a bank read days ago leaves out what was spent since. */
+describe("SafeToSpendCard — the age of the amount", () => {
+  const ago = (hours: number) =>
+    new Date(Date.now() - hours * 3_600_000).toISOString().slice(0, 19);
+  const linked = (over: Partial<AccountRead>) =>
+    account({ manual_account_kind: "checking", ...over });
+
+  it("says when the oldest linked account behind it was read", () => {
+    mount([linked({ id: "a", last_synced: ago(0) }), linked({ id: "b", last_synced: ago(5) })]);
+    expect(screen.getByText("updated 5 hours ago")).toBeInTheDocument();
+  });
+
+  it("names the one account that runs behind, and drops the reassuring line", () => {
+    mount([
+      linked({ id: "a", name: "ING", last_synced: ago(1) }),
+      linked({ id: "b", name: "Triodos", last_synced: ago(24 * 5) }),
+    ]);
+    expect(screen.getByText(/^Triodos, last updated: 5 days ago\./)).toBeInTheDocument();
+    expect(screen.queryByText(/^updated /)).not.toBeInTheDocument();
+  });
+
+  it("counts them when there are more", () => {
+    mount([
+      linked({ id: "a", last_synced: ago(24 * 4) }),
+      linked({ id: "card", manual_account_kind: "card", last_synced: ago(24 * 6) }),
+    ]);
+    expect(
+      screen.getByText(/^2 accounts are behind\. Oldest update: 6 days ago\./),
+    ).toBeInTheDocument();
+  });
+
+  it("names the day itself once it is more than a week ago", () => {
+    mount([linked({ name: "ING", last_synced: ago(24 * 30) })]);
+    expect(screen.getByText(/^ING, last updated: \d+ \w+\.? /)).toBeInTheDocument();
+  });
+
+  it("takes the day of the balance when the bank renewed the account without one", () => {
+    mount([linked({ name: "ING", last_synced: ago(1), balance_as_of: ago(24 * 5).slice(0, 10) })]);
+    expect(screen.getByText(/^ING, last updated: 5 days ago\./)).toBeInTheDocument();
+  });
+
+  it("reads nothing off an account that is not in the figure, or that no bank updates", () => {
+    mount([
+      linked({ id: "hand", is_manual: true, last_synced: ago(24 * 9) }),
+      linked({ id: "sav", manual_account_kind: "savings", last_synced: ago(24 * 9) }),
+      linked({ id: "new", last_synced: null }),
+    ]);
+    expect(screen.queryByText(/updated/)).not.toBeInTheDocument();
+  });
+});

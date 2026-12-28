@@ -17,6 +17,7 @@ import { getBaseCurrency } from "@/lib/installation-region";
 import { sumAmounts } from "@/lib/money";
 import { cn, formatDate, formatDecimal, formatEur, measuredInk, toIsoDate } from "@/lib/utils";
 import { useT } from "@/lib/i18n/context";
+import { AmountBehind, AmountUpdated } from "@/components/dashboard/amount-age";
 import { ErrorState } from "@/components/dashboard/error-state";
 import { DuplicateBillQuestion } from "@/components/dashboard/duplicate-bill-question";
 import { LoanPaymentQuestion } from "@/components/dashboard/loan-payment-question";
@@ -361,21 +362,28 @@ function SafeToSpendCardInner() {
           {/* R17: DETAIL — a chevron offering to open what rest has just taken away. Her ijkpunt
             puts this same mark on `data-detail`, and the Vermogen card beside it already wraps
             its own; rendered bare, it was the one affordance that survived the resting state. */}
-          <CardDetail>
-            <ChevronDown
-              size={9}
-              strokeWidth={1.6}
-              className={cn(
-                // Her chevron time, and the drawer’s: the mark turns WITH what it opens, not behind it.
-                "shrink-0 text-text-muted transition-transform duration-[var(--t-kaart)]",
-                open && "rotate-180",
-                // No rows, no chevron: the mark is the promise, so it may not be there when there
-                // is nothing behind it.
-                !hasDrawerRows && "hidden",
-              )}
-              aria-hidden="true"
-            />
-          </CardDetail>
+          <span className="flex min-w-0 items-center gap-[9px]">
+            {/* ON THE RESTING CARD TOO: how old the figure is belongs to the answer (the owner,
+              28 December 2026), where the reading line under it only explains it. */}
+            <span className="min-w-0 truncate text-[11px] text-text-muted">
+              <AmountUpdated accounts={accounts} />
+            </span>
+            <CardDetail>
+              <ChevronDown
+                size={9}
+                strokeWidth={1.6}
+                className={cn(
+                  // Her chevron time, and the drawer’s: the mark turns WITH what it opens, not behind it.
+                  "shrink-0 text-text-muted transition-transform duration-[var(--t-kaart)]",
+                  open && "rotate-180",
+                  // No rows, no chevron: the mark is the promise, so it may not be there when there
+                  // is nothing behind it.
+                  !hasDrawerRows && "hidden",
+                )}
+                aria-hidden="true"
+              />
+            </CardDetail>
+          </span>
         </span>
 
         <span className="flex min-w-0 flex-wrap items-baseline gap-x-[14px] gap-y-1">
@@ -453,6 +461,8 @@ function SafeToSpendCardInner() {
           </CardDetail>
         </span>
       </Collapsed>
+
+      <AmountBehind accounts={accounts} />
 
       {/* THE PACE BAR — her word for it is the card's core: "without those two figures € 3.401
           is a number without a verdict". Same grammar as the savings ring: the FILL is where you

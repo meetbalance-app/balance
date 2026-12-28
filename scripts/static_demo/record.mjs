@@ -1,7 +1,7 @@
-/* RECORDS THE STATIC DEMO: the app's pages as files, and what the backend answers about the two
- * invented households. `build.sh` starts both servers and calls this.
+/* RECORDS THE STATIC DEMO: the app's pages as files, and what the backend answers about the three
+ * invented households. `build.sh` starts the servers and calls this.
  *
- *     node scripts/static_demo/record.mjs --app http://127.0.0.1:13010 --us http://… --nl http://… --out landing/dist/demo
+ *     node scripts/static_demo/record.mjs --app http://127.0.0.1:13010 --us http://… --nl http://… --tight http://… --out landing/dist/demo
  *
  * The API is recorded by using the app: a browser opens every page, takes every period of the
  * picker, steps back through the months, and each answer is kept under its own address. What the
@@ -21,7 +21,8 @@ const ROOT = join(HERE, "..", "..");
 const arg = (name) => process.argv[process.argv.indexOf(`--${name}`) + 1];
 const OUT = arg("out");
 const APP = `${arg("app")}/demo`;
-const BACKENDS = { us: arg("us"), nl: arg("nl") };
+const BACKENDS = { us: arg("us"), nl: arg("nl"), tight: arg("tight") };
+const HOUSEHOLDS = Object.keys(BACKENDS);
 const FRONTEND = process.env.BALANCE_FRONTEND_DIR ?? join(ROOT, "frontend");
 const { chromium } = createRequire(join(FRONTEND, "package.json"))("playwright");
 const API = "/api/v1";
@@ -183,7 +184,7 @@ async function pages(names) {
 /* ── The stand-in, held against the backend ────────────────────────────────────────────────── */
 async function compare(household, day, { ask, names }) {
   const window = { fetch: async (u) => new Response(readFileSync(join(OUT, u.replace("/demo/", "")))) };
-  const box = vm.createContext({ window, document: { readyState: "loading" }, addEventListener() {}, setTimeout, clearTimeout, location: { search: `?household=${household}`, pathname: "/demo/", hash: "", href: "http://x/demo/", origin: "http://x" }, history: { replaceState() {} }, localStorage: { getItem: () => null, setItem() {} }, navigator: { language: "en" }, Navigator: class {}, URL, URLSearchParams, Response, Request, Headers });
+  const box = vm.createContext({ window, document: { readyState: "loading", documentElement: { dataset: {} } }, addEventListener() {}, setTimeout, clearTimeout, location: { search: `?household=${household}`, pathname: "/demo/", hash: "", href: "http://x/demo/", origin: "http://x" }, history: { replaceState() {} }, localStorage: { getItem: () => null, setItem() {} }, navigator: { language: "en" }, Navigator: class {}, MutationObserver: class {}, URL, URLSearchParams, Response, Request, Headers });
   vm.runInContext(readFileSync(join(OUT, "stand-in.js"), "utf8"), box);
   const month = day.slice(0, 7);
   const cat = (await ask("/categories")).body.slice(0, 40).filter((_, i) => i % 9 === 0).map((c) => c.id);
@@ -210,7 +211,7 @@ cpSync(join(FRONTEND, process.env.NEXT_DIST_DIR ?? ".next", "static"), join(OUT,
 for (const f of ["favicon.svg", "favicon-16x16.png", "favicon-32x32.png", "apple-touch-icon.png"]) cpSync(join(FRONTEND, "public", f), join(OUT, f));
 write("manifest.webmanifest", JSON.stringify({ name: "Balance demo", start_url: "/demo/", scope: "/demo/", display: "browser" }));
 const browser = await chromium.launch();
-const [us, nl] = await Promise.all(["us", "nl"].map((h) => record(browser, h)));
+const recorded = await Promise.all(HOUSEHOLDS.map((h) => record(browser, h)));
 await browser.close();
-await pages([...new Set([...us.names, ...nl.names])]);
-await Promise.all([compare("us", day, us), compare("nl", day, nl)]);
+await pages([...new Set(recorded.flatMap((r) => r.names))]);
+await Promise.all(HOUSEHOLDS.map((h, i) => compare(h, day, recorded[i])));

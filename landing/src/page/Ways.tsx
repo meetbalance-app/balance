@@ -9,6 +9,7 @@ import { Install } from './Install';
 import { INTL, fill, type Money } from './money';
 import { clamp } from './scroll';
 import { FREE, TODAY } from './example';
+import { BankFinder } from './BankFinder';
 import { Head } from './Head';
 
 export const REPO = 'https://github.com/meetbalance-app/balance';
@@ -55,14 +56,15 @@ export function Learn({ s }: { s: Story }) {
 }
 
 /** Which banks it reads: the largest way in on the disc, the others in words. */
-export function Banks({ s }: { s: Story }) {
+export function Banks({ s, locale }: { s: Story; locale: Locale }) {
   const b = s.banks;
   return (
     <section className="act act-banks" id="bank" data-scene="banks">
       <div className="act-pin" data-pin="">
-        <div className="act-words"><Head a={b.head} /><p className="lead">{b.body}</p><p className="lead">{b.also}</p></div>
+        <div className="act-words"><Head a={b.head} /><p className="lead">{b.body}</p><p className="lead">{b.also}</p><p className="show-demo"><button type="button" className="note-open" popoverTarget="find-bank">{s.finder.open}</button></p></div>
         <div className="hung"><b className="face face-bank is-light" data-disc="1">{b.big}</b><p className="caption" data-disc="1" data-place="fixed">{b.what}</p></div>
       </div>
+      <BankFinder s={s} locale={locale} />
     </section>
   );
 }
