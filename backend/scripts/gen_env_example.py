@@ -356,7 +356,7 @@ EXTRA_VARS: list[dict[str, str]] = [
     {
         "group": "Smoke checks",
         "name": "BALANCE_DEMO_URL",
-        "default": "https://demo.meetbalance.app",
+        "default": "https://meetbalance.app/demo",
         "where": "smoke_public.sh env",
         "description": "Public demo origin probed by the public smoke test.",
     },

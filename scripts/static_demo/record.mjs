@@ -50,8 +50,8 @@ async function record(browser, household) {
   if (!(await ask("/questions/round", "{}")).body?.round?.ids?.length) fail(`${household}: the demo has no round of questions`);
   const now = {}, more = {};
   let into = now;
-  const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, locale: "en-US", timezoneId: "Europe/Amsterdam" });
-  const phone = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: "en-US", timezoneId: "Europe/Amsterdam", hasTouch: true, isMobile: true });
+  const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, locale: "en-US", timezoneId: timezone });
+  const phone = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: "en-US", timezoneId: timezone, hasTouch: true, isMobile: true });
   for (const screen of [context, phone]) await screen.route((u) => u.pathname.startsWith("/api/"), async (route) => {
     const q = route.request();
     const u = new URL(q.url());
@@ -201,8 +201,9 @@ async function compare(household, day, { ask, names }) {
   console.log(`[static-demo] ${household}: ${samples.length * 3} answers the same as the backend's`);
 }
 
-// The backend's day (`today_local`).
-const day = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Amsterdam" });
+// The day it is for the backend, on the clock it answers for.
+const { timezone } = (await (await signIn(BACKENDS.nl))("/region")).body;
+const day = new Date().toLocaleDateString("sv-SE", { timeZone: timezone });
 mkdirSync(OUT, { recursive: true });
 write("stand-in.js", readFileSync(join(HERE, "stand-in.js"), "utf8").replace("__RECORDED_DAY__", day));
 cpSync(join(FRONTEND, process.env.NEXT_DIST_DIR ?? ".next", "static"), join(OUT, "_next", "static"), { recursive: true });
