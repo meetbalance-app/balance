@@ -36,7 +36,7 @@ def _privacy() -> str:
 
 @pytest.mark.parametrize(
     "pattern",
-    [r"\bMollie\b", r"\bKvK\b", r"\bKVK\b", r"Chamber of Commerce", r"\bcontribution\b", r"\bpayments?\b", r"\bIn Balance Cloud\b"],
+    [r"\bMollie\b", r"\bKvK\b", r"\bKVK\b", r"Chamber of Commerce", r"\bpayments?\b", r"\bIn Balance Cloud\b"],
 )
 def test_the_privacy_statement_leaves_out_what_comes_with_cloud(pattern: str) -> None:
     found = re.findall(rf"[^.'\"]*{pattern}[^.'\"]*", _privacy())

@@ -97,6 +97,7 @@ module.exports = {
         },
         "brand-cream": "rgb(var(--c-brand-cream) / <alpha-value>)",
         "brand-dot": "rgb(var(--c-brand-dot) / <alpha-value>)",
+        "brand-dot-text": "rgb(var(--c-brand-dot-text) / <alpha-value>)",
         warn: "rgb(var(--c-warn) / <alpha-value>)",
         "warn-soft": "rgb(var(--c-warn-soft) / <alpha-value>)",
         // Budget-bar STATUS fills. A budget bar codes how you are doing against the budget,

@@ -163,6 +163,7 @@
     bar.append(says, link("household", SAYS[tongue][other[0]], `${HOME}/?household=${other[1]}`), around, link("back", SAYS[tongue].back, tongue === "en" ? "/" : `/${tongue}/`));
     css(bar, { display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "2px 18px", padding: "9px 16px", textAlign: "center", fontSize: "13px", lineHeight: "1.45", background: "#5a1424", color: "#f6f4f0" });
     document.body.prepend(bar);
+    new MutationObserver(() => { if (!bar.isConnected) document.body.prepend(bar); }).observe(document.body, { childList: true });
     // Once by itself, for who opens the demo for the first time; after that only when asked for. In
     // a language it does not speak it waits to be asked: it finds its subjects by their names.
     if (atHome() && (touring || (SAYS[spoken] && !stored("balance.demo-tour")))) tour();
@@ -258,8 +259,14 @@
     show();
     place();
   }
-  if (document.readyState === "complete") strip();
-  else addEventListener("load", () => setTimeout(strip, 0));
+  /* The app takes over the page it was sent. If something is in there that it did not send, it
+     builds the page anew, without the bar: so the bar waits until React's own mark is on the body,
+     which on a slow telephone is long after `load`. After ten seconds it comes regardless. */
+  function whenTaken(then, tries = 200) {
+    if (tries && !Object.keys(document.body ?? {}).some((k) => k.startsWith("__reactFiber$"))) setTimeout(whenTaken, 50, then, tries - 1);
+    else setTimeout(then, 0);
+  }
+  whenTaken(strip);
   /* The app answers a refused write with its own red "saving failed, try again". Nothing failed and
      trying again does not help, so what it puts up in that first second is left out: the card
      below says what is the case. An error the app shows on its own account is untouched. */

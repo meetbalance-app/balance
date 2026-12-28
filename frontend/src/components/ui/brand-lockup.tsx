@@ -102,7 +102,7 @@ export function BrandLockup({
         {t("common.brandName")}
         {/* The dot keeps its own brand token in both themes — a brand decision, not a formatting
           detail, and the one part of the wordmark that is not the typeface. */}
-        <span className="text-brand-dot">.</span>
+        <span className="text-brand-dot-text">.</span>
       </span>
     </span>
   );

@@ -1185,7 +1185,7 @@ async def base_currency(request: pytest.FixtureRequest, db_session: AsyncSession
 
 
 @pytest.fixture
-def own_session(setup_database: None, monkeypatch: pytest.MonkeyPatch) -> None:
+def own_session(setup_database: None, monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
     """Make the code that opens its OWN session read the test database.
 
     WHY ANY OF THIS IS NEEDED. The suite binds the app to its test database through
@@ -1219,6 +1219,13 @@ def own_session(setup_database: None, monkeypatch: pytest.MonkeyPatch) -> None:
     # A fixture that quietly patches nothing is the defect this exists because of: it would leave
     # every test that requests it measuring an empty database and passing.
     assert patched, "own_session patched nothing — has AsyncSessionLocal moved or been renamed?"
+    yield
+    # A module first imported DURING the test (a router the app loads at its first request) took the
+    # test's factory at its import: monkeypatch never set it there and does not put it back, and every
+    # later test in this process that swaps the real one passes that module by.
+    for module in list(sys.modules.values()):
+        if module is not None and getattr(module, "AsyncSessionLocal", None) is TestAsyncSessionLocal:
+            module.AsyncSessionLocal = real
 
 
 @pytest_asyncio.fixture

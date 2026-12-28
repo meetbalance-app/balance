@@ -431,10 +431,12 @@ async def test_one_networks_sign_ins_in_flight_are_capped_and_no_other_network_m
     auth_endpoints._next_turn[0] = time.monotonic() + 1
 
     async def until(count: int) -> None:
-        for _ in range(1000):
+        # Half a minute at most, by the clock: each sign-in reads the database in a thread of its own,
+        # and a thousand turns of the loop were over before a busy runner had answered.
+        for _ in range(3000):
             if len(waiting) >= count:
                 return
-            await asyncio.sleep(0)
+            await asyncio.sleep(0.01)
         raise AssertionError(f"{len(waiting)} of {count} sign-ins reached their turn")
 
     cap = auth_endpoints._SIGN_INS_IN_FLIGHT_PER_PREFIX_MAX

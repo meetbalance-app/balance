@@ -169,12 +169,13 @@ jobs:
         run: |
           set -euo pipefail
           want="$(git rev-parse HEAD)"
-          pages="$(find landing/dist -name index.html | wc -l)"
+          # The three founding addresses are no built pages: they are files that forward to the home page.
+          pages="$(find landing/dist -name index.html -not -path "*/founding/*" | wc -l)"
           test "$pages" -ge 6 || { echo "::error::$pages built page(s), not the six or more"; exit 1; }
           if grep -rl --include=index.html '<div id="root"></div>' landing/dist; then
             echo "::error::the pages above shipped client-rendered only"; exit 1
           fi
-          unstamped="$(grep -rLF --include=index.html "<meta name=\"balance-build\" content=\"$want\"" landing/dist || true)"
+          unstamped="$(grep -rLF --include=index.html --exclude-dir=founding "<meta name=\"balance-build\" content=\"$want\"" landing/dist || true)"
           test -z "$unstamped" || { echo "::error::pages without the build id $want: $unstamped"; exit 1; }
           if grep -rl 'data-website-id' landing/dist; then
             echo "::error::the release's landing carries an analytics tag (the files above)"; exit 1

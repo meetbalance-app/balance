@@ -479,7 +479,7 @@
     "thresholdWarning": "Laagste saldo {amount}, onder je ondergrens van {threshold}",
     "emptyLine": "Zodra je eerste transacties binnen zijn, rekenen we uit wat er tot het einde van de maand vrij is.",
     "behindOne": "{name}, laatst bijgewerkt: {when}. Wat daarna kwam, zit nog niet in dit bedrag.",
-    "behindMany": "{count} rekeningen lopen achter. Oudste stand: {when}. Wat daarna kwam, zit nog niet in dit bedrag.",
+    "behindMany": "{count} rekeningen lopen achter. Oudste update: {when}. Wat daarna kwam, zit nog niet in dit bedrag.",
     "unreadOne": "De eerste sync van {name} is nog niet klaar, dus dit bedrag kan nog veranderen.",
     "unreadMany": "De eerste sync van {count} rekeningen is nog niet klaar, dus dit bedrag kan nog veranderen.",
     "committed_plural": "Vastgelegd voor {count} terugkerende posten",
