@@ -42,6 +42,8 @@ const { common } = JSON.parse(readFileSync(join(ROOT, "frontend", "src", "lib", 
 const BROKEN = [common.loadError, common.loadErrorBody, common.actionFailed];
 const HOUSEHOLDS = { us: "American", nl: "Dutch household", tight: "tight budget" };
 const SCREENS = { desktop: { width: 1440, height: 900 }, phone: { width: 390, height: 844 } };
+/* Three browsers share one small machine: a page may take its time there, and none takes this long. */
+const SLOW = 40000;
 const wrong = [];
 
 async function inBrowser(name) {
@@ -57,7 +59,7 @@ async function inBrowser(name) {
     page.on("console", (m) => { if (m.type() === "error") found.push(`the console says: ${m.text().slice(0, 200)}`); });
     page.on("request", (r) => { if (/^http/.test(r.url()) && !r.url().startsWith(ORIGIN)) found.push(`asks ${r.url()}`); });
     await page.goto(`${ORIGIN}/demo${path}`, { waitUntil: "load" });
-    await page.waitForSelector("#static-demo", { timeout: 15000 });
+    await page.waitForSelector("#static-demo", { timeout: SLOW });
     return { page, found, close: () => context.close() };
   };
   const tried = async (what, run) => {
@@ -79,7 +81,7 @@ async function inBrowser(name) {
         const { page, found, close } = await visit(screen, `${path}/?household=${household}&lang=en`);
         try {
           await page.waitForLoadState("networkidle", { timeout: 8000 }).catch(() => {});
-          await page.waitForFunction(() => (document.querySelector("main")?.innerText.trim().length ?? 0) > 25, null, { timeout: 8000 }).catch(() => found.push("stays empty"));
+          await page.waitForFunction(() => (document.querySelector("main")?.innerText.trim().length ?? 0) > 25, null, { timeout: SLOW }).catch(() => found.push("stays empty"));
           // The app asks a refused read once more after a second, and only then says so.
           await page.waitForTimeout(2500);
           const { bar, red } = await page.evaluate((broken) => ({
@@ -88,6 +90,8 @@ async function inBrowser(name) {
             red: [...document.querySelectorAll('[role="alert"], .state-error, p.text-danger, main *, body > *')].filter((e) => (e.matches('[role="alert"], .state-error, p.text-danger') || broken.some((b) => [...e.childNodes].some((n) => n.nodeType === 3 && n.data.includes(b)))) && !e.closest("[inert]") && e.getClientRects().length && e.textContent.trim()).map((e) => `shows “${e.textContent.trim().slice(0, 90)}”`),
           }), BROKEN);
           if (!bar.includes(HOUSEHOLDS[household])) found.push(`the bar does not name the household: “${bar}”`);
+          // The phone's shell knows its screens by their address, and draws the computer's under any other.
+          if (path && page.url().split(/[?#]/)[0].endsWith("/")) found.push("keeps GitHub's slash behind the address, so a phone gets the computer's screen");
           return [...new Set([...found, ...red])];
         } finally { await close(); }
       }]);
@@ -97,7 +101,7 @@ async function inBrowser(name) {
         const { page, found, close } = await visit(screen, `/?lang=${lang}&household=nl`, { toured: false });
         try {
           const card = page.locator("#static-demo-guide");
-          await card.waitFor({ timeout: 15000 });
+          await card.waitFor({ timeout: SLOW });
           for (let step = 1; step <= 4; step++) {
             await page.waitForTimeout(300);
             if (!(await card.innerText()).includes(`${step} / 4`)) found.push(`step ${step} does not come`);

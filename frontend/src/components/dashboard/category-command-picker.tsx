@@ -547,7 +547,7 @@ export function CategoryCommandPicker({
       onMouseEnter={() => setActive(i)}
       onClick={() => choose(o.id)}
       className={cn(
-        "flex items-center gap-[10px] rounded-pill px-[10px] py-[9px] text-left transition-colors",
+        "flex items-center gap-[10px] rounded-pill px-[10px] py-[9px] text-left transition-colors max-sm:min-h-[44px]",
         indent && !multiple && "pl-[24px]",
         i === active ? "bg-bg-elevated text-text-primary" : "text-text-secondary",
       )}
@@ -627,7 +627,7 @@ export function CategoryCommandPicker({
           value={term}
           onChange={(e) => setTerm(e.target.value)}
           placeholder={t("categorize.pickerSearch")}
-          className="min-w-0 flex-1 border-0 bg-transparent text-[13px] text-text-primary outline-none placeholder:text-text-muted"
+          className="min-w-0 flex-1 border-0 bg-transparent text-[13px] text-text-primary outline-none placeholder:text-text-muted max-sm:-my-[11px] max-sm:h-[44px]"
         />
         {/* The keycaps are strings too. `esc` and the return glyph are what a reader reads off
           their own keyboard, and a locale whose keys are labelled differently has to be able to

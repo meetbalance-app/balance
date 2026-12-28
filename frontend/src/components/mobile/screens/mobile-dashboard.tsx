@@ -22,6 +22,7 @@ import {
   useInvestments,
   useFirstWholeMonth,
 } from "@/hooks/use-api";
+import { useFxReady } from "@/hooks/use-fx-ready";
 import { isOverEnvelope } from "@/lib/budget-boundary";
 import { isWholeMonth } from "@/lib/ledger-bounds";
 import { monthKeyOf } from "@/lib/budget-month";
@@ -46,6 +47,7 @@ import {
 import { GoalRing } from "@/components/dashboard/savings-goals-card";
 import { deltaBaselineIsOlder } from "@/components/dashboard/net-worth-breakdown";
 import { AmountBehind, AmountUpdated } from "@/components/dashboard/amount-age";
+import { CardStale, CardUnconverted } from "@/components/dashboard/card-states";
 import { ErrorState } from "@/components/dashboard/error-state";
 import { readList, readRecord } from "@/components/mobile/answer-shape";
 import { countsToday } from "@/lib/account-counts";
@@ -147,7 +149,8 @@ export function MobileDashboard() {
   const accountsQuery = useAccounts();
   const { rows: accounts, failed: accountsFailed } = readList(accountsQuery);
   const investmentsQuery = useInvestments(false);
-  const { failed: investmentsFailed } = readList(investmentsQuery);
+  const { rows: investments, failed: investmentsFailed } = readList(investmentsQuery);
+  const { missing: fxMissing } = useFxReady(accounts.map((a) => a.currency));
   /* THE DESKTOP CARD'S FLOOR, one screen further along (#1538). Measured on a fresh install whose
      first booking fell on 23 September, with today the 25th: this hero said "On track" and the
      tile under it "Savings rate -109%", from € 75 in and € 157 out over three days of a month.
@@ -217,14 +220,25 @@ export function MobileDashboard() {
      the row COUNT out of the cashflow trace, never `income === 0 && expenses === 0`, because a
      zero is a measurement and this has to distinguish an absence from one. Without a trace there
      is no count at all, so the trace has to exist first. */
-  const noAccounts = !accountsFailed && !accounts.some(countsToday);
+  const noAccounts =
+    accountsQuery.data !== undefined && !accountsFailed && !accounts.some(countsToday);
   /* A FAILED READ IS NOT A FIRST RUN (#1788). A failed accounts read left the list undefined, so
      `noAccounts` came out true and the hero told the reader their first transactions had yet to
      arrive, with nothing on the screen saying a read had failed. The half on screen says so now,
      for the reads its figures come from. */
-  const heroFailed =
-    accountsFailed ||
-    (hero === "spend" ? stsFailed : sumFailed || (!periodPast && investmentsFailed));
+  const heroReads = [
+    { query: accountsQuery, failed: accountsFailed, held: accounts.length > 0 },
+    ...(hero === "spend"
+      ? [{ query: stsQuery, failed: stsFailed, held: sts !== undefined }]
+      : [{ query: sumQuery, failed: sumFailed, held: sum !== undefined }]),
+    ...(hero === "wealth" && !periodPast
+      ? [{ query: investmentsQuery, failed: investmentsFailed, held: investments.length > 0 }]
+      : []),
+  ].filter((read) => read.failed);
+  const heroFailed = heroReads.some((read) => !read.held);
+  const retryHero = () => {
+    for (const { query } of heroReads) void query.refetch();
+  };
   const bandRowCount = sum?.cashflow_trace?.steps?.reduce((n, s) => n + (s.count ?? 0), 0);
   const bandEmpty = bandRowCount === 0;
 
@@ -370,16 +384,20 @@ export function MobileDashboard() {
             { value: "wealth", label: t("mobile.heroWealth") },
           ]}
         />
+        {/* As on the desktop card: figures a failed refresh kept say when they were last true (#2087),
+            and a dash for want of a rate names the currency. */}
+        {!heroFailed && heroReads.length > 0 && (
+          <CardStale
+            className="mb-3"
+            lastSuccessAt={Math.min(...heroReads.map((read) => read.query.dataUpdatedAt))}
+            onRetry={retryHero}
+          />
+        )}
+        {!heroFailed && <CardUnconverted className="mb-3" codes={fxMissing} />}
         {heroFailed ? (
           <>
             <Label>{t(hero === "spend" ? "safeToSpend.title" : "kpi.netWorth")}</Label>
-            <ErrorState
-              className="mt-2"
-              onRetry={() => {
-                for (const query of [accountsQuery, stsQuery, sumQuery, investmentsQuery])
-                  void query.refetch();
-              }}
-            />
+            <ErrorState className="mt-2" onRetry={retryHero} />
           </>
         ) : hero === "spend" && noAccounts ? (
           /* NOTHING CONNECTED YET — the desktop card's own empty state, same sentence, same key.
@@ -431,8 +449,13 @@ export function MobileDashboard() {
               <strong className="font-semibold text-text-primary tabular-nums">
                 {formatEur(sts?.per_day ?? null, "exact")}
               </strong>
-              {t("mobile.perDaySuffix")} ·{" "}
-              {t("mobile.daysLeft", { days: sts?.remaining_days ?? 0 })}
+              {t("mobile.perDaySuffix")}
+              {sts?.remaining_days != null &&
+                ` · ${
+                  sts.remaining_days === 1
+                    ? t("safeToSpend.dayLeftOne")
+                    : t("mobile.daysLeft", { days: sts.remaining_days })
+                }`}
             </div>
             <div className="mt-1 text-[11.5px] text-text-muted">
               <AmountUpdated accounts={accountsQuery.data} />

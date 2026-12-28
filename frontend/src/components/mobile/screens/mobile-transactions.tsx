@@ -27,7 +27,7 @@ import { getActiveBcp47 } from "@/lib/i18n/runtime";
 import { parseMoney } from "@/lib/money-input";
 import { HIGH_VALUE_SIZE, type TransactionFilter, type TransactionRead } from "@/lib/types";
 import { readList } from "@/components/mobile/answer-shape";
-import { Card, Amount, Chip, BottomSheet } from "@/components/mobile/mobile-ui";
+import { Card, Amount, Chip, BottomSheet, THUMB_HEIGHT } from "@/components/mobile/mobile-ui";
 import { FieldRefusal, REFUSED_RING } from "@/components/ui/field-refusal";
 import { TransactionDetailDrawer } from "@/components/dashboard/transaction-detail-drawer";
 import { parseTxnDisplay } from "@/components/dashboard/transaction-parsing";
@@ -252,7 +252,7 @@ export function MobileTransactions() {
           type="button"
           aria-label={t("mobile.moreActions")}
           onClick={() => setMenuOpen(true)}
-          className="ml-auto -mr-1 w-9 h-9 flex items-center justify-center rounded-full text-text-secondary"
+          className="relative after:absolute after:-inset-1 ml-auto -mr-1 w-9 h-9 flex items-center justify-center rounded-full text-text-secondary"
         >
           <MoreHorizontal size={20} strokeWidth={2} />
         </button>
@@ -267,13 +267,13 @@ export function MobileTransactions() {
         <input
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="flex-1 bg-transparent outline-none text-[17px] text-text-primary placeholder:text-text-subtle min-w-0"
+          className="flex-1 h-full bg-transparent outline-none text-[17px] text-text-primary placeholder:text-text-subtle min-w-0"
           placeholder={t("transactions.searchByPlaceholder")}
         />
       </div>
 
       {/* filters */}
-      <div className="flex items-center gap-2.5">
+      <div className="flex flex-wrap items-center gap-x-1.5 gap-y-3 min-[380px]:gap-x-2.5">
         <Chip active={dir === "all"} onClick={() => setDir("all")}>
           {t("mobile.txAll")}
         </Chip>
@@ -287,7 +287,7 @@ export function MobileTransactions() {
           type="button"
           onClick={() => setFiltersOpen(true)}
           aria-label={t("mobile.txFilters")}
-          className="ml-auto inline-flex items-center gap-1.5 h-9 px-3 rounded-full border border-border bg-bg-surface text-text-secondary text-[13px] font-semibold"
+          className={`${THUMB_HEIGHT} ml-auto shrink-0 inline-flex items-center gap-1.5 h-9 px-3 rounded-full border border-border bg-bg-surface text-text-secondary text-[13px] font-semibold`}
         >
           <SlidersHorizontal size={15} strokeWidth={1.9} />
           {advCount > 0 && <span className="text-[11.5px] font-bold text-accent">{advCount}</span>}

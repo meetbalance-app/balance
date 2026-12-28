@@ -72,8 +72,28 @@ async function record(browser, household) {
   });
   const pages = Array.from({ length: 6 }, () => context.newPage());
   const [board, reports, rest, ...others] = await Promise.all(pages);
-  const settle = async (p) => { await p.waitForLoadState("networkidle", { timeout: 8000 }).catch(() => {}); await p.waitForTimeout(150); };
-  const open = async (p, path) => { await p.goto(APP + path); await settle(p); };
+  /* NOTHING UNDER WAY FOR A WHILE, counted here: Playwright's "networkidle" is met once per page and
+     then for good, so after a click it waited for nothing, and a slow machine left answers out. */
+  const traffic = new Map();
+  for (const screen of [context, phone]) {
+    const seen = (by) => (q) => {
+      const page = q.serviceWorker?.() ? null : q.frame().page();
+      if (page) traffic.set(page, { open: Math.max(0, (traffic.get(page)?.open ?? 0) + by), at: Date.now() });
+    };
+    screen.on("request", seen(1));
+    for (const end of ["requestfinished", "requestfailed"]) screen.on(end, seen(-1));
+  }
+  const settle = async (p) => {
+    const until = Date.now() + 20000;
+    await p.waitForTimeout(150);
+    for (let t; (t = traffic.get(p)) && (t.open > 0 || Date.now() - t.at < 700) && Date.now() < until; ) await p.waitForTimeout(100);
+  };
+  const open = async (p, path) => {
+    traffic.delete(p);
+    await p.goto(APP + path);
+    await p.waitForFunction(() => (document.querySelector("main")?.innerText.trim().length ?? 0) > 25, null, { timeout: 20000 }).catch(() => fail(`${household}: ${path || "/"} stays empty`));
+    await settle(p);
+  };
 
   await open(board, "");
   await Promise.all([

@@ -68,10 +68,13 @@
   // For the app's own Demo menu, which knows two households and would call this third one Dutch.
   if (household === "tight") document.documentElement.dataset.recordedHousehold = household;
   const touring = asked.has("tour");
-  if (lang || touring || asked.has("household")) {
-    for (const name of ["lang", "household", "tour"]) asked.delete(name);
-    history.replaceState(history.state, "", location.pathname + (asked.size ? `?${asked}` : "") + location.hash);
-  }
+  for (const name of ["lang", "household", "tour"]) asked.delete(name);
+  /* GitHub Pages ends a page's address in a slash and Next does not: the phone's shell knows its
+     screens by their address, and drew the computer's under "/budgets/". */
+  const path = location.pathname === `${HOME}/` ? location.pathname : location.pathname.replace(/\/$/, "");
+  const rest = asked.toString();
+  const address = path + (rest && `?${rest}`) + location.hash;
+  if (address !== location.pathname + location.search + location.hash) history.replaceState(history.state, "", address);
 
   /* Two one-time cards that ask about an installation of one's own: not here. */
   keep("balance.app-lock-onboarding.v1", "1");
