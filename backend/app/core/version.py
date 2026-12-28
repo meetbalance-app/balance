@@ -31,7 +31,7 @@ from pathlib import Path
 # install. It is a build fact: there is nothing a box could usefully set it to that the code it is
 # running does not already know. A `.env` that still carries the old line is not read (`Settings`
 # uses `extra="ignore"`).
-APP_VERSION = "0.5.1"
+APP_VERSION = "0.5.2"
 
 # .../backend/app/core/version.py → parents[3] == repo root (where .git lives).
 _REPO_ROOT = Path(__file__).resolve().parents[3]
