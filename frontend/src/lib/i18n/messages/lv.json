@@ -478,6 +478,8 @@
     "dayLeftOne": "vēl 1 dienu",
     "thresholdWarning": "Zemākais punkts {amount}, zem jūsu minimuma {threshold}",
     "emptyLine": "Tiklīdz ieradīsies jūsu pirmās transakcijas, mēs aprēķinām, cik daudz ir brīvi iztērējams līdz mēneša beigām.",
+    "behindOne": "{name}, pēdējā atjaunināšana: {when}. Vēlākais šajā summā vēl nav iekļauts.",
+    "behindMany": "Konti, kas atpaliek: {count}. Vecākā atjaunināšana: {when}. Vēlākais šajā summā vēl nav iekļauts.",
     "committed_plural": "Apņemies {count} periodiskajiem maksājumiem",
     "committedWithCards": "Apņemties {count} regulārai maksai un jūsu karšu atlikumiem",
     "committedWithCards_plural": "Apņemties {count} regulārām maksām un jūsu karšu atlikumiem",

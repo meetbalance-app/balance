@@ -478,6 +478,8 @@
     "dayLeftOne": "por 1 día más",
     "thresholdWarning": "Punto más bajo {amount}, por debajo de tu límite de {threshold}",
     "emptyLine": "Tan pronto como lleguen tus primeras transacciones, calculamos cuánto tienes libre para gastar hasta fin de mes.",
+    "behindOne": "{name}, última actualización: {when}. Lo que haya pasado desde entonces aún no está en este importe.",
+    "behindMany": "{count} cuentas van con retraso. Actualización más antigua: {when}. Lo que haya pasado desde entonces aún no está en este importe.",
     "committed_plural": "Comprometido con {count} cargos recurrentes",
     "committedWithCards": "Comprometido con {count} cargo recurrente y tus saldos de tarjeta",
     "committedWithCards_plural": "Comprometido con {count} cargos recurrentes y tus saldos de tarjeta",

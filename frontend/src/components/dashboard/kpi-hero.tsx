@@ -154,17 +154,17 @@ function StatCard({
   const delta = deltaInput ? (
     <span
       className={cn(
-        "inline-flex flex-none items-center gap-[2px] rounded-full px-[6px] py-[2px] text-[9px] font-semibold tabular whitespace-nowrap",
+        "inline-flex max-w-full items-center gap-[2px] rounded-full px-[6px] py-[2px] text-[9px] font-semibold tabular whitespace-nowrap",
         deltaInput.good ? "bg-income-soft text-income" : "bg-expense-soft text-expense",
       )}
       title={deltaWindow}
       aria-label={`${deltaInput.label} ${deltaWindow}`}
     >
-      <DeltaArrow size={8} strokeWidth={1.8} />
+      <DeltaArrow size={8} strokeWidth={1.8} className="flex-none" />
       {/* The digit-width guarantee sits on the figure itself, not four lines up on the pill:
         this badge carries a percentage in two cells and an amount in the third, and only the
         element that actually holds digits can promise they line up. */}
-      <span className="tabular">{deltaInput.label}</span>
+      <span className="tabular truncate">{deltaInput.label}</span>
     </span>
   ) : null;
   // Negative figures carry the expense tone in both themes (owner, 2026-07-27); income is always
@@ -224,8 +224,9 @@ function StatCard({
         far edge of the cell — the two belong to each other, and separated by 200px of white they
         read as two facts rather than one. This is also why the band needs no reserved second
         line: switching the comparison on adds a badge inside a row that already has the height
-        for it, so nothing moves. */}
-      <div className="flex min-w-0 items-center gap-[8px]">
+        for it, so nothing moves. ONLY WHERE THE CELL IS TOO NARROW FOR BOTH does the badge go under
+        the figure: "€ 196 more than to 28 Dec" ran over the next cell's amount on a tablet. */}
+      <div className="flex min-w-0 flex-wrap items-center gap-x-[8px] gap-y-[5px]">
         {emptyBand ? (
           /* The figure's box, kept and emptied. Her rule is that the bar does not change height
              when the first transaction arrives, and 23px is what the figure occupies
@@ -1165,7 +1166,7 @@ export const KpiHero = memo(function KpiHero({ period, onDrilldownType, slot }: 
       : { value: v, good: good(v), label: `${formatDecimal(Math.abs(v), 0)}%`, yoy: yoyMode };
   const incomeDelta = pctDelta(incomeMom, (n) => n >= 0);
   /* THE EXPENSES PILL IN MONTH MODE: an amount with its direction, no cents, the day in the
-     short month (the band is tight and the pill may not wrap) — "€ 214 more than to 20 Sep". The
+     short month (the band is tight: the pill's own words stay on one line) — "€ 214 more than to 20 Sep". The
      difference is the one subtraction this band already makes for cashflow; the two sums are the
      server's. Withheld when either side is. */
   const toDateSentence =

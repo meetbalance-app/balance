@@ -478,6 +478,8 @@
     "dayLeftOne": "per 1 giorno in più",
     "thresholdWarning": "Punto più basso {amount}, sotto il tuo limite di {threshold}",
     "emptyLine": "Non appena arrivano le tue prime transazioni, calcoliamo quanto puoi spendere liberamente fino alla fine del mese.",
+    "behindOne": "{name}, ultimo aggiornamento: {when}. Ciò che è successo dopo non è ancora in questo importo.",
+    "behindMany": "{count} conti sono in ritardo. Aggiornamento più vecchio: {when}. Ciò che è successo dopo non è ancora in questo importo.",
     "committed_plural": "Impegnato per {count} addebiti ricorrenti",
     "committedWithCards": "Impegnato per {count} addebito ricorrente e i saldi delle tue carte",
     "committedWithCards_plural": "Impegnato per {count} addebiti ricorrenti e i saldi delle tue carte",

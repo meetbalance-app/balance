@@ -478,6 +478,8 @@
     "dayLeftOne": "pentru încă 1 zi",
     "thresholdWarning": "Punctul minim {amount}, sub limita dvs. de {threshold}",
     "emptyLine": "De îndată ce primele tale tranzacții sosesc, calculăm cât poți cheltui liber până la sfârșitul lunii.",
+    "behindOne": "{name}, ultima actualizare: {when}. Ce s-a întâmplat de atunci nu este încă în această sumă.",
+    "behindMany": "{count} conturi sunt în urmă. Cea mai veche actualizare: {when}. Ce s-a întâmplat de atunci nu este încă în această sumă.",
     "committed_plural": "Angajat pentru {count} cheltuieli recurente",
     "committedWithCards": "Angajat să plătești {count} cheltuială recurentă și soldurile cardurilor tale",
     "committedWithCards_plural": "Angajat să plătești {count} cheltuieli recurente și soldurile cardurilor tale",

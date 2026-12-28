@@ -310,12 +310,13 @@ try {
      links it without a condition; were it private again, those links would be dead. */
   if (!config.REPO_PUBLIC) fail("links", "REPO_PUBLIC is off in landing/src/config.ts, and the page links the repository, which would answer 404");
   const urls = await server.ssrLoadModule("/src/urls.ts");
+  const banks = await server.ssrLoadModule("/src/banks.ts");
   for (const locale of LOCALES) {
     const ids = new Set([...home[locale].matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));
     const homes = new Set(Object.values(urls.HOME_URLS));
     for (const [, raw] of home[locale].matchAll(/<a\b[^>]*\shref="([^"]*)"/g)) {
       const href = decode(raw);
-      const known = href.startsWith("#") ? ids.has(href.slice(1)) : homes.has(href) || (config.WAITLIST_ENABLED && href === "mailto:info@meetbalance.app") || /^https:\/\/github\.com\/sponsors\/meetbalance-app\?frequency=one-time(&amount=(10|25|50))?$/.test(href) || href === urls.demoUrl(locale) || (config.PRIVACY_ENABLED && href === urls.PRIVACY_URLS[locale]) || /^https:\/\/github\.com\/meetbalance-app\/balance(\/|$)/.test(href);
+      const known = href.startsWith("#") ? ids.has(href.slice(1)) : homes.has(href) || href === "mailto:info@meetbalance.app" || /^https:\/\/github\.com\/sponsors\/meetbalance-app\?frequency=one-time(&amount=(10|25|50))?$/.test(href) || href === banks.BANK_LIST || href === banks.SIMPLEFIN || href === urls.demoUrl(locale) || (config.PRIVACY_ENABLED && href === urls.PRIVACY_URLS[locale]) || /^https:\/\/github\.com\/meetbalance-app\/balance(\/|$)/.test(href);
       if (!known) fail("links", `${locale}: a link to “${href}”, which is no part of this page, no page of the landing and not the repository`);
       const file = /\/blob\/main\/(.+)$/.exec(href)?.[1];
       if (file && !existsSync(join(ROOT, file))) fail("links", `${locale}: a link to ${file}, which is not in the repository`);

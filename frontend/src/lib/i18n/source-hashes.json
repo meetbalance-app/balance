@@ -1526,6 +1526,8 @@
     "reports.builderUi.xlsx.type": "f5387f9bb6ed",
     "reports.builderUi.yearsTable.lens": "fbbc84b48b1f",
     "reports.builderUi.yearsTable.readsWithFilter": "fb490a893f35",
+    "safeToSpend.behindMany": "dba35e8c810e",
+    "safeToSpend.behindOne": "a3481a2ca8e3",
     "safeToSpend.cardBalancesDue": "1477aedef799",
     "safeToSpend.committedCards": "a4a75621463f",
     "safeToSpend.committedWithCards": "b71c8485ea0d",

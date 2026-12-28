@@ -478,6 +478,8 @@
     "dayLeftOne": "még 1 napig",
     "thresholdWarning": "Legalacsonyabb pont {amount}, amely az {threshold} alsó korlát alatt van",
     "emptyLine": "Amint megérkeznek az első tranzakcióid, kiszámítjuk, mennyit tudsz költeni a hónap végéig.",
+    "behindOne": "{name}, utolsó frissítés: {when}. Ami azóta történt, még nincs benne ebben az összegben.",
+    "behindMany": "{count} számla le van maradva. A legrégebbi frissítés: {when}. Ami azóta történt, még nincs benne ebben az összegben.",
     "committed_plural": "{count} ismétlődő költséghez kötelezett",
     "committedWithCards": "{count} ismétlődő terheléshez és a bankkártyájának egyenlegéhez kötelezve",
     "committedWithCards_plural": "{count} ismétlődő terheléshez és a bankkártyájának egyenlegéhez kötelezve",

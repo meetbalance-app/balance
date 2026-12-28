@@ -78,7 +78,7 @@ Safe to spend answers a question about this month. One smaller figure beside it 
 
 That rate is a **trimmed mean over six months**: with at least five months of spending, the highest and the lowest are dropped and the rest averaged, so one December or one month away changes it very little — a rate that jumps every time a boiler breaks cannot be spent against. Only months Balance saw from their first day count: the month of your first transaction is left out unless it fell on the 1st, because part of a month averaged as a whole makes your spending look lower and the runway longer. Until one whole month has passed there is no rate, and the runway shows a dash.
 
-**The runway** divides your buffer by that rate: how many months your payment accounts would last if nothing came in and you carried on spending as you do. It is a measurement, not a plan: a direction of travel between two glances.
+**The runway** divides your buffer by that rate: how many months your payment accounts would last if nothing came in and you carried on spending as you do.
 
 Both explain themselves as the money figures do: point at the **mo** after the runway, or the **/day** after the daily allowance, and the panel says what went in and what came out — as the forecast's **%** and the well-being score's **out of 100** do.
 
@@ -98,7 +98,7 @@ The bar is drawn only when both halves are known. A month's spending that cannot
 
 > Lowest point $240, under your floor of $500
 
-The pace line and the runway sit here too; neither is a warning.
+**An account that is behind.** Beside the figure stands when it was last updated: the age of its oldest linked account. After three days without news a warning names that account, or says how many are behind: what you paid since is not off the amount yet.
 
 ## When it says nothing at all
 
@@ -106,7 +106,7 @@ On a fresh install, or with no account in your figures, there is nothing to comp
 
 > As soon as your first transactions arrive, we work out what is free to spend until the end of the month.
 
-A figure it cannot compute honestly is withheld rather than estimated. That is a rule throughout the app: an amount you can see is one that was measured.
+A figure it cannot compute honestly is withheld rather than estimated.
 
 ## Salary cycle {#setting-salary}
 
@@ -165,7 +165,7 @@ Work through it in this order — the first two account for most of it:
 1. **Is a transfer counting as spending?** If an account you own is missing, money moved to it looks like money gone. See [Moving money between your own accounts](moving-money.md).
 2. **Is a bill missing or doubled?** Check what Balance thinks is recurring — see [What is coming](forecast-and-subscriptions.md).
 3. **Is a savings account being treated as a payment account?** Only payment accounts are in the buffer; the account's kind decides that, and you can change it on the account.
-4. **Has anything synced today?** The buffer is only as fresh as the last sync.
+4. **Has anything synced today?** The line beside the figure says when.
 
 [When a figure is not what you expected](figure-not-right.md) covers the general case, and [Balances](balances.md) the specific one of a figure that moved on its own.
 

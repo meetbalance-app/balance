@@ -3,7 +3,7 @@
 #
 #     bash scripts/static_demo/build.sh landing/dist/demo
 #
-# It builds the app to live under /demo, seeds the two invented households in a folder of its own,
+# It builds the app to live under /demo, seeds the three invented households in a folder of its own,
 # starts the backend for each, records what they answer (`record.mjs`), and stops them again. No
 # secret is read or kept: the keys are made here and thrown away, and nothing listens beyond this
 # machine. Needs `backend/.venv`, `frontend/node_modules` and Playwright's Chromium.
@@ -16,6 +16,7 @@ BACKEND_DIR="${BALANCE_BACKEND_DIR:-$ROOT/backend}"
 APP_PORT="${STATIC_DEMO_PORT:-13010}"
 US_PORT=$((APP_PORT + 1))
 NL_PORT=$((APP_PORT + 2))
+TIGHT_PORT=$((APP_PORT + 3))
 mkdir -p "$OUT"
 OUT="$(cd "$OUT" && pwd)"
 WORK="$(mktemp -d)"
@@ -35,7 +36,7 @@ trap finish EXIT
 
 export NEXT_TELEMETRY_DISABLED=1 NEXT_DIST_DIR=.next-static-demo BALANCE_BASE_PATH=/demo
 
-household() { # <us|nl> <port>
+household() { # <us|nl|tight> <port>
   local dir="$WORK/$1"
   mkdir -m 700 "$dir"
   : > "$dir/demo.env"
@@ -53,6 +54,8 @@ household us "$US_PORT" > "$WORK/us.log" 2>&1 &
 PIDS+=($!)
 household nl "$NL_PORT" > "$WORK/nl.log" 2>&1 &
 PIDS+=($!)
+household tight "$TIGHT_PORT" > "$WORK/tight.log" 2>&1 &
+PIDS+=($!)
 
 cd "$BALANCE_FRONTEND_DIR"
 if [ "${STATIC_DEMO_REUSE_BUILD:-}" != 1 ]; then node_modules/.bin/next build > "$WORK/build.log" 2>&1; fi
@@ -69,7 +72,9 @@ up() { # <url>
 }
 up "http://127.0.0.1:$US_PORT/health"
 up "http://127.0.0.1:$NL_PORT/health"
+up "http://127.0.0.1:$TIGHT_PORT/health"
 up "http://127.0.0.1:$APP_PORT/demo"
 
 node "$ROOT/scripts/static_demo/record.mjs" --app "http://127.0.0.1:$APP_PORT" \
-  --us "http://127.0.0.1:$US_PORT" --nl "http://127.0.0.1:$NL_PORT" --out "$OUT"
+  --us "http://127.0.0.1:$US_PORT" --nl "http://127.0.0.1:$NL_PORT" \
+  --tight "http://127.0.0.1:$TIGHT_PORT" --out "$OUT"

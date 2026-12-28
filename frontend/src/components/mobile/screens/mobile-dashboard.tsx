@@ -45,6 +45,7 @@ import {
 } from "@/lib/utils";
 import { GoalRing } from "@/components/dashboard/savings-goals-card";
 import { deltaBaselineIsOlder } from "@/components/dashboard/net-worth-breakdown";
+import { AmountBehind, AmountUpdated } from "@/components/dashboard/amount-age";
 import { ErrorState } from "@/components/dashboard/error-state";
 import { readList, readRecord } from "@/components/mobile/answer-shape";
 import { countsToday } from "@/lib/account-counts";
@@ -432,6 +433,10 @@ export function MobileDashboard() {
               </strong>
               {t("mobile.perDaySuffix")} ·{" "}
               {t("mobile.daysLeft", { days: sts?.remaining_days ?? 0 })}
+            </div>
+            <div className="mt-1 text-[11.5px] text-text-muted">
+              <AmountUpdated accounts={accountsQuery.data} />
+              <AmountBehind accounts={accountsQuery.data} />
             </div>
             <div className={`${TILES[2]} mt-4`}>
               <Tile

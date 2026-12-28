@@ -1,4 +1,7 @@
-import { daysUntil } from "./utils";
+import { countsToday } from "./account-counts";
+import { instantIsoDate } from "./dates";
+import type { AccountRead } from "./types";
+import { daysUntil, utcStamp } from "./utils";
 
 /**
  * HOW OLD A SYNC IS — ONE DEFINITION, because two screens answered this differently about the
@@ -52,4 +55,31 @@ export function valueAge(iso: string | null | undefined): ValueAge {
   if (!iso) return { days: null, stale: false };
   const days = Math.max(0, -daysUntil(iso.slice(0, 10)));
   return { days, stale: days >= VALUE_STALE_DAYS };
+}
+
+/**
+ * HOW OLD SAFE TO SPEND IS: as old as the oldest of the linked accounts it is made of. Those are
+ * the payment accounts of the buffer and the cards whose open balance is set aside; savings, broker
+ * and debt accounts are in neither (`buffer._buffer_conditions`). An account kept by hand has no
+ * sync to run behind. A balance the bank did not renew at the last sync is as old as its own day.
+ */
+export function amountAge(accounts: AccountRead[]): {
+  /** The oldest stamp among them; null when no linked account is in the figure. */
+  oldest: string | null;
+  /** The accounts old enough to say so, by the same three days as their own cards. */
+  behind: AccountRead[];
+} {
+  const stamped = accounts.flatMap((account) => {
+    const kind = account.manual_account_kind;
+    if (!countsToday(account) || account.is_manual || !account.last_synced) return [];
+    if (kind === "savings" || kind === "broker" || kind === "debt") return [];
+    const day = instantIsoDate(new Date(utcStamp(account.last_synced)));
+    const asOf = account.balance_as_of;
+    return [{ account, stamp: asOf && asOf < day ? asOf : account.last_synced }];
+  });
+  const sorted = [...stamped].sort((a, b) => (a.stamp < b.stamp ? -1 : 1));
+  return {
+    oldest: sorted[0]?.stamp ?? null,
+    behind: sorted.filter((s) => syncAge(s.stamp).behind).map((s) => s.account),
+  };
 }

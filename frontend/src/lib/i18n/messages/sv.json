@@ -478,6 +478,8 @@
     "dayLeftOne": "för 1 dag till",
     "thresholdWarning": "Lägsta punkt {amount}, under ditt golv på {threshold}",
     "emptyLine": "Så snart dina första transaktioner anländer, räknar vi ut vad som är fritt att spendera till månadens slut.",
+    "behindOne": "{name}, senast uppdaterat: {when}. Det som hänt sedan dess finns inte med i beloppet än.",
+    "behindMany": "{count} konton ligger efter. Äldsta uppdatering: {when}. Det som hänt sedan dess finns inte med i beloppet än.",
     "committed_plural": "Åtagen för {count} återkommande utgifter",
     "committedWithCards": "Bunden till {count} återkommande kostnad och dina kortsaldon",
     "committedWithCards_plural": "Bunden till {count} återkommande kostnader och dina kortsaldon",

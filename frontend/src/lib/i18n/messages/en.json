@@ -478,6 +478,8 @@
     "dayLeftOne": "for 1 more day",
     "thresholdWarning": "Lowest point {amount}, under your floor of {threshold}",
     "emptyLine": "As soon as your first transactions arrive, we work out what is free to spend until the end of the month.",
+    "behindOne": "{name}, last updated: {when}. Anything since then is not in this amount yet.",
+    "behindMany": "{count} accounts are behind. Oldest update: {when}. Anything since then is not in this amount yet.",
     "committed_plural": "Committed to {count} recurring charges",
     "committedWithCards": "Committed to {count} recurring charge and your card balances",
     "committedWithCards_plural": "Committed to {count} recurring charges and your card balances",

@@ -47,7 +47,14 @@ export function DemoHouseholdSwitch({
   const t = useT();
   const queryClient = useQueryClient();
   const { data: region } = useInstallationRegion();
-  const current: Household | null = region ? (region.country === "US" ? "us" : "nl") : null;
+  // The recorded demo on the website has a third household, which is neither of these two
+  // (`scripts/static_demo/stand-in.js`): nothing is checked there and both can be chosen.
+  const current: Household | null =
+    region && !document.documentElement.dataset.recordedHousehold
+      ? region.country === "US"
+        ? "us"
+        : "nl"
+      : null;
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const ref = useRef<HTMLDivElement>(null);

@@ -1713,19 +1713,26 @@ def _build_dataset(session: Session) -> None:  # noqa: C901
 #: has a demo backend and a database of its own (`main.DEMO_BACKENDS`), and the demo frontend sends
 #: a visitor to one of them (`frontend/lib/demo-household.mjs`).
 DEMO_HOUSEHOLDS: tuple[str, ...] = ("nl", "us")
+#: And one more that no live demo serves: the family on a tight budget, recorded for the demo on the
+#: website (`scripts/static_demo/build.sh`).
+RECORDED_HOUSEHOLDS: tuple[str, ...] = (*DEMO_HOUSEHOLDS, "tight")
 
 
 def build_household(session: Session, household: str = "nl") -> None:
-    """Seed `household` into `session`: `_build_dataset` for the Dutch one, the American builder
-    for "us". Anything else is refused rather than read as the Dutch household."""
+    """Seed `household` into `session`: `_build_dataset` for the Dutch one, a builder of its own for
+    "us" and for "tight". Anything else is refused rather than read as the Dutch household."""
     if household == "nl":
         _build_dataset(session)
     elif household == "us":
         from app.services.demo_household_us import build_us_dataset
 
         build_us_dataset(session)
+    elif household == "tight":
+        from app.services.demo_household_tight import build_tight_dataset
+
+        build_tight_dataset(session)
     else:
-        raise ValueError(f"no demo household {household!r}; the households are {DEMO_HOUSEHOLDS}")
+        raise ValueError(f"no demo household {household!r}; the households are {RECORDED_HOUSEHOLDS}")
 
 
 async def get_demo_sessionmaker(household: str = "nl") -> async_sessionmaker[AsyncSession]:
