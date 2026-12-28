@@ -391,6 +391,12 @@ try {
       if (/cloud/i.test(`${offer.name} ${offer.description}`)) fail("cloud-open", `${file}: the structured data offers “${offer.name}” to search engines; Balance Cloud is not open`);
   }
 
+  /* The bank finder promises a personal account and no other kind: that is all that was looked up. */
+  for (const q of ["ING Zakelijk", "Barclays business", "ING creditcard", "Sparkasse Geschäftskonto", "Sparkasse Gescha\u0308ftskonten", "Rabobank zakenrekening", "ING spaarrekening", "Barclays savings account"])
+    if (!banks.otherKind(q) || !banks.findBanks(q)?.length) fail("bank-finder", `“${q}” is answered as if it were a personal account, or finds no bank`);
+  for (const q of ["ING", "ING Bank", "Sparkasse Köln", "Sparda", "Rabobank rekening"])
+    if (banks.otherKind(q) || !banks.findBanks(q)?.length) fail("bank-finder", `“${q}” is taken for another kind of account, or finds no bank`);
+
   /* The English words (#1822, #1841), on the page, in its head and in the words behind it. */
   checkEnglish("the English page", said.en);
   checkEnglish("index.html head", headText("index.html"));

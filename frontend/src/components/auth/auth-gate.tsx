@@ -76,7 +76,7 @@ function AuthShell({
           <div className="text-center leading-none">
             <span className="font-display text-[23px] font-semibold tracking-[-0.01em] lowercase text-brand-ink dark:text-brand-cream">
               <span>{t("common.brandName")}</span>
-              <span className="text-brand-dot">.</span>
+              <span className="text-brand-dot-text">.</span>
             </span>
           </div>
         </div>

@@ -480,6 +480,8 @@
     "emptyLine": "Takoj ko prispejo prve transakcije, izračunamo, kaj je na voljo za porabo do konca meseca.",
     "behindOne": "{name}, zadnja posodobitev: {when}. Kar je prišlo pozneje, še ni v tem znesku.",
     "behindMany": "Računi v zaostanku: {count}. Najstarejša posodobitev: {when}. Kar je prišlo pozneje, še ni v tem znesku.",
+    "unreadOne": "Prva sinhronizacija računa {name} še ni končana, zato se lahko ta znesek še spremeni.",
+    "unreadMany": "Računi z nedokončano prvo sinhronizacijo: {count}. Ta znesek se lahko še spremeni.",
     "committed_plural": "Zavezani ste k {count} ponavljajočim se naplatam",
     "committedWithCards": "Zavezani ste na {count} ponavljajočo nalogo in vaša saldoja na kartah",
     "committedWithCards_plural": "Zavezani ste na {count} ponavljajočih nalogah in vaša saldoja na kartah",

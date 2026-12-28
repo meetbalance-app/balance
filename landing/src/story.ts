@@ -40,7 +40,7 @@ export interface Story {
   /** `nav` is the word in the header, where the German one has to be short. */
   support: { nav: string; head: string; body: string; honest: string; pick: string; amount: string; other: string };
   /** The bank finder: what it says while somebody types (`page/BankFinder.tsx`). */
-  finder: { open: string; head: string; label: string; placeholder: string; hint: string; yes: string; no: string; all: string; us: string; checked: string };
+  finder: { open: string; head: string; label: string; placeholder: string; hint: string; yes: string; other: string; personal: string; no: string; all: string; us: string; checked: string };
   /** Who makes it, in the maker's own voice. */
   maker: Head & { why: string; money: string; reach: string; code: string };
   /** `card` names the card an answer opens. */
@@ -106,7 +106,8 @@ const en: Story = {
   },
   finder: {
     open: 'Look up your bank', head: 'Does Balance work with your bank?', label: 'The name of your bank', placeholder: 'For example Barclays',
-    hint: 'Type at least two letters.', yes: 'Yes, Balance can connect to:',
+    hint: 'Type at least two letters.', yes: 'Yes, you can connect your personal account at:',
+    other: 'We only looked up personal accounts. Whether a business account, a savings account or a credit card works too, we cannot say here: look in the full list below.', personal: 'A personal account you can connect at:',
     no: 'We do not have this name in our short list. That does not mean it does not work: look in the full list below. And you can always import your bank statements.',
     all: 'The full list for Europe', us: 'US and Canada: SimpleFIN Bridge',
     checked: 'We looked these banks up at Enable Banking on {day}, for personal accounts. The bank itself decides what it lets through, so it can change. What you type here stays in your browser.',
@@ -189,7 +190,8 @@ const nl: Story = {
   },
   finder: {
     open: 'Zoek je bank op', head: 'Werkt Balance met jouw bank?', label: 'De naam van je bank', placeholder: 'Bijvoorbeeld Rabobank',
-    hint: 'Typ minstens twee letters.', yes: 'Ja, Balance koppelt met:',
+    hint: 'Typ minstens twee letters.', yes: 'Ja, je privérekening kun je koppelen bij:',
+    other: 'We hebben alleen privérekeningen nagekeken. Of een zakelijke rekening, een spaarrekening of een creditcard ook kan, weten we hier niet: kijk in de volledige lijst hieronder.', personal: 'Een privérekening kun je koppelen bij:',
     no: 'Deze naam staat niet in ons korte lijstje. Dat wil niet zeggen dat het niet werkt: kijk hieronder in de volledige lijst. En je afschriften importeren kan altijd.',
     all: 'De volledige lijst voor Europa', us: 'VS en Canada: SimpleFIN Bridge',
     checked: 'We hebben deze banken op {day} opgezocht bij Enable Banking, voor privérekeningen. De bank bepaalt zelf wat ze doorgeeft, dus het kan veranderen. Wat je hier typt, blijft in je browser.',
@@ -272,7 +274,8 @@ const de: Story = {
   },
   finder: {
     open: 'Such deine Bank', head: 'Funktioniert Balance mit deiner Bank?', label: 'Der Name deiner Bank', placeholder: 'Zum Beispiel Sparkasse',
-    hint: 'Gib mindestens zwei Buchstaben ein.', yes: 'Ja, Balance verbindet sich mit:',
+    hint: 'Gib mindestens zwei Buchstaben ein.', yes: 'Ja, dein Privatkonto kannst du verbinden bei:',
+    other: 'Wir haben nur Privatkonten nachgeschlagen. Ob auch ein Geschäftskonto, ein Sparkonto oder eine Kreditkarte geht, können wir hier nicht sagen: Schau unten in die vollständige Liste.', personal: 'Ein Privatkonto kannst du verbinden bei:',
     no: 'Dieser Name steht nicht auf unserer kurzen Liste. Das heißt nicht, dass es nicht geht: Schau unten in die vollständige Liste. Und deine Kontoauszüge kannst du immer importieren.',
     all: 'Die vollständige Liste für Europa', us: 'USA und Kanada: SimpleFIN Bridge',
     checked: 'Wir haben diese Banken am {day} bei Enable Banking nachgeschlagen, für Privatkonten. Die Bank entscheidet selbst, was sie weitergibt, deshalb kann es sich ändern. Was du hier eingibst, bleibt in deinem Browser.',

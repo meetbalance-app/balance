@@ -18,15 +18,27 @@ const BANKS: Record<string, string[]> = {
   DE: ['apoBank', 'bunq', 'C24', 'Commerzbank', 'Consorsbank', 'Deutsche Bank', 'DKB|Deutsche Kreditbank', 'GLS Bank', 'HypoVereinsbank|HVB UniCredit', 'ING', 'N26', 'norisbank', 'Postbank', 'Raiffeisenbank', 'Revolut', 'Santander', 'Sparda-Bank', 'Sparkasse', 'TARGOBANK', 'Volksbank'],
   AT: ['Addiko Bank', 'Anadi Bank', 'Bank Austria|UniCredit', 'bank99', 'BAWAG', 'BKS Bank', 'BTV', 'bunq', 'Erste Bank|Sparkasse', 'Hypo Tirol', 'Hypo Vorarlberg', 'N26', 'Oberbank', 'PayPal', 'Raiffeisen', 'Revolut', 'Volksbank'],
   IE: ['AIB|Allied Irish Banks', 'An Post Money', 'Bank of Ireland', 'bunq', 'EBS', 'N26', 'PayPal', 'PTSB|Permanent TSB', 'Revolut', 'Wise'],
-  GB: ['Barclays', 'Coutts', 'HSBC', 'Mettle', 'NatWest', 'RBS|Royal Bank of Scotland', 'Ulster Bank'],
+  GB: ['Barclays', 'Coutts', 'HSBC', 'NatWest', 'RBS|Royal Bank of Scotland', 'Ulster Bank'],
 };
 
 const plain = (s: string) => s.normalize('NFD').replace(/[^\p{L}\p{N}]/gu, '').toLowerCase();
 
+/* A kind of account nobody looked up: business, savings, a credit card. "Sparkasse" and "Sparda" are
+   banks, and "Crédit" begins a few, so these are whole words. */
+const word = (list: string) => new RegExp(`(?<!\\p{L})(${list})(?!\\p{L})`, 'giu');
+const OTHER_KIND = word('zakelijke?|zakenrekening(en)?|bedrijfsrekening(en)?|business|corporate|commercial|gesch(ä|ae)ft(lich)?|(gesch(ä|ae)fts?|firmen)-?(kunden?)?-?(kont(o|en))?|spaarrekening(en)?|sparen|savings?|spar(kont(o|en)|buch)|(tages|fest)geld(konto)?|credit ?-?(cards?|kaart(en)?)|kreditkarten?');
+const ACCOUNT = word('rekening(en)?|accounts?|kont(o|en)');
+
+/** Does this ask about a kind of account the list says nothing of? */
+export const otherKind = (typed: string) => typed.normalize('NFC').search(OTHER_KIND) >= 0;
+
 /** The banks whose name holds what was typed, those that begin with it first, and a bank whose whole
     name the typed words begin with ("ING Bank", "Sparkasse Köln"). Null while there is too little to
     look for. */
-export function findBanks(typed: string): { name: string; countries: string[] }[] | null {
+export function findBanks(asked: string): { name: string; countries: string[] }[] | null {
+  const name = asked.normalize('NFC').replace(OTHER_KIND, ' ');
+  // "Konto" by itself is still something to look for.
+  const typed = plain(name.replace(ACCOUNT, ' ')) ? name.replace(ACCOUNT, ' ') : name;
   const q = plain(typed);
   if (q.length < 2) return null;
   const words = typed.split(/[\s-]+/).map(plain).filter(Boolean);

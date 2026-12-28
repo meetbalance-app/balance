@@ -80,11 +80,12 @@
   /* Whose data this is, and the way back. Above the app, in the page's own flow. */
   const SAYS = {
     en: {
-      strip: "Demo with an invented household. Nothing is kept.",
+      strip: { us: "Demo: an American household.", nl: "Demo: a Dutch household.", tight: "Demo: a Dutch family on a tight budget." },
+      kept: "All invented, and nothing is kept.",
       back: "Back to meetbalance.app",
       refused: "That is not part of the demo. In a Balance of your own it is.",
-      tight: "A family on a tight budget",
-      roomy: "A household with more to spare",
+      tight: "See a family on a tight budget",
+      roomy: "See a household with more to spare",
       tour: "Show me around",
       next: "Next",
       skip: "Skip",
@@ -99,11 +100,12 @@
       lastTight: "See what this looks like with more to spare. Click anything you like: nothing here can break.",
     },
     nl: {
-      strip: "Demo met een verzonnen huishouden. Er wordt niets bewaard.",
+      strip: { us: "Demo: een Amerikaans huishouden.", nl: "Demo: een Nederlands huishouden.", tight: "Demo: een gezin met een krap budget." },
+      kept: "Alles is verzonnen en er wordt niets bewaard.",
       back: "Terug naar meetbalance.app",
       refused: "Dat zit niet in de demo. In je eigen Balance wel.",
-      tight: "Gezin met een krap budget",
-      roomy: "Huishouden met meer ruimte",
+      tight: "Naar een gezin met een krap budget",
+      roomy: "Naar een huishouden met meer ruimte",
       tour: "Leid me rond",
       next: "Volgende",
       skip: "Overslaan",
@@ -118,11 +120,12 @@
       lastTight: "Zie hoe dit eruitziet met meer ruimte. Klik gerust overal op: er kan hier niets stuk.",
     },
     de: {
-      strip: "Demo mit einem erfundenen Haushalt. Nichts wird gespeichert.",
+      strip: { us: "Demo: ein amerikanischer Haushalt.", nl: "Demo: ein niederländischer Haushalt.", tight: "Demo: eine Familie mit knappem Budget." },
+      kept: "Alles ist erfunden, und nichts wird gespeichert.",
       back: "Zurück zu meetbalance.app",
       refused: "Das gehört nicht zur Demo. In deinem eigenen Balance schon.",
-      tight: "Familie mit knappem Budget",
-      roomy: "Haushalt mit mehr Spielraum",
+      tight: "Zu einer Familie mit knappem Budget",
+      roomy: "Zu einem Haushalt mit mehr Spielraum",
       tour: "Rundgang starten",
       next: "Weiter",
       skip: "Überspringen",
@@ -143,7 +146,10 @@
     const bar = document.createElement("div");
     const says = document.createElement("span");
     bar.id = "static-demo";
-    says.textContent = SAYS[tongue].strip;
+    // Which one is on screen, also after five minutes of clicking.
+    const who = document.createElement("strong");
+    who.textContent = SAYS[tongue].strip[household];
+    says.append(who, ` ${SAYS[tongue].kept}`);
     const link = (id, text, href) => {
       const a = document.createElement("a");
       Object.assign(a, { id: `static-demo-${id}`, textContent: text, href });
@@ -157,6 +163,7 @@
     bar.append(says, link("household", SAYS[tongue][other[0]], `${HOME}/?household=${other[1]}`), around, link("back", SAYS[tongue].back, tongue === "en" ? "/" : `/${tongue}/`));
     css(bar, { display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "2px 18px", padding: "9px 16px", textAlign: "center", fontSize: "13px", lineHeight: "1.45", background: "#5a1424", color: "#f6f4f0" });
     document.body.prepend(bar);
+    new MutationObserver(() => { if (!bar.isConnected) document.body.prepend(bar); }).observe(document.body, { childList: true });
     // Once by itself, for who opens the demo for the first time; after that only when asked for. In
     // a language it does not speak it waits to be asked: it finds its subjects by their names.
     if (atHome() && (touring || (SAYS[spoken] && !stored("balance.demo-tour")))) tour();
@@ -252,8 +259,15 @@
     show();
     place();
   }
-  if (document.readyState === "complete") strip();
-  else addEventListener("load", () => setTimeout(strip, 0));
+  /* The app takes over the page it was sent. If something is in there that it did not send, it
+     builds the page anew, without the bar: so the bar waits until React's own mark is on the body,
+     which on a slow telephone is long after `load`. After ten seconds it comes regardless. */
+  function whenTaken(then, tries = 200) {
+    if (tries && !Object.keys(document.body ?? {}).some((k) => k.startsWith("__reactFiber$"))) setTimeout(whenTaken, 50, then, tries - 1);
+    else setTimeout(then, 0);
+  }
+  if (document.readyState === "complete") whenTaken(strip);
+  else addEventListener("load", () => whenTaken(strip));
   /* The app answers a refused write with its own red "saving failed, try again". Nothing failed and
      trying again does not help, so what it puts up in that first second is left out: the card
      below says what is the case. An error the app shows on its own account is untouched. */

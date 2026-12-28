@@ -100,6 +100,12 @@ jobs:
           cp landing/dist/index.html landing/dist/404.html
           python3 scripts/landing_page_csp.py landing/dist
 
+      # Firefox and WebKit come only now: nothing before this needs them.
+      - name: The demo works in three browsers
+        run: |
+          (cd frontend && npx playwright install --with-deps firefox webkit)
+          node scripts/static_demo/check.mjs landing/dist
+
       # `.well-known/security.txt` is a hidden path, which this action leaves out unless asked.
       - name: Hand the pages to the publish job
         if: github.ref == 'refs/heads/main'

@@ -480,6 +480,8 @@
     "emptyLine": "Amint megérkeznek az első tranzakcióid, kiszámítjuk, mennyit tudsz költeni a hónap végéig.",
     "behindOne": "{name}, utolsó frissítés: {when}. Ami azóta történt, még nincs benne ebben az összegben.",
     "behindMany": "{count} számla le van maradva. A legrégebbi frissítés: {when}. Ami azóta történt, még nincs benne ebben az összegben.",
+    "unreadOne": "A(z) {name} számla első szinkronizálása még nem fejeződött be, ezért ez az összeg még változhat.",
+    "unreadMany": "{count} számla első szinkronizálása még nem fejeződött be, ezért ez az összeg még változhat.",
     "committed_plural": "{count} ismétlődő költséghez kötelezett",
     "committedWithCards": "{count} ismétlődő terheléshez és a bankkártyájának egyenlegéhez kötelezve",
     "committedWithCards_plural": "{count} ismétlődő terheléshez és a bankkártyájának egyenlegéhez kötelezve",

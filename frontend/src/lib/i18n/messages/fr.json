@@ -480,6 +480,8 @@
     "emptyLine": "Dès que vos premières transactions arrivent, nous calculons ce que vous pouvez dépenser librement jusqu'à la fin du mois.",
     "behindOne": "{name}, dernière mise à jour : {when}. Ce qui s'est passé depuis n'est pas encore dans ce montant.",
     "behindMany": "{count} comptes sont en retard. Mise à jour la plus ancienne : {when}. Ce qui s'est passé depuis n'est pas encore dans ce montant.",
+    "unreadOne": "La première synchronisation de {name} n'est pas terminée : ce montant peut encore changer.",
+    "unreadMany": "La première synchronisation de {count} comptes n'est pas terminée : ce montant peut encore changer.",
     "committed_plural": "Engagé pour {count} dépenses récurrentes",
     "committedWithCards": "Engagé pour {count} dépense récurrente et vos soldes de carte",
     "committedWithCards_plural": "Engagé pour {count} dépenses récurrentes et vos soldes de carte",

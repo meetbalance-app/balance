@@ -480,6 +480,8 @@
     "emptyLine": "Tiklīdz ieradīsies jūsu pirmās transakcijas, mēs aprēķinām, cik daudz ir brīvi iztērējams līdz mēneša beigām.",
     "behindOne": "{name}, pēdējā atjaunināšana: {when}. Vēlākais šajā summā vēl nav iekļauts.",
     "behindMany": "Konti, kas atpaliek: {count}. Vecākā atjaunināšana: {when}. Vēlākais šajā summā vēl nav iekļauts.",
+    "unreadOne": "Konta {name} pirmā sinhronizācija nav pabeigta, tāpēc šī summa vēl var mainīties.",
+    "unreadMany": "Konti ar nepabeigtu pirmo sinhronizāciju: {count}. Šī summa vēl var mainīties.",
     "committed_plural": "Apņemies {count} periodiskajiem maksājumiem",
     "committedWithCards": "Apņemties {count} regulārai maksai un jūsu karšu atlikumiem",
     "committedWithCards_plural": "Apņemties {count} regulārām maksām un jūsu karšu atlikumiem",

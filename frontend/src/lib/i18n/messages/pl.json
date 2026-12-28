@@ -480,6 +480,8 @@
     "emptyLine": "Gdy tylko pojawią się Twoje pierwsze transakcje, obliczamy, ile możesz wydać do końca miesiąca.",
     "behindOne": "{name}, ostatnia aktualizacja: {when}. Tego, co zdarzyło się później, nie ma jeszcze w tej kwocie.",
     "behindMany": "Konta z opóźnieniem: {count}. Najstarsza aktualizacja: {when}. Tego, co zdarzyło się później, nie ma jeszcze w tej kwocie.",
+    "unreadOne": "Pierwsza synchronizacja konta {name} nie została zakończona, więc ta kwota może się jeszcze zmienić.",
+    "unreadMany": "Konta z niezakończoną pierwszą synchronizacją: {count}. Ta kwota może się jeszcze zmienić.",
     "committed_plural": "Zobowiązane do {count} powtarzających się opłat",
     "committedWithCards": "Zobowiązane do {count} powtarzającej się opłaty i sald na kartach",
     "committedWithCards_plural": "Zobowiązane do {count} powtarzających się opłat i sald na kartach",

@@ -480,6 +480,8 @@
     "emptyLine": "Jakmile dorazí vaše první transakce, vypočítáme, kolik můžete utratit do konce měsíce.",
     "behindOne": "{name}, poslední aktualizace: {when}. Co přišlo potom, v této částce ještě není.",
     "behindMany": "Účty se zpožděním: {count}. Nejstarší aktualizace: {when}. Co přišlo potom, v této částce ještě není.",
+    "unreadOne": "První synchronizace účtu {name} ještě neskončila, takže se tato částka může změnit.",
+    "unreadMany": "Účty s nedokončenou první synchronizací: {count}. Tato částka se ještě může změnit.",
     "committed_plural": "Zavázáno na {count} opakujících se poplatků",
     "committedWithCards": "Zavázáni se {count} opakující se platbě a vašim zůstatkům na kartách",
     "committedWithCards_plural": "Zavázáni se {count} opakujícím se platbám a vašim zůstatkům na kartách",

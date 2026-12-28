@@ -365,7 +365,7 @@ function SafeToSpendCardInner() {
           <span className="flex min-w-0 items-center gap-[9px]">
             {/* ON THE RESTING CARD TOO: how old the figure is belongs to the answer (the owner,
               28 December 2026), where the reading line under it only explains it. */}
-            <span className="min-w-0 truncate text-[11px] text-text-muted">
+            <span className="min-w-0 truncate text-[11.5px] text-text-muted">
               <AmountUpdated accounts={accounts} />
             </span>
             <CardDetail>

@@ -480,6 +480,8 @@
     "emptyLine": "Kun ensimmäiset tapahtumasi saapuvat, laskemme, kuinka paljon voit käyttää kuun loppuun asti.",
     "behindOne": "{name}, päivitetty viimeksi: {when}. Sen jälkeiset tapahtumat eivät vielä näy tässä summassa.",
     "behindMany": "{count} tiliä on jäljessä. Vanhin päivitys: {when}. Sen jälkeiset tapahtumat eivät vielä näy tässä summassa.",
+    "unreadOne": "Tilin {name} ensimmäinen synkronointi on kesken, joten tämä summa voi vielä muuttua.",
+    "unreadMany": "{count} tilin ensimmäinen synkronointi on kesken, joten tämä summa voi vielä muuttua.",
     "committed_plural": "Sitoutunut {count} toistuvaan maksuhun",
     "committedWithCards": "Sitoutunut {count} toistuvan maksun ja korttisaldojen osalta",
     "committedWithCards_plural": "Sitoutunut {count} toistuviin maksuihin ja korttisaldoihin",
