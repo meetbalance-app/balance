@@ -9,6 +9,9 @@ import { Install } from './Install';
 import { REPO } from './Ways';
 import { Head } from './Head';
 
+/** Where a founder contributes, opened on the one-time amount. */
+const SPONSORS = 'https://github.com/sponsors/meetbalance-app?frequency=one-time';
+
 /** Where each group of `tiles` begins; the names of the groups are `tileGroups`. */
 const GROUPS = [0, 6, 14, 26];
 
@@ -40,7 +43,14 @@ export function Faq({ s }: { s: Story }) {
     <section className="faq" id="faq">
       <div className="wrap faq-in">
         <Head a={s.faq.head} b={s.faq.italic} />
-        <div>{s.faq.items.map((item) => <details key={item.q}><summary>{item.q}</summary><p>{item.a}</p></details>)}</div>
+        <div>{s.faq.items.map((item) => <details key={item.q}><summary>{item.q}</summary><p>{item.a}{item.founder && <> <button type="button" className="textlink" popoverTarget="founder">{s.founder.head}</button></>}</p></details>)}</div>
+      </div>
+      <div className="note" id="founder" popover="auto" role="dialog" aria-labelledby="founder-head" data-lenis-prevent="">
+        <p className="note-head" id="founder-head">{s.founder.head}</p>
+        <p>{s.founder.body}</p>
+        <p>{s.founder.honest}</p>
+        <p><a className="pill" href={SPONSORS} target="_blank" rel="noopener noreferrer">{s.founder.go}</a></p>
+        <button type="button" className="textlink" popoverTarget="founder" popoverTargetAction="hide">{s.cloud.close}</button>
       </div>
     </section>
   );
@@ -53,7 +63,7 @@ export function Closing({ s, t, locale }: { s: Story; t: Copy; locale: Locale })
       <div className="closing-in" data-pin="">
         <div className="hung"><div className="closing-words" data-disc="1"><Head a={t.cta.head} b={t.cta.headItalic} /></div></div>
         <Install c={t.cards} />
-        <a className="textlink" href="#cloud">{s.hero.cloud}</a>
+        <p className="closing-links"><a className="textlink" href="#cloud">{s.hero.cloud}</a><button type="button" className="textlink" popoverTarget="founder">{s.founder.head}</button></p>
         <footer>
           <Lockup size={21} stroke="currentColor" color="currentColor" />
           <span>{t.footerLegal}</span>

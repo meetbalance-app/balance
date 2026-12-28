@@ -119,6 +119,7 @@ const PRIVACY: LegalDoc = {
           rows: [
             ['Your visit: your network address, the page asked for, the time', 'Send you the page, keep the site running, stop abuse', 'Legitimate interest', 'We keep no log of visits and cannot see one. GitHub, which serves these pages, records the network address of each visitor for security, and its privacy statement says how long'],
             ['Your e-mail, if you write to us: your address and what you say', 'Answer you', 'Legitimate interest', 'As long as it takes to answer you; ask, and we remove it sooner'],
+            ['Your support, if you become a founder: your GitHub name, the amount and the date, as GitHub shows them to us', 'Thank you, and keep our accounts', 'Legitimate interest, and the law on keeping accounts', 'As long as tax law asks us to keep it. GitHub handles what you pay, and we never see your bank or card details'],
             ...(WAITLIST_ENABLED ? WAITLIST_ROWS : []),
           ],
         },

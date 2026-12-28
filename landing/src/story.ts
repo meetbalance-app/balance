@@ -36,7 +36,10 @@ export interface Story {
   /** What we will carry, and the little that is left for the reader. */
   lift: Head & { body: string; parts: [string, string, string] };
   choice: { self: string; cloud: string; selfDoes: string; cloudDoes: string };
-  faq: Head & { items: { q: string; a: string }[] };
+  /** Support through GitHub Sponsors: a contribution, never a sale, so nothing is promised for it. */
+  founder: { head: string; body: string; honest: string; go: string };
+  /** `founder` marks the answer that carries the button to the founders' card. */
+  faq: Head & { items: { q: string; a: string; founder?: true }[] };
 }
 
 const en: Story = {
@@ -90,6 +93,12 @@ const en: Story = {
   lift: { head: 'We will do the lifting.', italic: 'You will just open it.', body: 'No commands, no updates, nothing to look after. Exactly the same Balance, with every feature.', parts: ['Server', 'Updates', 'Backups'] },
   choice: { self: 'Yourself', cloud: 'Cloud', selfDoes: 'You do the updates and backups', cloudDoes: 'We do the updates and backups' },
   compare: { head: 'The same Balance.', italic: 'You pick where it lives.' },
+  founder: {
+    head: 'Become a founder',
+    body: 'Founders help pay for the making of Balance. You choose the amount, once or every month, and pay through GitHub Sponsors. You need a GitHub account for that.',
+    honest: 'It is a contribution, not a purchase. You get nothing in return, no Balance Cloud subscription either, and Balance itself stays free.',
+    go: 'Go to GitHub Sponsors',
+  },
   faq: {
     head: 'Still', italic: 'wondering?',
     items: [
@@ -97,6 +106,7 @@ const en: Story = {
       { q: 'Can Balance move my money?', a: 'No. The bank connection is read-only: Balance sees your balances and transactions and cannot make a payment. It never sees your bank login either.' },
       { q: 'I am not technical. Can I use it?', a: 'Using it, yes. Installing it takes a server and a little courage, or a friend who has both. Balance Cloud is for everyone else. It is not open yet and there is no date yet.' },
       { q: 'What does it cost?', a: 'Running it yourself is free, with every feature. An Enable Banking key is free as well; SimpleFIN Bridge is a paid subscription of its own.' },
+      { q: 'Can I support Balance?', a: 'Gladly. As a founder you contribute an amount of your own choosing, through GitHub Sponsors.', founder: true },
       { q: 'What if you stop?', a: 'Then your Balance keeps running. It is open source under AGPL-3.0, on your own server, and anyone may carry on with the code.' },
     ],
   },
@@ -153,6 +163,12 @@ const nl: Story = {
   lift: { head: 'Wij tillen.', italic: 'Jij opent hem straks.', body: 'Geen commando’s, geen updates, geen omkijken. Precies dezelfde Balance, met alle functies.', parts: ['Server', 'Updates', 'Back-ups'] },
   choice: { self: 'Zelf', cloud: 'Cloud', selfDoes: 'Updates en back-ups doe je zelf', cloudDoes: 'Updates en back-ups doen wij' },
   compare: { head: 'Dezelfde Balance.', italic: 'Jij kiest waar hij staat.' },
+  founder: {
+    head: 'Word founder',
+    body: 'Founders helpen mee om Balance te kunnen maken. Je kiest zelf het bedrag, eenmalig of per maand, en betaalt via GitHub Sponsors. Daar heb je een GitHub-account voor nodig.',
+    honest: 'Het is een bijdrage, geen aankoop. Je krijgt er niets voor terug, ook geen abonnement op Balance Cloud. En Balance zelf blijft gratis.',
+    go: 'Naar GitHub Sponsors',
+  },
   faq: {
     head: 'Nog', italic: 'vragen?',
     items: [
@@ -160,6 +176,7 @@ const nl: Story = {
       { q: 'Kan Balance bij mijn geld?', a: 'Nee. De koppeling met je bank is alleen lezen: Balance ziet je saldi en transacties en kan niets betalen. Je inloggegevens van de bank krijgt het ook nooit te zien.' },
       { q: 'Ik ben niet technisch. Kan ik het gebruiken?', a: 'Gebruiken wel. Voor het installeren heb je een server nodig en een beetje lef, of een vriend die allebei heeft. Voor alle anderen komt Balance Cloud. Die is nog niet open en een datum is er nog niet.' },
       { q: 'Wat kost het?', a: 'Zelf draaien is gratis, met alle functies. Een sleutel van Enable Banking is ook gratis; SimpleFIN Bridge is een eigen, betaald abonnement.' },
+      { q: 'Kan ik Balance steunen?', a: 'Graag. Als founder draag je bij met een bedrag dat je zelf kiest, via GitHub Sponsors.', founder: true },
       { q: 'En als jullie stoppen?', a: 'Dan blijft jouw Balance gewoon draaien. Het is open source onder AGPL-3.0, het staat op je eigen server, en iedereen mag met de code verder.' },
     ],
   },
@@ -216,6 +233,12 @@ const de: Story = {
   lift: { head: 'Wir tragen die Last.', italic: 'Du öffnest es dann nur noch.', body: 'Keine Befehle, keine Updates, kein Kümmern. Genau dasselbe Balance, mit allen Funktionen.', parts: ['Server', 'Updates', 'Backups'] },
   choice: { self: 'Selbst', cloud: 'Cloud', selfDoes: 'Updates und Backups machst du', cloudDoes: 'Updates und Backups machen wir' },
   compare: { head: 'Dasselbe Balance.', italic: 'Du entscheidest, wo.' },
+  founder: {
+    head: 'Founder werden',
+    body: 'Founder helfen mit, dass Balance entstehen kann. Du wählst den Betrag selbst, einmalig oder monatlich, und bezahlst über GitHub Sponsors. Dafür brauchst du ein GitHub-Konto.',
+    honest: 'Es ist ein Beitrag, kein Kauf. Du bekommst nichts dafür, auch kein Abo für Balance Cloud. Und Balance selbst bleibt kostenlos.',
+    go: 'Zu GitHub Sponsors',
+  },
   faq: {
     head: 'Noch', italic: 'Fragen?',
     items: [
@@ -223,6 +246,7 @@ const de: Story = {
       { q: 'Kann Balance an mein Geld?', a: 'Nein. Die Verbindung zu deiner Bank ist nur lesend: Balance sieht Kontostände und Umsätze und kann nichts bezahlen. Auch deine Anmeldedaten bekommt es nie zu sehen.' },
       { q: 'Ich bin nicht technisch. Kann ich es nutzen?', a: 'Nutzen ja. Zum Installieren brauchst du einen Server und ein bisschen Mut, oder jemanden im Freundeskreis, der beides hat. Für alle anderen kommt Balance Cloud. Sie ist noch nicht geöffnet, und ein Datum gibt es noch nicht.' },
       { q: 'Was kostet es?', a: 'Selbst betreiben ist kostenlos, mit allen Funktionen. Ein Schlüssel von Enable Banking ist ebenfalls kostenlos; SimpleFIN Bridge ist ein eigenes, kostenpflichtiges Abo.' },
+      { q: 'Kann ich Balance unterstützen?', a: 'Sehr gern. Als Founder trägst du mit einem Betrag bei, den du selbst wählst, über GitHub Sponsors.', founder: true },
       { q: 'Und wenn ihr aufhört?', a: 'Dann läuft dein Balance einfach weiter. Es ist Open Source unter AGPL-3.0, es liegt auf deinem eigenen Server, und jeder darf mit dem Code weitermachen.' },
     ],
   },
