@@ -480,13 +480,16 @@
   (`TransactionDetailDrawer`, `ManualTransactionDialog`, `ImportTransactionsDialog`) — don't
   re-implement them. All copy goes through `mobile.*` i18n keys (nl hand-written). Don't gate the
   mobile branch any later in the tree, and don't import desktop-only layout into it.
-  - **The money screens fit a phone, measured (#2655).** `e2e/phone-money-fit.spec.ts` holds Safe to
-    spend, the forecast with its next payments, the budget overview, every Insights tab and the whole
-    dashboard to 360 and 390 px in both themes, from answers put in at the browser
+  - **The screens fit a phone, measured (#2655).** `e2e/phone-money-fit.spec.ts` holds Safe to
+    spend, the forecast with its next payments, the budget overview, every Insights tab, the whole
+    dashboard, the payments and the questions to 360 and 390 px in both themes, and all but the text
+    size to 320 px, from answers put in at the browser
     (`helpers/phone-figures.ts`), with what is measured in `helpers/phone-fit.ts`: nothing sideways, no
     figure cut, broken or over another, 44 px for a thumb, 10.5 px and 4.5:1 for text. So an `Amount`
     never breaks a line, a row of figure tiles takes the tile classes of `mobile-ui.tsx` (a tile too wide
-    goes to the next line) and not a fixed grid, a control drawn lower than 44 px carries that file's
+    goes to the next line) and not a fixed grid, a card head's figure goes under its title where the
+    two do not fit (`SectionHeader`), a table's figure columns have a least width so they stand under
+    each other, a control drawn lower than 44 px carries that file's
     thumb height, and text someone reads takes `text-text-muted`, because `text-subtle` is decorative
     (R3). A chart's labels
     are measured as drawn: the SVG's scale counts. The app-lock invitation's two 32 px buttons are the

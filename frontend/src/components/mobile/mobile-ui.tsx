@@ -281,7 +281,8 @@ export function Chip({
       type="button"
       onClick={onClick}
       className={cn(
-        "inline-flex items-center gap-1.5 h-9 px-4 rounded-full text-[13px] font-semibold whitespace-nowrap border transition-colors",
+        THUMB_HEIGHT,
+        "inline-flex items-center gap-1.5 h-9 px-4 max-[379px]:px-3.5 rounded-full text-[13px] font-semibold whitespace-nowrap border transition-colors",
         active
           ? "bg-text-primary text-bg-base border-text-primary"
           : "bg-bg-surface text-text-secondary border-border",
@@ -346,13 +347,15 @@ export function SectionHeader({
   className?: string;
 }) {
   return (
-    <div className={cn("flex items-center gap-3", className)}>
+    /* `min-w-min`, and a line of its own for the figure when the two do not fit: a title is one long
+       word in most languages, and lay under the figure on a narrow phone. */
+    <div className={cn("flex flex-wrap items-center gap-x-3 gap-y-1", className)}>
       <IconChip icon={icon} />
-      <div className="flex-1 min-w-0">
+      <div className="flex-1 min-w-min">
         <div className="text-[17px] font-bold tracking-[-0.01em] leading-tight">{title}</div>
         {sub && <div className="text-[11.5px] text-text-muted">{sub}</div>}
       </div>
-      {right}
+      {right && <div className="ml-auto">{right}</div>}
     </div>
   );
 }

@@ -105,11 +105,13 @@ vi.mock("@/hooks/use-api", async (importOriginal) => {
        no savings account in it, so that sum is still 0 and the assertions below still separate
        "read the server's figure" from "folded an empty list". */
     useAccounts: () => ({
-      data: state.accountsError
-        ? undefined
-        : (state.accounts ?? [
-            { id: "acc1", is_active: true, manual_account_kind: null, currency: "EUR" },
-          ]),
+      // Null here is a read still under way, which holds no answer yet.
+      data:
+        state.accountsError || state.accounts === null
+          ? undefined
+          : (state.accounts ?? [
+              { id: "acc1", is_active: true, manual_account_kind: null, currency: "EUR" },
+            ]),
       isLoading: false,
       isError: state.accountsError,
     }),
@@ -421,6 +423,56 @@ describe("the dashboard's own lists in the wrong shape (#1788)", () => {
     render(<MobileDashboard />);
     // The hero first, then the two cards below that read the same lists.
     expect(screen.getAllByRole("alert")[0]).toHaveTextContent(en.common.loadError);
+    expect(screen.queryByText(en.safeToSpend.emptyLine)).toBeNull();
+  });
+});
+
+/** What the desktop's card already said and the phone's did not, found reading the two side by side. */
+describe("Safe to spend says what the desktop's card says", () => {
+  const figures = (over: object = {}) => ({
+    as_of: "2026-09-25",
+    buffer: 100,
+    upcoming_bills: 0,
+    safe_to_spend: 100,
+    remaining_days: 6,
+    per_day: 16.67,
+    runway_months: null,
+    bills: [],
+    ...over,
+  });
+
+  it("keeps the figure a failed refresh left, and says it could not be refreshed", () => {
+    state.sts = figures();
+    state.stsError = true;
+    render(<MobileDashboard />);
+    expect(screen.getAllByText(formatEur(100, "exact")).length).toBeGreaterThan(0);
+    expect(screen.getByText(/could not be refreshed/i)).toBeInTheDocument();
+  });
+
+  it("shows the error when there is no figure to keep", () => {
+    state.stsError = true;
+    render(<MobileDashboard />);
+    expect(screen.queryByText(/days left/)).toBeNull();
+    expect(screen.getByText(en.common.loadError)).toBeInTheDocument();
+  });
+
+  it.each([
+    [1, "for 1 more day"],
+    [6, "6 days left"],
+  ])("words %i remaining day(s)", (remaining_days, words) => {
+    state.sts = figures({ remaining_days });
+    render(<MobileDashboard />);
+    expect(screen.getByText(new RegExp(words))).toBeInTheDocument();
+  });
+
+  it("names no number of days before the answer is there", () => {
+    render(<MobileDashboard />);
+    expect(screen.queryByText(/days left/)).toBeNull();
+  });
+
+  it("does not greet a reader as new while the accounts are still being read", () => {
+    state.accounts = null;
+    render(<MobileDashboard />);
     expect(screen.queryByText(en.safeToSpend.emptyLine)).toBeNull();
   });
 });

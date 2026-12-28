@@ -184,6 +184,9 @@ export function QuestionsPage() {
   );
 }
 
+/** A thumb's 44 px over a link of one line: what it answers to, not what it shows. */
+const THUMB_LINK = "relative after:absolute after:-inset-x-2 after:-inset-y-3";
+
 /** The title, its line under it and Stop on the title's baseline; under them one 3px bar with the
  *  round's position on the left and the share on the right (her brief, §2). The bar fills with the
  *  round, as her drawing does at "Question 10 of 20"; the share is the words beside it. With the
@@ -210,7 +213,7 @@ function Head({
              answered is on the server (her answer of 23 September). */
           <Link
             href="/"
-            className="flex-none border-b border-border-strong text-[13px] text-text-secondary"
+            className={`${THUMB_LINK} flex-none border-b border-border-strong text-[13px] text-text-secondary`}
           >
             {t("questions.stop")}
           </Link>
@@ -308,7 +311,7 @@ function QuestionCard({
     <div className="flex justify-end">
       <button
         type="button"
-        className="border-b border-border-strong text-[13px] text-text-secondary"
+        className={`${THUMB_LINK} border-b border-border-strong text-[13px] text-text-secondary`}
         disabled={busy}
         onClick={dontKnow}
       >
@@ -524,7 +527,7 @@ function QuestionCard({
           <span className="text-[11.5px] text-text-muted">{t("questions.trip.note")}</span>
         </div>
       ) : (
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-3 max-sm:gap-4">
           {unknownLine}
           <div className="flex flex-wrap gap-2">
             {/* A tile inside the card, so her panel-34 ground for one (`bg-bg-postcard`): her chip
@@ -533,7 +536,7 @@ function QuestionCard({
               <button
                 key={id}
                 type="button"
-                className="inline-flex h-[38px] items-center rounded-full border border-border-strong bg-bg-postcard px-4 text-[13px] text-text-primary transition-colors hover:border-text-secondary disabled:opacity-60"
+                className="relative after:absolute after:inset-x-0 after:-inset-y-1 inline-flex h-[38px] items-center rounded-full border border-border-strong bg-bg-postcard px-4 text-[13px] text-text-primary transition-colors hover:border-text-secondary disabled:opacity-60"
                 disabled={busy}
                 onClick={() => file(id)}
               >
@@ -542,7 +545,7 @@ function QuestionCard({
             ))}
             <button
               type="button"
-              className="inline-flex h-[38px] items-center rounded-full border border-dashed border-border-strong px-4 text-[13px] text-text-secondary transition-colors hover:text-text-primary disabled:opacity-60"
+              className="relative after:absolute after:inset-x-0 after:-inset-y-1 inline-flex h-[38px] items-center rounded-full border border-dashed border-border-strong px-4 text-[13px] text-text-secondary transition-colors hover:text-text-primary disabled:opacity-60"
               disabled={busy}
               onClick={() => setPicking("asked")}
             >
@@ -615,9 +618,9 @@ function NextList({
             key={q.id}
             type="button"
             onClick={() => onPick(q.id)}
-            className="flex items-baseline justify-between gap-4 border-b border-border py-[9px] text-left text-[13px] hover:bg-bg-elevated/40"
+            className="flex items-baseline justify-between gap-4 border-b border-border py-[9px] text-left text-[13px] hover:bg-bg-elevated/40 max-sm:min-h-[44px] max-sm:py-3"
           >
-            <span className="min-w-0 truncate text-text-primary">{nameOf(q)}</span>
+            <span className="min-w-0 break-words text-text-primary">{nameOf(q)}</span>
             <span className="flex-none tabular-nums text-text-muted">{q.rows}</span>
           </button>
         ))}

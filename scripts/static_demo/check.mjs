@@ -88,6 +88,8 @@ async function inBrowser(name) {
             red: [...document.querySelectorAll('[role="alert"], .state-error, p.text-danger, main *, body > *')].filter((e) => (e.matches('[role="alert"], .state-error, p.text-danger') || broken.some((b) => [...e.childNodes].some((n) => n.nodeType === 3 && n.data.includes(b)))) && !e.closest("[inert]") && e.getClientRects().length && e.textContent.trim()).map((e) => `shows “${e.textContent.trim().slice(0, 90)}”`),
           }), BROKEN);
           if (!bar.includes(HOUSEHOLDS[household])) found.push(`the bar does not name the household: “${bar}”`);
+          // The phone's shell knows its screens by their address, and draws the computer's under any other.
+          if (path && page.url().split(/[?#]/)[0].endsWith("/")) found.push("keeps GitHub's slash behind the address, so a phone gets the computer's screen");
           return [...new Set([...found, ...red])];
         } finally { await close(); }
       }]);

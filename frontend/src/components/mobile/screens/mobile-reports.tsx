@@ -345,7 +345,7 @@ function OverviewTab({
           <div className="text-[17px] font-bold tracking-[-0.01em] mb-3.5">
             {t("mobile.monthlyData", { year })}
           </div>
-          <div className="grid grid-cols-[1fr_auto_auto_auto] gap-x-3.5 gap-y-2 items-center label-micro pb-2">
+          <div className={`grid ${MONTH_COLUMNS} gap-y-2 items-center label-micro pb-2`}>
             <span>{t("mobile.colMonth")}</span>
             <span className="text-right">{t("mobile.income")}</span>
             <span className="text-right">{t("mobile.expenses")}</span>
@@ -356,7 +356,7 @@ function OverviewTab({
             .map((m) => (
               <div
                 key={m.month}
-                className="grid grid-cols-[1fr_auto_auto_auto] gap-x-3.5 items-center py-2.5 border-t border-border-soft"
+                className={`grid ${MONTH_COLUMNS} items-center py-2.5 border-t border-border-soft`}
               >
                 <span className="font-semibold text-[13px] capitalize">
                   {monthFmt.format(new Date(year, m.month - 1, 1))}
@@ -374,7 +374,7 @@ function OverviewTab({
             ))}
           {/* 13 px, the rung of the rows above it: at 17 px "281,5K €" three times stood 22 px past this
               card's padding on a 360 px phone, and 1 px past the card itself (#2655). */}
-          <div className="grid grid-cols-[1fr_auto_auto_auto] gap-x-3.5 items-center pt-3 border-t-2 border-border">
+          <div className={`grid ${MONTH_COLUMNS} items-center pt-3 border-t-2 border-border`}>
             <span className="font-bold text-[13px]">{t("mobile.total")}</span>
             <Amount className="text-right text-[13px] font-medium text-income">
               {formatEur(totalIncome, "row")}
@@ -919,6 +919,10 @@ function Donut({ slices }: { slices: { name: string; pct: number; color: string 
   );
 }
 
+/** A row sizes its own columns, so a longer figure still fits (#2655); at this least width the
+ *  ordinary ones stand under each other. 15vw is the 48 px a 320 px phone has for each. */
+const MONTH_COLUMNS = "grid-cols-[1fr_repeat(3,minmax(min(3.5rem,15vw),auto))] gap-x-2.5";
+
 function MonthlyChart({
   months,
   labels,
@@ -959,6 +963,8 @@ function MonthlyChart({
   const step = (W - padL - padR) / n;
   const cx = (i: number) => padL + step * (i + 0.5);
   const grid = bottom < 0 ? [top, top / 2, 0, bottom] : [top, (top * 2) / 3, top / 3, 0];
+  // A small minus below zero: its label would lie over the zero's, and the line itself shows it.
+  const named = grid.filter((g) => g >= 0 || y(g) - y(0) >= 14);
   return (
     <svg
       viewBox={`0 0 ${W} ${H + 16}`}
@@ -980,7 +986,7 @@ function MonthlyChart({
         />
       ))}
       <line x1={padL} y1={y(0)} x2={W} y2={y(0)} className="stroke-border" strokeWidth="1" />
-      {grid.map((g, i) => (
+      {named.map((g, i) => (
         <text key={i} x="2" y={y(g) + 4} className="fill-text-muted" fontSize="13" fontWeight="600">
           {formatAxisLabel(
             g * 1000,

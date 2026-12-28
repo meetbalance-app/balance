@@ -1047,17 +1047,17 @@ export function Envelopes() {
       )}
       {!failed && list.length > 0 && (
         <Card className="px-4 py-0.5">
-          <div className="grid grid-cols-[1fr_auto_auto] gap-x-3.5 label-micro pt-3 pb-2">
-            <span>{t("mobile.colCategory")}</span>
+          <div className="grid grid-cols-[minmax(0,1fr)_repeat(2,minmax(3.5rem,auto))] gap-x-3 label-micro pt-3 pb-2">
+            <span className="truncate">{t("mobile.colCategory")}</span>
             <span className="text-right">{t("mobile.colBudget")}</span>
             <span className="text-right">{t("mobile.colSpent")}</span>
           </div>
           {list.map((e) => (
             <div
               key={e.envelope_id}
-              className="grid grid-cols-[1fr_auto_auto] gap-x-3.5 items-center py-2.5 border-t border-border-soft"
+              className="grid grid-cols-[minmax(0,1fr)_repeat(2,minmax(3.5rem,auto))] gap-x-3 items-center py-2.5 border-t border-border-soft"
             >
-              <span className="font-semibold text-[13px] truncate">
+              <span className="font-semibold text-[13px] leading-snug break-words">
                 {catName(e.category_id, e.category_name)}
               </span>
               <Amount className="text-right text-[13px]">
