@@ -480,6 +480,8 @@
     "emptyLine": "Kui sinu esimesed tehingud saabuvad, arvutame välja, kui palju sul on kuus jäänud kulutada.",
     "behindOne": "{name}, viimati uuendatud: {when}. Sellest ajast toimunu ei ole veel selles summas.",
     "behindMany": "{count} kontot on maas. Vanim uuendus: {when}. Sellest ajast toimunu ei ole veel selles summas.",
+    "unreadOne": "Konto {name} esimene sünkroonimine pole lõppenud, seega võib see summa veel muutuda.",
+    "unreadMany": "{count} konto esimene sünkroonimine pole lõppenud, seega võib see summa veel muutuda.",
     "committed_plural": "Võetud kohustus {count} korduva kulusega",
     "committedWithCards": "Kohustuslik {count} korduv charge ja teie kaardi saldod",
     "committedWithCards_plural": "Kohustuslik {count} korduvat charge ja teie kaardi saldod",

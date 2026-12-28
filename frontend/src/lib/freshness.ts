@@ -61,18 +61,26 @@ export function valueAge(iso: string | null | undefined): ValueAge {
  * HOW OLD SAFE TO SPEND IS: as old as the oldest of the linked accounts it is made of. Those are
  * the payment accounts of the buffer and the cards whose open balance is set aside; savings, broker
  * and debt accounts are in neither (`buffer._buffer_conditions`). An account kept by hand has no
- * sync to run behind. A balance the bank did not renew at the last sync is as old as its own day.
+ * sync to run behind. A linked account with no stamp never finished its first sync
+ * (`sync_service` stamps an account once its rows are in): its balance can be here while its rows are
+ * not, and the age of the others says nothing about it. A balance the bank did not renew at the last sync is as old as its own day.
  */
 export function amountAge(accounts: AccountRead[]): {
   /** The oldest stamp among them; null when no linked account is in the figure. */
   oldest: string | null;
   /** The accounts old enough to say so, by the same three days as their own cards. */
   behind: AccountRead[];
+  /** The accounts no sync has finished yet, so without an age. */
+  unread: AccountRead[];
 } {
-  const stamped = accounts.flatMap((account) => {
-    const kind = account.manual_account_kind;
-    if (!countsToday(account) || account.is_manual || !account.last_synced) return [];
-    if (kind === "savings" || kind === "broker" || kind === "debt") return [];
+  const linked = accounts.filter(
+    (account) =>
+      countsToday(account) &&
+      !account.is_manual &&
+      !["savings", "broker", "debt"].includes(account.manual_account_kind ?? ""),
+  );
+  const stamped = linked.flatMap((account) => {
+    if (!account.last_synced) return [];
     const day = instantIsoDate(new Date(utcStamp(account.last_synced)));
     const asOf = account.balance_as_of;
     return [{ account, stamp: asOf && asOf < day ? asOf : account.last_synced }];
@@ -81,5 +89,6 @@ export function amountAge(accounts: AccountRead[]): {
   return {
     oldest: sorted[0]?.stamp ?? null,
     behind: sorted.filter((s) => syncAge(s.stamp).behind).map((s) => s.account),
+    unread: linked.filter((account) => !account.last_synced),
   };
 }

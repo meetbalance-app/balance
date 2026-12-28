@@ -480,6 +480,8 @@
     "emptyLine": "Kai tik pasirodys pirmosios operacijos, apskaičiuojame, kiek galite išleisti iki mėnesio pabaigos.",
     "behindOne": "{name}, paskutinis atnaujinimas: {when}. Kas įvyko vėliau, į šią sumą dar neįskaičiuota.",
     "behindMany": "Atsiliekančių sąskaitų: {count}. Seniausias atnaujinimas: {when}. Kas įvyko vėliau, į šią sumą dar neįskaičiuota.",
+    "unreadOne": "Sąskaitos {name} pirminis sinchronizavimas nebaigtas, todėl ši suma dar gali pasikeisti.",
+    "unreadMany": "Sąskaitos, kurių pirminis sinchronizavimas nebaigtas: {count}. Ši suma dar gali pasikeisti.",
     "committed_plural": "Įsipareigojo {count} pasikartojančioms išlaidoms",
     "committedWithCards": "Įsigijote {count} pasikartojančią išlaidą ir jūsų kortelės likučius",
     "committedWithCards_plural": "Įsigijote {count} pasikartojančias išlaidas ir jūsų kortelės likučius",

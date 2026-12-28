@@ -480,6 +480,8 @@
     "emptyLine": "Så snart dine første transaksjoner ankommer, beregner vi hvor mye du fritt kan bruke til slutten av måneden.",
     "behindOne": "{name}, sist oppdatert: {when}. Det som har skjedd siden, er ikke med i beløpet ennå.",
     "behindMany": "{count} kontoer ligger etter. Eldste oppdatering: {when}. Det som har skjedd siden, er ikke med i beløpet ennå.",
+    "unreadOne": "Den første synkroniseringen av {name} er ikke ferdig, så beløpet kan fortsatt endre seg.",
+    "unreadMany": "Den første synkroniseringen av {count} kontoer er ikke ferdig, så beløpet kan fortsatt endre seg.",
     "committed_plural": "Forpliktet til {count} gjentakende utgifter",
     "committedWithCards": "Forpliktet til {count} gjentakende utgift og kortsaldoene dine",
     "committedWithCards_plural": "Forpliktet til {count} gjentakende utgifter og kortsaldoene dine",

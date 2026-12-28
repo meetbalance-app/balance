@@ -98,7 +98,7 @@ The bar is drawn only when both halves are known. A month's spending that cannot
 
 > Lowest point $240, under your floor of $500
 
-**An account that is behind.** Beside the figure stands when it was last updated: the age of its oldest linked account. After three days without news a warning names that account, or says how many are behind: what you paid since is not off the amount yet.
+**An account that is behind.** Beside the figure stands when it was last updated: the age of its oldest linked account. After three days without news a warning names that account, or says how many: what you paid since is not off yet. An unfinished first sync is named too.
 
 ## When it says nothing at all
 

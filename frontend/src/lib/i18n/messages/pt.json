@@ -480,6 +480,8 @@
     "emptyLine": "Assim que as suas primeiras transações chegarem, calculamos o que está livre para gastar até ao final do mês.",
     "behindOne": "{name}, última atualização: {when}. O que aconteceu depois ainda não está neste montante.",
     "behindMany": "{count} contas estão atrasadas. Atualização mais antiga: {when}. O que aconteceu depois ainda não está neste montante.",
+    "unreadOne": "A primeira sincronização de {name} não terminou, por isso este montante ainda pode mudar.",
+    "unreadMany": "A primeira sincronização de {count} contas não terminou, por isso este montante ainda pode mudar.",
     "committed_plural": "Comprometido com {count} cobranças recorrentes",
     "committedWithCards": "Comprometido com {count} despesa recorrente e os saldos do seu cartão",
     "committedWithCards_plural": "Comprometido com {count} despesas recorrentes e os saldos do seu cartão",

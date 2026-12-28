@@ -80,11 +80,12 @@
   /* Whose data this is, and the way back. Above the app, in the page's own flow. */
   const SAYS = {
     en: {
-      strip: "Demo with an invented household. Nothing is kept.",
+      strip: { us: "Demo: an American household.", nl: "Demo: a Dutch household.", tight: "Demo: a Dutch family on a tight budget." },
+      kept: "All invented, and nothing is kept.",
       back: "Back to meetbalance.app",
       refused: "That is not part of the demo. In a Balance of your own it is.",
-      tight: "A family on a tight budget",
-      roomy: "A household with more to spare",
+      tight: "See a family on a tight budget",
+      roomy: "See a household with more to spare",
       tour: "Show me around",
       next: "Next",
       skip: "Skip",
@@ -99,11 +100,12 @@
       lastTight: "See what this looks like with more to spare. Click anything you like: nothing here can break.",
     },
     nl: {
-      strip: "Demo met een verzonnen huishouden. Er wordt niets bewaard.",
+      strip: { us: "Demo: een Amerikaans huishouden.", nl: "Demo: een Nederlands huishouden.", tight: "Demo: een gezin met een krap budget." },
+      kept: "Alles is verzonnen en er wordt niets bewaard.",
       back: "Terug naar meetbalance.app",
       refused: "Dat zit niet in de demo. In je eigen Balance wel.",
-      tight: "Gezin met een krap budget",
-      roomy: "Huishouden met meer ruimte",
+      tight: "Naar een gezin met een krap budget",
+      roomy: "Naar een huishouden met meer ruimte",
       tour: "Leid me rond",
       next: "Volgende",
       skip: "Overslaan",
@@ -118,11 +120,12 @@
       lastTight: "Zie hoe dit eruitziet met meer ruimte. Klik gerust overal op: er kan hier niets stuk.",
     },
     de: {
-      strip: "Demo mit einem erfundenen Haushalt. Nichts wird gespeichert.",
+      strip: { us: "Demo: ein amerikanischer Haushalt.", nl: "Demo: ein niederländischer Haushalt.", tight: "Demo: eine Familie mit knappem Budget." },
+      kept: "Alles ist erfunden, und nichts wird gespeichert.",
       back: "Zurück zu meetbalance.app",
       refused: "Das gehört nicht zur Demo. In deinem eigenen Balance schon.",
-      tight: "Familie mit knappem Budget",
-      roomy: "Haushalt mit mehr Spielraum",
+      tight: "Zu einer Familie mit knappem Budget",
+      roomy: "Zu einem Haushalt mit mehr Spielraum",
       tour: "Rundgang starten",
       next: "Weiter",
       skip: "Überspringen",
@@ -143,7 +146,10 @@
     const bar = document.createElement("div");
     const says = document.createElement("span");
     bar.id = "static-demo";
-    says.textContent = SAYS[tongue].strip;
+    // Which one is on screen, also after five minutes of clicking.
+    const who = document.createElement("strong");
+    who.textContent = SAYS[tongue].strip[household];
+    says.append(who, ` ${SAYS[tongue].kept}`);
     const link = (id, text, href) => {
       const a = document.createElement("a");
       Object.assign(a, { id: `static-demo-${id}`, textContent: text, href });

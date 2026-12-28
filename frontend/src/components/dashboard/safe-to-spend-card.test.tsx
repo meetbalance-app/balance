@@ -880,8 +880,32 @@ describe("SafeToSpendCard — the age of the amount", () => {
     mount([
       linked({ id: "hand", is_manual: true, last_synced: ago(24 * 9) }),
       linked({ id: "sav", manual_account_kind: "savings", last_synced: ago(24 * 9) }),
-      linked({ id: "new", last_synced: null }),
+      linked({ id: "own", is_manual: true, last_synced: null }),
+      linked({ id: "pot", manual_account_kind: "savings", last_synced: null }),
     ]);
+    expect(screen.queryByText(/updated|first sync/)).not.toBeInTheDocument();
+  });
+
+  it("names a linked account whose first sync never finished, and vouches for none of the others", () => {
+    mount([
+      linked({ id: "a", name: "ING", last_synced: ago(0) }),
+      linked({ id: "card", name: "Visa", manual_account_kind: "card", last_synced: null }),
+    ]);
+    expect(screen.getByText(/^The first sync of Visa has not finished/)).toBeInTheDocument();
     expect(screen.queryByText(/updated/)).not.toBeInTheDocument();
+  });
+
+  it("counts them when there are more without a first sync", () => {
+    mount([linked({ id: "a", last_synced: null }), linked({ id: "b", last_synced: null })]);
+    expect(screen.getByText(/^The first sync of 2 accounts has not finished/)).toBeInTheDocument();
+  });
+
+  it("says both when one runs behind and another had no first sync", () => {
+    mount([
+      linked({ id: "a", name: "ING", last_synced: ago(24 * 5) }),
+      linked({ id: "b", name: "Triodos", last_synced: null }),
+    ]);
+    expect(screen.getByText(/^ING, last updated: 5 days ago\./)).toBeInTheDocument();
+    expect(screen.getByText(/^The first sync of Triodos has not finished/)).toBeInTheDocument();
   });
 });

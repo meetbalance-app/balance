@@ -480,6 +480,8 @@
     "emptyLine": "Sobald deine ersten Umsätze ankommen, berechnen wir, wie viel du bis zum Ende des Monats ausgeben kannst.",
     "behindOne": "{name}, zuletzt aktualisiert: {when}. Was danach kam, ist in diesem Betrag noch nicht enthalten.",
     "behindMany": "{count} Konten hängen hinterher. Älteste Aktualisierung: {when}. Was danach kam, ist in diesem Betrag noch nicht enthalten.",
+    "unreadOne": "Der erste Abgleich von {name} ist noch nicht fertig, deshalb kann sich dieser Betrag noch ändern.",
+    "unreadMany": "Der erste Abgleich von {count} Konten ist noch nicht fertig, deshalb kann sich dieser Betrag noch ändern.",
     "committed_plural": "Verpflichtet zu {count} wiederkehrenden Gebühren",
     "committedWithCards": "Du hast dich zu {count} regelmäßiger Gebühr und deinen Kartensalden verpflichtet",
     "committedWithCards_plural": "Du hast dich zu {count} regelmäßigen Gebühren und deinen Kartensalden verpflichtet",
