@@ -850,7 +850,7 @@ const outputs = [
 
 if (process.argv.includes("--check")) {
   for (const { file, name, next } of outputs) {
-    let current = "";
+    let current;
     try {
       current = readFileSync(file, "utf8");
     } catch {

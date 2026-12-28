@@ -66,7 +66,7 @@ export function AppLockInvitation() {
     if (state.enabled && Boolean(state.credentialId)) return;
     const isLikelyMobile = window.matchMedia?.("(max-width: 1024px)").matches ?? false;
     if (!isLikelyMobile) return;
-    let alreadyPrompted = false;
+    let alreadyPrompted: boolean;
     try {
       alreadyPrompted = window.localStorage.getItem("balance.app-lock-onboarding.v1") === "1";
     } catch {

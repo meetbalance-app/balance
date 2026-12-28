@@ -821,7 +821,7 @@ function Manual() {
      fetched on the tap, a count that cannot be fetched never blocks the question, and the shared
      dialog is already a bottom sheet under `sm`, so no phone form had to be invented for it. */
   async function askDelete(id: string, name: string) {
-    let count: number | null = null;
+    let count: number | null;
     try {
       count = await rowsOnAccount(id);
     } catch {
