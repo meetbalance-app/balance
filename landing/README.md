@@ -39,6 +39,8 @@ one before `WAITLIST_ENABLED` goes on.
   and the heads' structured data offers only self-hosting. At the launch all three go back.
 - The two pictures of the app are `public/screenshots/app-<locale>-{light,dark}.webp`, the demo with
   an invented household.
+- The demo at `/demo/` is not in this folder: `scripts/static_demo/build.sh` (repo root) records the app
+  into `dist/demo` after the build, so `npm run dev` has none. Link it with `demoUrl` in `src/urls.ts`.
 - `scripts/check_landing_render.mjs` (repo root) renders the page in Node and holds all of the above
   in the three languages; `scripts/check_landing_currency.mjs` drives the built pages in Chromium.
 - The founding page left the site in December 2026. `public/founding/` keeps its three addresses,
@@ -50,12 +52,13 @@ one before `WAITLIST_ENABLED` goes on.
   target with `hrefLang`. `scripts/check_landing_links.mjs` (repo root) fails on a literal path
   in `src/` and on any built page whose navigation target — in whatever URL form — lands in
   another locale; CI and the preflight run it right after the build.
-- The legal pages (`/privacy/`, `/terms/`, `/impressum/`, in all three locales) are written and
-  **not published**: two switches in `src/config.ts` keep them out of the build and their links out
-  of the foot — `PRIVACY_ENABLED` the privacy page, which goes live for the waitlist, and
+- The legal pages (`/privacy/`, `/terms/`, `/impressum/`, in all three locales) hang on
+  two switches in `src/config.ts`, which put them in the build and their links in the foot:
+  `PRIVACY_ENABLED` the privacy page, **published** since 28 December 2026, and
   `CLOUD_LEGAL_ENABLED` the terms and the imprint, which wait for Balance Cloud (#487). Their text
   is `src/legal.ts`, English on every locale for now, with each detail still to come shown as a
-  marked placeholder (`[FULL NAME]`); a lawyer writes or reads it before a switch goes on.
+  marked placeholder (`[FULL NAME]`); a lawyer writes or reads the terms and the imprint before
+  their switch goes on.
   `scripts/check_legal_pages.mjs` (repo root) holds the built site to both switches both ways.
 - Analytics are optional and OFF: `src/umami.ts` adds the Umami tag only when `VITE_UMAMI_SRC`
   and `VITE_UMAMI_ID` are both set at build time (`.env.example`; real values go in the gitignored

@@ -1,4 +1,4 @@
-import { CLOUD_LEGAL_ENABLED, PRIVACY_ENABLED, REPO_PUBLIC } from './config';
+import { CLOUD_LEGAL_ENABLED, PRIVACY_ENABLED, REPO_PUBLIC, WAITLIST_ENABLED } from './config';
 import type { LegalPage } from './urls';
 
 /* ─── The legal pages' text (#487) ─────────────────────────────────────────────
@@ -11,14 +11,16 @@ import type { LegalPage } from './urls';
    a number, a provider, a period — is a PLACEHOLDER: capitals between square brackets.
    `components/Legal.tsx` shows each one marked, so an unfilled detail cannot pass for a real one,
    and scripts/check_legal_pages.mjs fails a built page that shows one bare. A lawyer writes or
-   reads the text before its switch (config.ts) is turned on.
+   reads the text of the terms and the imprint before their switch (config.ts) is turned on.
 
    THE PRIVACY STATEMENT COVERS THE PUBLIC SITE AND THE WAITLIST, AND NOTHING ELSE YET (the owner's
    decision of 6 October 2026, #487). The public release goes out without founding payments and
    before the Chamber of Commerce registration, so it names no Balance Cloud processing, no founding
    payment, no Mollie and no KvK number; the Cloud rows left it with that decision and come back
-   with Cloud, from this file's history. What only the lawyer can write is a placeholder as well,
-   `[TEXT FROM THE LAWYER: ...]`, and the privacy page stays out of the build while any placeholder
+   with Cloud, from this file's history. The owner put it on the site on 28 December 2026 with
+   his name and no postal address, in his own words and before a lawyer read it. It says what the
+   site does today: GitHub serves it, and the waitlist's rows stand only while the waitlist does. A
+   detail still open is a placeholder, and the privacy page stays out of the build while any placeholder
    is open in it: vite.config.ts refuses to build it (scripts/legal-placeholders.mjs).
 
    WHEN THE BALANCE CLOUD ROWS COME BACK THEY STATE THE CODE'S DEFAULTS (backend/app/core/config.py),
@@ -81,10 +83,15 @@ const COUNTER_HOST = ((): string => {
   }
 })();
 
+const WAITLIST_ROWS: [string, string, string, string][] = [
+  ['The waitlist: your e-mail address, your language, and when you confirmed it with the button on the page our mail links to', 'One note when Balance Cloud opens', 'Consent', 'Until you unsubscribe, which every mail lets you do; at the latest 30 days after that note, or 24 months after you confirmed if Balance Cloud does not open. An address that is not confirmed within seven days is removed. After that a week longer in the nightly backups, and in the copies made before an update until five more updates have run'],
+  ['After you unsubscribe: an unreadable fingerprint of your address, and the date', 'Make sure the address is not put on the list again unless you confirm it yourself', 'Legitimate interest', '24 months, or 30 days after the note that Balance Cloud is open, whichever comes first'],
+];
+
 const PRIVACY: LegalDoc = {
   title: 'Privacy',
   intro: 'What happens to your data on this website — and what does not, because you can also run Balance yourself.',
-  updated: '2026-10-07',
+  updated: '2026-12-28',
   sections: [
     {
       title: 'In short',
@@ -100,7 +107,7 @@ const PRIVACY: LegalDoc = {
       title: 'Who is responsible',
       blocks: [{
         kind: 'p',
-        text: 'This website is run by [FULL NAME]. For anything about your data, write to [CONTACT E-MAIL].',
+        text: 'This website is run by Mark Frelink, in the Netherlands. For anything about your data, write to info@meetbalance.app.',
       }],
     },
     {
@@ -111,23 +118,23 @@ const PRIVACY: LegalDoc = {
           kind: 'table',
           caption: 'On this website',
           rows: [
-            ['Your visit: your network address, the page asked for, the time', 'Send you the page, keep the site running, stop abuse', 'Legitimate interest', '[RETENTION PERIOD: SERVER LOGS]'],
-            ['The waitlist: your e-mail address, your language, and when you confirmed it with the button on the page our mail links to', 'One note when Balance Cloud opens', 'Consent', 'Until you unsubscribe, which every mail lets you do; at the latest 30 days after that note, or 24 months after you confirmed if Balance Cloud does not open. An address that is not confirmed within seven days is removed. After that a week longer in the nightly backups, and in the copies made before an update until five more updates have run'],
-            ['After you unsubscribe: an unreadable fingerprint of your address, and the date', 'Make sure the address is not put on the list again unless you confirm it yourself', 'Legitimate interest', '24 months, or 30 days after the note that Balance Cloud is open, whichever comes first'],
+            ['Your visit: your network address, the page asked for, the time', 'Send you the page, keep the site running, stop abuse', 'Legitimate interest', 'We keep no log of visits and cannot see one. GitHub, which serves these pages, records the network address of each visitor for security, and its privacy statement says how long'],
+            ['Your e-mail, if you write to us: your address and what you say', 'Answer you', 'Legitimate interest', 'As long as it takes to answer you; ask, and we remove it sooner'],
+            ...(WAITLIST_ENABLED ? WAITLIST_ROWS : []),
           ],
         },
-        { kind: 'p', text: "The price question on the founding page keeps an amount and the page's language, and nothing that ties the answer to you. The live demo runs on invented data and is rebuilt from scratch every night, so anything typed into it is gone by the morning." },
+        { kind: 'p', text: 'The demo runs entirely in your own browser, on an invented household. What you do in it is sent to nobody, and most of it is gone when you close the page; its settings, such as the language and the theme, stay in your browser until you clear them.' },
       ],
     },
     {
       title: 'Who else sees it',
       blocks: [
-        { kind: 'p', text: 'A few companies help run this website. [TEXT FROM THE LAWYER: WHICH OF THEM WORK ON OUR INSTRUCTIONS]' },
+        { kind: 'p', text: 'Two companies help run this website. Both can process data in the United States, and each says in its own privacy statement how it protects it.' },
         {
           kind: 'list',
           items: [
-            ['[HOSTING PROVIDER, COUNTRY]', 'Runs the server this website lives on.'],
-            ['[E-MAIL PROVIDER, COUNTRY]', 'Carries the e-mail between you and us.'],
+            ['GitHub, part of Microsoft, United States', 'Serves the pages of this website, and sees your network address when you open one. See docs.github.com, under GitHub General Privacy Statement.'],
+            ['Apple, with iCloud Mail', 'Carries the e-mail between you and us.'],
             ...(COUNTER_HOST
               ? [[`Umami, at ${COUNTER_HOST}`, 'Counts visits to this website. It receives your network address and the page you open.'] as [string, string]]
               : []),
@@ -138,7 +145,7 @@ const PRIVACY: LegalDoc = {
     {
       title: 'Cookies',
       blocks: [
-        { kind: 'p', text: 'This website sets no cookies. It remembers one thing in your browser, and only when you pick a language: that choice, so your next visit opens in it.' },
+        { kind: 'p', text: 'This website sets no cookies. It remembers one thing in your browser, and only when you pick a language: that choice, so your next visit opens in it. The demo keeps its own settings there too, as section 3 says.' },
         {
           kind: 'p',
           text: COUNTER_HOST
@@ -150,7 +157,7 @@ const PRIVACY: LegalDoc = {
     {
       title: 'Your rights',
       blocks: [
-        { kind: 'p', text: 'You can ask to see your data, to correct it, to delete it, to receive it in a form you can take elsewhere, and to object to or restrict what we do with it. Write to [CONTACT E-MAIL] and you get an answer within one month. Where we rely on your consent, as for the waitlist, you can withdraw it at any time.' },
+        { kind: 'p', text: 'You can ask to see your data, to correct it, to delete it, to receive it in a form you can take elsewhere, and to object to or restrict what we do with it. Write to info@meetbalance.app and you get an answer within one month. Where we rely on your consent, you can withdraw it at any time.' },
         { kind: 'p', text: 'If you think we handle your data wrongly, you can complain to the Dutch data protection authority, the Autoriteit Persoonsgegevens (autoriteitpersoonsgegevens.nl), or to the authority where you live.' },
       ],
     },

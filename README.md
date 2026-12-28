@@ -11,6 +11,7 @@
 
 <p>
   <a href="https://meetbalance.app"><b>Website</b></a> &nbsp;·&nbsp;
+  <a href="https://meetbalance.app/demo/"><b>Demo</b></a> &nbsp;·&nbsp;
   <a href="#install"><b>Install</b></a> &nbsp;·&nbsp;
   <a href="docs/README.md"><b>Docs</b></a> &nbsp;·&nbsp;
   <a href="https://github.com/meetbalance-app/balance/wiki"><b>Help</b></a>

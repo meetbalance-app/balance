@@ -1475,29 +1475,25 @@ jobs:
         run: PORT=$(( 41749 + ${BALANCE_CI_SLOT:-0} * 100 )) node scripts/check_landing_currency.mjs
 
       - name: The legal pages follow their switches (built pages)
-        # PRIVACY_ENABLED and CLOUD_LEGAL_ENABLED in landing/src/config.ts are off: no /privacy/,
-        # /terms/ or /impressum/ page in any locale, no link to one, and none of their text in a
-        # bundle (#487).
+        # landing/src/config.ts: PRIVACY_ENABLED is on, so /privacy/ is there and linked in every
+        # locale, with no detail left open; CLOUD_LEGAL_ENABLED is off, so no /terms/ or /impressum/
+        # page, no link to one, and none of their text in a bundle (#487).
         run: node scripts/check_legal_pages.mjs
 
-      - name: The privacy page renders alone, placeholders showing, the waitlist linking to it (switches flipped in this checkout only)
-        # The same build once more with the privacy page and the waitlist on, so a page that stopped
-        # rendering is found before anyone flips it for real: three prerendered pages, every
-        # placeholder shown marked, no Mollie, KvK or Cloud table on them, every page's foot and every
-        # waitlist form naming the page, its links in the reader's locale and no claim the code does
-        # not keep — and the terms and the imprint still absent, unlinked and not in a bundle,
-        # because they wait for Balance Cloud. LEGAL_DRAFT=1: the privacy text still holds
-        # placeholders, and the build refuses the page while it does (vite.config.ts); this draft
-        # build is the one way past, and the check then lets a marked placeholder through. Last in
+      - name: The privacy page with the waitlist on, which links to it (switch flipped in this checkout only)
+        # The same build once more with the waitlist on, so a form that stopped rendering is found
+        # before anyone flips it for real: the waitlist's rows on the privacy page, no Mollie, KvK or
+        # Cloud table there, every page's foot and every waitlist form naming the page, its links in
+        # the reader's locale and no claim the code does not keep — and the terms and the imprint
+        # still absent, unlinked and not in a bundle, because they wait for Balance Cloud. Last in
         # the job, because it rewrites dist.
         run: |
-          sed -i 's/^export const PRIVACY_ENABLED: boolean = false;$/export const PRIVACY_ENABLED: boolean = true;/' landing/src/config.ts
           sed -i 's/^export const WAITLIST_ENABLED: boolean = false;$/export const WAITLIST_ENABLED: boolean = true;/' landing/src/config.ts
           grep -q '^export const PRIVACY_ENABLED: boolean = true;$' landing/src/config.ts
           grep -q '^export const WAITLIST_ENABLED: boolean = true;$' landing/src/config.ts
           grep -q '^export const CLOUD_LEGAL_ENABLED: boolean = false;$' landing/src/config.ts
-          (cd landing && PORT=$(( 41739 + ${BALANCE_CI_SLOT:-0} * 100 )) LEGAL_DRAFT=1 PRERENDER_STRICT=1 npm run build)
-          LEGAL_DRAFT=1 node scripts/check_legal_pages.mjs
+          (cd landing && PORT=$(( 41739 + ${BALANCE_CI_SLOT:-0} * 100 )) PRERENDER_STRICT=1 npm run build)
+          node scripts/check_legal_pages.mjs
           node scripts/check_landing_links.mjs
           node scripts/check_landing_claims.mjs
 

@@ -31,7 +31,7 @@
  *    IBAN, every other IBAN is a documented example with valid check digits, and the one row Balance
  *    asks about is a person.
  *  - #2604, no dead door: every link leads to a part this page renders, a published page of its own
- *    language, the repository or a known address; nothing links the demo or the founding page.
+ *    language, the repository or a known address; the demo is linked in the page's own language, and nothing links the founding page.
  *
  * HOW. Vite loads the TSX the way the build does (`ssrLoadModule`, no dist and no browser needed)
  * and React renders it to markup. Every check below reads that markup, or the words behind it.
@@ -169,6 +169,7 @@ const server = await createServer({
 try {
   const { COPY } = await server.ssrLoadModule("/src/copy.ts");
   const { STORY } = await server.ssrLoadModule("/src/story.ts");
+  const { bufferOf, FREE } = await server.ssrLoadModule("/src/page/example.ts");
   const prices = await server.ssrLoadModule("/src/prices.ts");
   const config = await server.ssrLoadModule("/src/config.ts");
   const { default: App } = await server.ssrLoadModule("/src/App.tsx");
@@ -204,6 +205,13 @@ try {
       if (cat && !categories.has(cat)) fail("app-says", `${locale}: “${cat}” is no category of the app`);
     for (const [key, name] of [["buffer", "buffer"], ["bills", "upcomingBills"], ["cards", "cardBalancesDue"]])
       if (u[key] !== app.safeToSpend[name]) fail("app-says", `${locale}: untangle.${key} is “${u[key]}”, not the app's safeToSpend.${name} “${app.safeToSpend[name]}”`);
+    /* THE SUM IS READ IN WHOLE AMOUNTS, so it adds up in whole amounts: each line is rounded by itself,
+       and cents that round apart left the page one short of its own figure. */
+    const shown = [bufferOf(u), -u.upcoming.reduce((sum, b) => sum + b.amount, 0), -u.cardsDue].map((n) => Math.sign(n) * Math.round(Math.abs(n)));
+    if (shown.reduce((a, b) => a + b, 0) !== FREE) fail("sum", `${locale}: ${shown.join(" ")}, as shown, is not the ${FREE} beside it`);
+    /* What it learns is a category of the app, first as a question. */
+    const learned = STORY[locale].learn;
+    if (!categories.has(learned.knows) || learned.asks !== `${learned.knows}?`) fail("app-says", `${locale}: “${learned.knows}” is no category of the app, or “${learned.asks}” does not ask for it`);
     const asked = u.rows.filter((r) => r.kind === "held");
     if (asked.length !== 1 || !/^\p{Lu}\. (de )?\p{Lu}\p{Ll}+$/u.test(asked[0].party))
       fail("asks", `${locale}: the one row Balance asks about is a person, an initial and a name — ${JSON.stringify(asked.map((r) => r.party))}`);
@@ -307,11 +315,13 @@ try {
     const homes = new Set(Object.values(urls.HOME_URLS));
     for (const [, raw] of home[locale].matchAll(/<a\b[^>]*\shref="([^"]*)"/g)) {
       const href = decode(raw);
-      const known = href.startsWith("#") ? ids.has(href.slice(1)) : homes.has(href) || /^https:\/\/github\.com\/meetbalance-app\/balance(\/|$)/.test(href);
+      const known = href.startsWith("#") ? ids.has(href.slice(1)) : homes.has(href) || href === urls.demoUrl(locale) || (config.PRIVACY_ENABLED && href === urls.PRIVACY_URLS[locale]) || /^https:\/\/github\.com\/meetbalance-app\/balance(\/|$)/.test(href);
       if (!known) fail("links", `${locale}: a link to “${href}”, which is no part of this page, no page of the landing and not the repository`);
       const file = /\/blob\/main\/(.+)$/.exec(href)?.[1];
       if (file && !existsSync(join(ROOT, file))) fail("links", `${locale}: a link to ${file}, which is not in the repository`);
     }
+    const demos = [...home[locale].matchAll(/\shref="(\/demo\/[^"]*)"/g)].map((m) => m[1]);
+    if (!demos.length || demos.some((d) => d !== `/demo/?lang=${locale}`)) fail("links", `${locale}: the demo is not linked in the page's language — ${JSON.stringify(demos)}`);
     if (/<a\b(?![^>]*\shref=)/.test(home[locale])) fail("links", `${locale}: a link with no destination`);
     for (const [, src] of home[locale].matchAll(/<img\b[^>]*\ssrc="([^"]*)"/g))
       if (!existsSync(join(LANDING, "public", src))) fail("links", `${locale}: the picture ${src} is not in landing/public`);

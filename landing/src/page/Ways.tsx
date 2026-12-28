@@ -4,6 +4,7 @@ import { WAITLIST_ENABLED } from '../config';
 import { WaitlistForm } from '../components/WaitlistForm';
 import { CURRENCIES, cloudPrices, currencyForPage, symbolOf, type Currency } from '../prices';
 import type { Story } from '../story';
+import { demoUrl } from '../urls';
 import { Install } from './Install';
 import { INTL, fill, type Money } from './money';
 import { clamp } from './scroll';
@@ -24,13 +25,30 @@ export function Show({ s, t, locale }: { s: Story; t: Copy; locale: Locale }) {
   return (
     <section className="act act-show" data-scene="app">
       <div className="act-pin" data-pin="">
-        <div className="act-words"><Head a={s.show.head} b={s.show.italic} breaks /><p className="lead">{s.show.body}</p></div>
+        <div className="act-words"><Head a={s.show.head} b={s.show.italic} breaks /><p className="lead">{s.show.body}</p><p className="show-demo"><a className="textlink" href={demoUrl(locale)}>{s.show.demo}</a></p></div>
         <div className="show-hook"><div className="show-frame" ref={box} style={{ '--at': `${at}%` } as CSSProperties} onPointerMove={move} onPointerDown={move}>
           <img src={`/screenshots/app-${locale}-light.webp`} alt={t.board.alt} width={1440} height={900} loading="lazy" draggable={false} />
           <img className="show-night" src={`/screenshots/app-${locale}-dark.webp`} alt="" width={1440} height={900} loading="lazy" draggable={false} />
           <i className="show-line" aria-hidden="true" />
           <input type="range" min={0} max={100} value={Math.round(at)} aria-label={s.show.slider} onChange={(e) => setAt(Number(e.target.value))} />
         </div></div>
+      </div>
+    </section>
+  );
+}
+
+/** What it keeps from an answer: asked once, known from then on. */
+export function Learn({ s }: { s: Story }) {
+  const l = s.learn;
+  const discs = [[1, l.asks, l.once], [0, l.knows, l.next], [2, l.knows, l.always]] as const;
+  return (
+    <section className="act act-learn" data-scene="learn">
+      <div className="act-pin" data-pin="">
+        <div className="act-words"><Head a={l.head} b={l.italic} breaks /><p className="lead">{l.body}</p></div>
+        <div className="hung">
+          {discs.map(([i, name]) => <b className={`face face-learn ${i === 1 ? '' : 'is-light'}`} key={i} data-disc={i}>{name}</b>)}
+          {discs.map(([i, , when]) => <p className="caption" key={i} data-disc={i} data-place="fixed">{when}</p>)}
+        </div>
       </div>
     </section>
   );
@@ -145,7 +163,13 @@ export function Choice({ s, t, locale }: { s: Story; t: Copy; locale: Locale }) 
               </span>
             )}
           </p>
-          <details className="small"><summary>{s.cloud.honest}</summary><p>{t.pricing.privacyCloudMore}</p></details>
+          <button type="button" className="small note-open" popoverTarget="cloud-note">{s.cloud.honest}</button>
+          {/* A popover, because the discs and their links hang in front of anything in the page itself. */}
+          <div className="note" id="cloud-note" popover="auto" role="dialog" aria-labelledby="cloud-note-head" data-lenis-prevent="">
+            <p className="note-head" id="cloud-note-head">{s.cloud.honest}</p>
+            <p>{t.pricing.privacyCloudMore}</p>
+            <button type="button" className="textlink" popoverTarget="cloud-note" popoverTargetAction="hide">{s.cloud.close}</button>
+          </div>
           {WAITLIST_ENABLED && <div id="waitlist"><p>{t.waitlist.sub}</p><WaitlistForm t={t.waitlist} privacyLabel={t.legal.privacy} locale={locale} /></div>}
         </div>
       </div>

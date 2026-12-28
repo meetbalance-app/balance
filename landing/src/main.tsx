@@ -30,6 +30,13 @@ function SmoothScroll({ children }: { children: React.ReactNode }) {
     if (isStill()) return;
     const lenis = new Lenis({ lerp: 0.1, duration: 1.5, smoothWheel: true });
     const unsettle = settle(lenis);
+    // The page behind an open card stands still. `toggle` does not bubble, so it is caught on the way down.
+    const hold = (e: Event) => {
+      if (!(e.target as Element).hasAttribute('popover')) return;
+      if ((e as ToggleEvent).newState === 'open') lenis.stop();
+      else lenis.start();
+    };
+    document.addEventListener('toggle', hold, true);
     /* Lenis was driven by GSAP's ticker, and the reveals were kept in step with
        `ScrollTrigger.update` on every Lenis scroll. Neither is needed now: rAF is the
        ticker GSAP's was wrapping, and IntersectionObserver reads the real scroll
@@ -44,6 +51,7 @@ function SmoothScroll({ children }: { children: React.ReactNode }) {
     return () => {
       cancelAnimationFrame(frame);
       unsettle();
+      document.removeEventListener('toggle', hold, true);
       lenis.destroy();
     };
   }, []);

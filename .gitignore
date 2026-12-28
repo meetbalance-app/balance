@@ -41,6 +41,7 @@ frontend/node_modules/
 frontend/.next/
 frontend/.next-preflight/
 frontend/.next-shots/
+frontend/.next-static-demo/
 frontend/.next-dev/
 frontend/harness/design/local.config.json
 frontend/harness-out/

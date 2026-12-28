@@ -5,6 +5,7 @@ node_modules/
 .next/
 .next-preflight/
 .next-shots/
+.next-static-demo/
 .next-dev/
 harness/design/local.config.json
 harness-out/

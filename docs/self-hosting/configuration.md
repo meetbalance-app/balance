@@ -318,7 +318,7 @@ service, the installer, or the operational units, from the location named in eac
 | `BALANCE_LANDING_URL` | `http://127.0.0.1:3100` | smoke_check.sh env | Landing-page probe URL override (checked only when LANDING_PAGE is on). Unset, the probe asks this instance's own LANDING_HOST and LANDING_PORT, on loopback when the host is a wildcard. |
 | `BALANCE_DEMO_FRONTEND_URL` | `http://127.0.0.1:3001` | smoke_check.sh env | Demo-frontend probe URL override (checked only when DEMO_INSTANCE is on). |
 | `BALANCE_PUBLIC_SMOKE_URL` | `https://meetbalance.app` | smoke_public.sh env | Public origin probed by the post-deploy public smoke test. |
-| `BALANCE_DEMO_URL` | `https://demo.meetbalance.app` | smoke_public.sh env | Public demo origin probed by the public smoke test. |
+| `BALANCE_DEMO_URL` | `https://meetbalance.app/demo` | smoke_public.sh env | Public demo origin probed by the public smoke test. |
 
 ### Build identity
 

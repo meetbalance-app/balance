@@ -21,12 +21,12 @@ export const API_BASE = '';
    the signups from before the double opt-in only once that is on, so turn both on together. */
 export const WAITLIST_ENABLED: boolean = false;
 
-/* THE PRIVACY, TERMS AND IMPRINT PAGES ARE IN THE TREE BUT NOT PUBLISHED, and these two are the
+/* THE PRIVACY PAGE IS PUBLISHED, THE TERMS AND THE IMPRINT ARE NOT, and these two are the
    switches. Same shape as the waitlist above and for the same reason: the pages are written and
    reviewable in the repository, and simply not reachable. Their text (src/legal.ts) is English on
    every locale, with each detail still to come shown as a marked placeholder (`[FULL NAME]`).
    TWO SWITCHES, BECAUSE THE PAGES GO LIVE AT DIFFERENT TIMES (the owner's decision of 6 October
-   2026, #487): the privacy page goes live for the waitlist, on the lawyer's text; the terms and the
+   2026, #487): the privacy page is on since 28 December 2026, ahead of the waitlist, which links to it; the terms and the
    imprint wait for Balance Cloud, and come with it.
      - PRIVACY_ENABLED publishes /privacy/, /nl/privacy/ and /de/privacy/.
      - CLOUD_LEGAL_ENABLED publishes /terms/ and /impressum/ in the same three locales.
@@ -43,7 +43,7 @@ export const WAITLIST_ENABLED: boolean = false;
    with PRIVACY_ENABLED flipped, in its own checkout, to prove the page renders; it flips this
    exact line, so keep its shape. To read the pages before they go live: `npm run dev` in landing/
    serves every page in the tree, these included. Flipping a switch to `true` is what publishes. */
-export const PRIVACY_ENABLED: boolean = false;
+export const PRIVACY_ENABLED: boolean = true;
 export const CLOUD_LEGAL_ENABLED: boolean = false;
 
 /** WHETHER THE REPOSITORY IS PUBLIC (#1991). While it is not, GitHub's private vulnerability

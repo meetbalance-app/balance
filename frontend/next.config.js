@@ -98,6 +98,10 @@ const nextConfig = {
   // Standalone output for systemd deployment without node_modules in the root
   output: "standalone",
 
+  // The recorded demo on GitHub Pages lives under a path of the landing (scripts/build_static_demo.sh).
+  // Unset everywhere else, and the app stands at the root of its own server.
+  basePath: process.env.BALANCE_BASE_PATH || undefined,
+
   /* A BUILD MUST NOT COPY THE PREVIOUS BUILDS INTO ITSELF.
    *
    * `output: "standalone"` traces the project directory and copies what it finds into
@@ -239,6 +243,8 @@ const nextConfig = {
   env: {
     NEXT_PUBLIC_BUILD_ID: BUILD_ID,
     NEXT_BUILD_ID: BUILD_ID,
+    // For an address the app loads whole, past the router that knows the base path.
+    BALANCE_BASE_PATH: process.env.BALANCE_BASE_PATH || "",
   },
 
   // Static security headers on every path Next answers: server.mjs proxies /api/* before Next sees

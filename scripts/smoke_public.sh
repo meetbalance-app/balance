@@ -12,7 +12,7 @@
 #
 # Usage: bash scripts/smoke_public.sh
 # Env:   BALANCE_PUBLIC_SMOKE_URL  public origin        (default https://meetbalance.app)
-#        BALANCE_DEMO_URL          public demo origin   (default https://demo.meetbalance.app)
+#        BALANCE_DEMO_URL          public demo origin   (default https://meetbalance.app/demo)
 #        MARKER_HOME_{EN,NL,DE}    per-locale hero copy that MUST appear in view-source when
 #        MARKER_FND_{EN,NL,DE}     the prerender ran. Pinned here so a probe from any box does
 #                                  not depend on a checked-out tree; override if the copy
@@ -39,7 +39,7 @@ if [ -z "${_SMOKE_TIMEOUT_WRAPPED:-}" ] && command -v timeout >/dev/null 2>&1; t
 fi
 
 BASE="${BALANCE_PUBLIC_SMOKE_URL:-https://meetbalance.app}"; BASE="${BASE%/}"
-DEMO="${BALANCE_DEMO_URL:-https://demo.meetbalance.app}"; DEMO="${DEMO%/}"
+DEMO="${BALANCE_DEMO_URL:-https://meetbalance.app/demo}"; DEMO="${DEMO%/}"
 
 # Per-locale prerender markers: the hero's second line. Empty markers are refused below so
 # `grep -F ""` can never match everything.

@@ -35,3 +35,7 @@ export const LEGAL_URLS: Record<LegalPage, Record<Locale, string>> = {
   terms: TERMS_URLS,
   impressum: IMPRESSUM_URLS,
 };
+
+/** The demo that runs in the reader's browser, in the page's language: the app itself, built beside
+    these pages by `scripts/static_demo/build.sh`. */
+export const demoUrl = (locale: Locale) => `/demo/?lang=${locale}`;
