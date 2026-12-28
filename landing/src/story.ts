@@ -28,7 +28,7 @@ export interface Story {
   trust: Head & { body: string; you: string };
   self: Head & { body: string; needs: string; guide: string };
   /** Balance Cloud is not open and has no date (#2073): every sentence here speaks in the future. */
-  cloud: Head & { body: string; price: string; monthly: string; honest: string; follow: string };
+  cloud: Head & { body: string; price: string; monthly: string; honest: string; close: string; follow: string };
   compare: Head;
   /** Which banks it can read: a word on the disc, and what it stands for under it. */
   banks: Card & { big: string; what: string; also: string };
@@ -75,7 +75,7 @@ const en: Story = {
     head: 'No server?', italic: 'No problem.',
     body: 'Not everyone wants to look after a computer. That is what Balance Cloud will be for: exactly the same Balance, while we take care of the server, the updates and the backups. All you will do is open it.',
     price: '{year} a year', monthly: 'or {month} month to month',
-    honest: 'Your data will then sit on our server, and technically we can reach it. We would rather tell you that now.', follow: 'Follow the progress on GitHub',
+    honest: 'Your data will then sit on our server, and technically we can reach it. We would rather tell you that now.', close: 'Close', follow: 'Follow the progress on GitHub',
   },
   banks: {
     head: 'Works with your bank.', body: 'Read-only. Balance can see your money, never move it.',
@@ -134,7 +134,7 @@ const nl: Story = {
     head: 'Geen server?', italic: 'Geen probleem.',
     body: 'Niet iedereen wil een computer onderhouden. Daar komt Balance Cloud voor: precies dezelfde Balance, terwijl wij zorgen voor de server, de updates en de back-ups. Jij hoeft hem straks alleen maar te openen.',
     price: '{year} per jaar', monthly: 'of {month} per maand',
-    honest: 'Je gegevens staan dan op onze server, en technisch kunnen wij erbij. Dat zeggen we liever nu al.', follow: 'Volg de voortgang op GitHub',
+    honest: 'Je gegevens staan dan op onze server, en technisch kunnen wij erbij. Dat zeggen we liever nu al.', close: 'Sluiten', follow: 'Volg de voortgang op GitHub',
   },
   banks: {
     head: 'Werkt met jouw bank.', body: 'Alleen lezen. Balance kan je geld zien, maar nooit verplaatsen.',
@@ -193,7 +193,7 @@ const de: Story = {
     head: 'Kein Server?', italic: 'Kein Problem.',
     body: 'Nicht jeder will sich um einen Computer kümmern. Dafür kommt Balance Cloud: genau dasselbe Balance, während wir uns um den Server, die Updates und die Backups kümmern. Du musst es dann nur noch öffnen.',
     price: '{year} im Jahr', monthly: 'oder {month} im Monat',
-    honest: 'Deine Daten liegen dann auf unserem Server, und technisch kommen wir heran. Das sagen wir dir lieber jetzt schon.', follow: 'Den Fortschritt auf GitHub verfolgen',
+    honest: 'Deine Daten liegen dann auf unserem Server, und technisch kommen wir heran. Das sagen wir dir lieber jetzt schon.', close: 'Schließen', follow: 'Den Fortschritt auf GitHub verfolgen',
   },
   banks: {
     head: 'Funktioniert mit deiner Bank.', body: 'Nur lesen. Balance sieht dein Geld, bewegen kann es keinen Cent.',

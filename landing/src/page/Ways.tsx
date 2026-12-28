@@ -145,7 +145,13 @@ export function Choice({ s, t, locale }: { s: Story; t: Copy; locale: Locale }) 
               </span>
             )}
           </p>
-          <details className="small"><summary>{s.cloud.honest}</summary><p>{t.pricing.privacyCloudMore}</p></details>
+          <button type="button" className="small note-open" popoverTarget="cloud-note">{s.cloud.honest}</button>
+          {/* A popover, because the discs and their links hang in front of anything in the page itself. */}
+          <div className="note" id="cloud-note" popover="auto" role="dialog" aria-labelledby="cloud-note-head" data-lenis-prevent="">
+            <p className="note-head" id="cloud-note-head">{s.cloud.honest}</p>
+            <p>{t.pricing.privacyCloudMore}</p>
+            <button type="button" className="textlink" popoverTarget="cloud-note" popoverTargetAction="hide">{s.cloud.close}</button>
+          </div>
           {WAITLIST_ENABLED && <div id="waitlist"><p>{t.waitlist.sub}</p><WaitlistForm t={t.waitlist} privacyLabel={t.legal.privacy} locale={locale} /></div>}
         </div>
       </div>
