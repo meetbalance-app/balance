@@ -266,7 +266,8 @@
     if (tries && !Object.keys(document.body ?? {}).some((k) => k.startsWith("__reactFiber$"))) setTimeout(whenTaken, 50, then, tries - 1);
     else setTimeout(then, 0);
   }
-  whenTaken(strip);
+  if (document.readyState === "complete") whenTaken(strip);
+  else addEventListener("load", () => whenTaken(strip));
   /* The app answers a refused write with its own red "saving failed, try again". Nothing failed and
      trying again does not help, so what it puts up in that first second is left out: the card
      below says what is the case. An error the app shows on its own account is untouched. */
