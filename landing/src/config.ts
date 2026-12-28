@@ -1,25 +1,9 @@
-/* The landing calls the backend with RELATIVE paths on its own origin (meetbalance.app):
-   a reverse proxy routes /api/v1/waitlist to the backend, so the waitlist form is
-   same-origin — no API host to configure, no CORS. In dev,
-   vite proxies /api → http://localhost:8000 (see vite.config.ts). API_BASE stays '' so
-   `${API_BASE}/api/v1/…` resolves to a relative /api/v1/… path everywhere. */
-export const API_BASE = '';
-
-/* THE WAITLIST IS OFF THE PAGE UNTIL THE LEGAL SIDE IS DONE.
-   HIDDEN, NOT PAUSED, and that is the whole difference: a paragraph explaining an absence is
-   itself a promise, and this one has no date behind it. So the section leaves rather than
-   apologises.
-   NOTHING IS DELETED. The form, its copy in three locales, the honeypot, the rate limit and the
-   backend endpoint are all untouched — flipping this to `true` brings the section back exactly
-   as it was, and a reader with an old tab open still gets a working form rather than an error.
-   ONE SURFACE reads it, `#waitlist` under the Cloud's price (page/Ways.tsx), and it lives here and
-   not inside the form because a flag inside WaitlistForm could only blank itself, leaving a line
-   that still asks for an email address above nothing.
-   The privacy page comes first: its form links to that page, so the build refuses this switch
-   while PRIVACY_ENABLED below is off (vite.config.ts, #487).
-   Its pair on the backend is WAITLIST_MAIL_OLD_SIGNUPS in backend/.env (#2145): the daily job mails
-   the signups from before the double opt-in only once that is on, so turn both on together. */
-export const WAITLIST_ENABLED: boolean = false;
+/* THE WAITLIST. On since 28 December 2026, after the privacy page: its form links to that page, so
+   the build refuses this switch while PRIVACY_ENABLED below is off (vite.config.ts, #487). The form
+   opens the reader's own mail program and posts nothing (components/WaitlistForm.tsx).
+   Two surfaces read it: the card in page/Ways.tsx with the button that opens it, and the waitlist's
+   row on the privacy page (legal.ts). */
+export const WAITLIST_ENABLED: boolean = true;
 
 /* THE PRIVACY PAGE IS PUBLISHED, THE TERMS AND THE IMPRINT ARE NOT, and these two are the
    switches. Same shape as the waitlist above and for the same reason: the pages are written and
@@ -39,9 +23,7 @@ export const WAITLIST_ENABLED: boolean = false;
        scripts/prerender.mjs renders what was built, so `dist/` otherwise carries no such page and
        none of its text (src/legal.ts hands the bundle only the documents that are on). Unlinked is
        not the same as unpublished: a URL that resolves is live whether or not anything points at it.
-   scripts/check_legal_pages.mjs holds the built site to both values, and CI builds it once more
-   with PRIVACY_ENABLED flipped, in its own checkout, to prove the page renders; it flips this
-   exact line, so keep its shape. To read the pages before they go live: `npm run dev` in landing/
+   scripts/check_legal_pages.mjs holds the built site to both values. To read the pages before they go live: `npm run dev` in landing/
    serves every page in the tree, these included. Flipping a switch to `true` is what publishes. */
 export const PRIVACY_ENABLED: boolean = true;
 export const CLOUD_LEGAL_ENABLED: boolean = false;

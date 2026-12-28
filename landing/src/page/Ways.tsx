@@ -151,7 +151,7 @@ export function Choice({ s, t, locale }: { s: Story; t: Copy; locale: Locale }) 
           <p className="face face-choice is-light" data-disc="0"><b>{c.self}</b><span>{t.pricing.selfPrice}</span></p>
           <ul className="caption" data-disc="0" data-place="fixed"><li>{c.selfDoes}</li><li><a className="textlink" href="#install">{s.hero.install}</a></li></ul>
           <p className="face face-choice" data-disc="1"><b>{c.cloud}</b><span>{fill(s.cloud.price, vars)}</span></p>
-          <ul className="caption" data-disc="1" data-place="fixed"><li>{c.cloudDoes}</li><li><a className="textlink" href={REPO} target="_blank" rel="noopener noreferrer">{s.cloud.follow}</a></li></ul>
+          <ul className="caption" data-disc="1" data-place="fixed"><li>{c.cloudDoes}</li>{WAITLIST_ENABLED && <li><button type="button" className="textlink" popoverTarget="waitlist">{t.waitlist.button}</button></li>}</ul>
         </div>
         <div className="choice-foot">
           <Head a={s.compare.head} b={s.compare.italic} />
@@ -170,7 +170,14 @@ export function Choice({ s, t, locale }: { s: Story; t: Copy; locale: Locale }) 
             <p>{t.pricing.privacyCloudMore}</p>
             <button type="button" className="textlink" popoverTarget="cloud-note" popoverTargetAction="hide">{s.cloud.close}</button>
           </div>
-          {WAITLIST_ENABLED && <div id="waitlist"><p>{t.waitlist.sub}</p><WaitlistForm t={t.waitlist} privacyLabel={t.legal.privacy} locale={locale} /></div>}
+          {WAITLIST_ENABLED && (
+            <div className="note" id="waitlist" popover="auto" role="dialog" aria-labelledby="waitlist-head" data-lenis-prevent="">
+              <p className="note-head" id="waitlist-head">{t.waitlist.button}</p>
+              <p>{t.waitlist.sub}</p>
+              <WaitlistForm t={t.waitlist} privacyLabel={t.legal.privacy} locale={locale} />
+              <button type="button" className="textlink" popoverTarget="waitlist" popoverTargetAction="hide">{s.cloud.close}</button>
+            </div>
+          )}
         </div>
       </div>
     </section>

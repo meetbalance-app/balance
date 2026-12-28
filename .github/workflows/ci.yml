@@ -1476,26 +1476,9 @@ jobs:
 
       - name: The legal pages follow their switches (built pages)
         # landing/src/config.ts: PRIVACY_ENABLED is on, so /privacy/ is there and linked in every
-        # locale, with no detail left open; CLOUD_LEGAL_ENABLED is off, so no /terms/ or /impressum/
+        # locale, with no detail left open, and the waitlist's form links to it; CLOUD_LEGAL_ENABLED is off, so no /terms/ or /impressum/
         # page, no link to one, and none of their text in a bundle (#487).
         run: node scripts/check_legal_pages.mjs
-
-      - name: The privacy page with the waitlist on, which links to it (switch flipped in this checkout only)
-        # The same build once more with the waitlist on, so a form that stopped rendering is found
-        # before anyone flips it for real: the waitlist's rows on the privacy page, no Mollie, KvK or
-        # Cloud table there, every page's foot and every waitlist form naming the page, its links in
-        # the reader's locale and no claim the code does not keep — and the terms and the imprint
-        # still absent, unlinked and not in a bundle, because they wait for Balance Cloud. Last in
-        # the job, because it rewrites dist.
-        run: |
-          sed -i 's/^export const WAITLIST_ENABLED: boolean = false;$/export const WAITLIST_ENABLED: boolean = true;/' landing/src/config.ts
-          grep -q '^export const PRIVACY_ENABLED: boolean = true;$' landing/src/config.ts
-          grep -q '^export const WAITLIST_ENABLED: boolean = true;$' landing/src/config.ts
-          grep -q '^export const CLOUD_LEGAL_ENABLED: boolean = false;$' landing/src/config.ts
-          (cd landing && PORT=$(( 41739 + ${BALANCE_CI_SLOT:-0} * 100 )) PRERENDER_STRICT=1 npm run build)
-          node scripts/check_legal_pages.mjs
-          node scripts/check_landing_links.mjs
-          node scripts/check_landing_claims.mjs
 
   alembic-roundtrip:
     needs: [scope]

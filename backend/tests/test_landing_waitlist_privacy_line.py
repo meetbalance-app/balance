@@ -1,9 +1,8 @@
-"""The line under the landing's waitlist form says what the waitlist keeps (#2145, item 5).
+"""The line under the landing's waitlist form says what the waitlist keeps and for what (#2145, item 5).
 
-Since the double opt-in (#2080) a waitlist row holds the address, its language and the moment its
-own click confirmed it (`docs/rules/security.md`, "Stored"); the privacy page drafted in
-`landing/src/legal.ts` says the same. The line under the form said "Just your email": it names all
-three now, in every landing language, and still says what the address is for.
+The form opens the reader's own mail program (`landing/src/components/WaitlistForm.tsx`), so the list
+is the mail that arrives: the line names the address, the one note it is for, and that a reader
+comes off the list by asking. The privacy page (`landing/src/legal.ts`) says the same.
 
 Read from `landing/src/copy.ts` by its literal text, one locale block at a time.
 """
@@ -17,12 +16,11 @@ import pytest
 
 COPY = (Path(__file__).resolve().parents[2] / "landing" / "src" / "copy.ts").read_text(encoding="utf-8")
 
-#: Per locale: the address, its language, the confirmation and what it is for, each as a word the
-#: line must hold.
+#: Per locale: the address, the one note, and leaving the list, each as words the line must hold.
 KEPT = {
-    "en": ("email", "language", "confirm", "launch"),
-    "nl": ("e-mail", "taal", "bevestig", "launch"),
-    "de": ("e-mail", "sprache", "bestätig", "launch"),
+    "en": ("email address", "one note", "off the list"),
+    "nl": ("e-mailadres", "ene bericht", "van de lijst"),
+    "de": ("e-mail-adresse", "eine nachricht", "von der liste"),
 }
 
 

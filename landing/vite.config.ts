@@ -65,12 +65,6 @@ export default defineConfig({
   server: {
     host: '0.0.0.0',
     port: 3100,
-    // Dev only: forward the API to the loopback backend so the landing uses the SAME
-    // relative /api/v1/… paths it uses in production (where a reverse proxy routes them).
-    // Production never runs the vite dev server, so this has no production effect.
-    proxy: {
-      '/api': { target: 'http://localhost:8000', changeOrigin: true },
-    },
   },
   preview: {
     host: '0.0.0.0',

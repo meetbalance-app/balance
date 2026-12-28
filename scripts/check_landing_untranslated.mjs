@@ -72,6 +72,7 @@ const INTL_TAG = { en: "en-GB", nl: "nl-NL", de: "de-DE" };
 const PROPER_NOUNS = new Map([
   ["GitHub", "the code host, named in the header"],
   ["balance", "the wordmark (Brand.tsx), lowercase by design"],
+  ["info@meetbalance.app", "the address the waitlist writes to"],
 ]);
 /** An amount or a percentage: digits with a sign, a currency and a k/% suffix — a format, not a word. */
 const isFigure = (s) => /^[+\-−↑↓]?\s*€?\s*[\d.,]+\s*[k%]?$/.test(s);

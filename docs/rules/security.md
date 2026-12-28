@@ -2311,7 +2311,8 @@ The public waitlist (`/api/v1/waitlist`, open-auth) is minimal and read-back-saf
 Since #2080 (the owner's decisions of 5 October 2026) a signup is a double opt-in, every mail can be
 left in one click, the owner reads the list behind the login, and the rows go on fixed terms. The code is
 `services/waitlist.py`, `services/waitlist_key.py` and the two endpoint modules `waitlist.py`
-(public) and `waitlist_admin.py` (the owner's).
+(public) and `waitlist_admin.py` (the owner's). meetbalance.app does not use it: GitHub Pages serves
+that site, and its form opens the reader's own mail program instead (28 December 2026).
 
 - **Only where the landing is on (#2019):** with `LANDING_PAGE` off, every waitlist route, the
   owner's included, answers 404 and nothing is stored (`test_waitlist.py`).

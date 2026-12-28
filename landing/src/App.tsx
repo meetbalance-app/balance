@@ -11,7 +11,7 @@ import { Install } from './page/Install';
 import { moneyFor, type Money } from './page/money';
 import { Rooms } from './page/Rooms';
 import { Spend } from './page/Spend';
-import { Banks, Choice, Cloud, Learn, REPO, Self, Show, Trust } from './page/Ways';
+import { Banks, Choice, Cloud, Learn, Self, Show, Trust } from './page/Ways';
 import { STORY } from './story';
 import { demoUrl } from './urls';
 
@@ -76,7 +76,6 @@ export default function App({ locale }: { locale: Locale }) {
               <p className="hero-links">
                 <a className="textlink" href={demoUrl(locale)}>{s.hero.demo}</a>
                 <a className="textlink" href="#cloud">{s.hero.cloud}</a>
-                <a className="textlink" href={REPO} target="_blank" rel="noopener noreferrer">{s.hero.code}</a>
               </p>
             </div>
           </div>

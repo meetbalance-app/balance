@@ -54,7 +54,7 @@ main :focus-visible, .bar :focus-visible { outline: 1.5px solid currentColor; ou
 
 /* Words that hang with a disc. */
 .hung { margin: 0; padding: 0; list-style: none; }
-.staged .hung { position: absolute; inset: 0; z-index: 1; visibility: hidden; pointer-events: none; } .staged .is-on .hung a { pointer-events: auto; } .staged .hung > * { position: absolute; left: 0; top: 0; margin: 0; will-change: transform; }
+.staged .hung { position: absolute; inset: 0; z-index: 1; visibility: hidden; pointer-events: none; } .staged .is-on .hung :is(a, button) { pointer-events: auto; } .staged .hung > * { position: absolute; left: 0; top: 0; margin: 0; will-change: transform; }
 .face, .caption { text-align: center; line-height: 1.35; letter-spacing: -.015em; } .hung b { font-weight: inherit; } .is-light { color: #f1e6de; } .hung i { font-style: normal; }
 .face b, .face span, .face i, .bill > *, .cursor > * { display: block; } .face span, .face i { opacity: .78; }
 .face-code { width: calc(var(--u) * 170); font: 400 max(10px, calc(var(--u) * 16))/1.6 var(--mono); letter-spacing: 0; color: #3b3634; }
@@ -94,6 +94,8 @@ main :focus-visible, .bar :focus-visible { outline: 1.5px solid currentColor; ou
 .note p { margin: 0 0 24px; } .note .note-head { color: var(--ink); font-size: clamp(23px, 4.6vw, 30px); font-weight: 300; line-height: 1.22; letter-spacing: -.03em; text-wrap: balance; } .note .textlink { min-height: 44px; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; cursor: pointer; }
 .note::backdrop { background: rgba(35, 21, 24, .5); } .note, .note::backdrop { transition: opacity .35s, translate .5s var(--out), display .35s allow-discrete, overlay .35s allow-discrete; opacity: 0; } .note { translate: 0 14px; } .note:popover-open, .note:popover-open::backdrop { opacity: 1; translate: 0 0; } @starting-style { .note:popover-open, .note:popover-open::backdrop { opacity: 0; } .note:popover-open { translate: 0 14px; } }
 html:has(.note:popover-open) { overflow: hidden; scrollbar-gutter: stable; }
+.caption .textlink { display: inline-block; padding: 10px 0; margin: -10px 0; } .caption button.textlink { border: 0; background: none; font: inherit; cursor: pointer; }
+.join { margin: 0 0 18px; } .join label { display: block; color: var(--ink); } .join > div { display: flex; flex-wrap: wrap; gap: 12px; margin: 8px 0 14px; } .note .join p { margin: 0 0 8px; font-size: 15.5px; } .join input { flex: 1 1 230px; min-width: 0; height: 52px; padding: 0 22px; border: 1px solid #a2989a; border-radius: 26px; background: #fff; color: var(--ink); font: inherit; } .join input::placeholder { color: #756a6d; } .join input[aria-invalid='true'] { border-color: #8c2338; } .join button { height: 52px; padding: 0 28px; border: 0; border-radius: 26px; background: var(--ink); color: #f1e6de; font: inherit; cursor: pointer; } .note .join .textlink { min-height: 0; }
 .currency { display: inline-flex; margin-left: 6px; } .currency button { min-width: 32px; height: 32px; border: 0; border-radius: 16px; background: none; color: inherit; font: 400 15px 'Hanken Grotesk', sans-serif; cursor: pointer; } .currency [aria-pressed='true'] { background: var(--ink); color: #f1e6de; }
 
 /* The rest, in plain text on the wall */

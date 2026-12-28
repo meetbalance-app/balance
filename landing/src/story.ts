@@ -17,7 +17,7 @@ interface Card {
 
 export interface Story {
   nav: { menu: string; month: string; rooms: string; bank: string; install: string; cloud: string; faq: string };
-  hero: { install: string; demo: string; cloud: string; code: string; scroll: string };
+  hero: { install: string; demo: string; cloud: string; scroll: string };
   statement: { from: Card };
   acts: { named: Card; month: Card };
   /** The free amount, and what is left of it once one of the five `items` is bought. */
@@ -29,7 +29,7 @@ export interface Story {
   trust: Head & { body: string; you: string };
   self: Head & { body: string; needs: string; guide: string };
   /** Balance Cloud is not open and has no date (#2073): every sentence here speaks in the future. */
-  cloud: Head & { body: string; price: string; monthly: string; honest: string; close: string; follow: string };
+  cloud: Head & { body: string; price: string; monthly: string; honest: string; close: string };
   compare: Head;
   /** Which banks it can read: a word on the disc, and what it stands for under it. */
   banks: Card & { big: string; what: string; also: string };
@@ -41,7 +41,7 @@ export interface Story {
 
 const en: Story = {
   nav: { menu: 'Chapters', month: 'Your month', rooms: 'What it does', bank: 'Your bank', install: 'Install it', cloud: 'Cloud', faq: 'Questions' },
-  hero: { install: 'Put it on your own server', demo: 'Try the demo', cloud: 'No server? See the Cloud', code: 'Read the code', scroll: 'Scroll down' },
+  hero: { install: 'Put it on your own server', demo: 'Try the demo', cloud: 'No server? See the Cloud', scroll: 'Scroll down' },
   statement: {
     from: { head: 'This is what your bank gives you.', body: 'Codes, card numbers, capital letters. Good luck with it.' } },
   acts: {
@@ -80,7 +80,7 @@ const en: Story = {
     head: 'No server?', italic: 'No problem.',
     body: 'Not everyone wants to look after a computer. That is what Balance Cloud will be for: exactly the same Balance, while we take care of the server, the updates and the backups. All you will do is open it.',
     price: '{year} a year', monthly: 'or {month} month to month',
-    honest: 'Your data will then sit on our server, and technically we can reach it. We would rather tell you that now.', close: 'Close', follow: 'Follow the progress on GitHub',
+    honest: 'Your data will then sit on our server, and technically we can reach it. We would rather tell you that now.', close: 'Close',
   },
   banks: {
     head: 'Works with your bank.', body: 'Read-only. Balance can see your money, never move it.',
@@ -104,7 +104,7 @@ const en: Story = {
 
 const nl: Story = {
   nav: { menu: 'Hoofdstukken', month: 'Je maand', rooms: 'Wat het doet', bank: 'Je bank', install: 'Zelf installeren', cloud: 'Cloud', faq: 'Vragen' },
-  hero: { install: 'Zet het op je eigen server', demo: 'Probeer de demo', cloud: 'Geen server? Bekijk de Cloud', code: 'Bekijk de code', scroll: 'Scroll naar beneden' },
+  hero: { install: 'Zet het op je eigen server', demo: 'Probeer de demo', cloud: 'Geen server? Bekijk de Cloud', scroll: 'Scroll naar beneden' },
   statement: {
     from: { head: 'Dit krijg je van je bank.', body: 'Codes, pasnummers, hoofdletters. Zoek het zelf maar uit.' } },
   acts: {
@@ -143,7 +143,7 @@ const nl: Story = {
     head: 'Geen server?', italic: 'Geen probleem.',
     body: 'Niet iedereen wil een computer onderhouden. Daar komt Balance Cloud voor: precies dezelfde Balance, terwijl wij zorgen voor de server, de updates en de back-ups. Jij hoeft hem straks alleen maar te openen.',
     price: '{year} per jaar', monthly: 'of {month} per maand',
-    honest: 'Je gegevens staan dan op onze server, en technisch kunnen wij erbij. Dat zeggen we liever nu al.', close: 'Sluiten', follow: 'Volg de voortgang op GitHub',
+    honest: 'Je gegevens staan dan op onze server, en technisch kunnen wij erbij. Dat zeggen we liever nu al.', close: 'Sluiten',
   },
   banks: {
     head: 'Werkt met jouw bank.', body: 'Alleen lezen. Balance kan je geld zien, maar nooit verplaatsen.',
@@ -167,7 +167,7 @@ const nl: Story = {
 
 const de: Story = {
   nav: { menu: 'Kapitel', month: 'Dein Monat', rooms: 'Was es kann', bank: 'Deine Bank', install: 'Selbst installieren', cloud: 'Cloud', faq: 'Fragen' },
-  hero: { install: 'Auf deinem eigenen Server', demo: 'Demo ausprobieren', cloud: 'Kein Server? Zur Cloud', code: 'Den Code ansehen', scroll: 'Nach unten scrollen' },
+  hero: { install: 'Auf deinem eigenen Server', demo: 'Demo ausprobieren', cloud: 'Kein Server? Zur Cloud', scroll: 'Nach unten scrollen' },
   statement: {
     from: { head: 'Das bekommst du von deiner Bank.', body: 'Codes, Kartennummern, Großbuchstaben. Viel Spaß damit.' } },
   acts: {
@@ -206,7 +206,7 @@ const de: Story = {
     head: 'Kein Server?', italic: 'Kein Problem.',
     body: 'Nicht jeder will sich um einen Computer kümmern. Dafür kommt Balance Cloud: genau dasselbe Balance, während wir uns um den Server, die Updates und die Backups kümmern. Du musst es dann nur noch öffnen.',
     price: '{year} im Jahr', monthly: 'oder {month} im Monat',
-    honest: 'Deine Daten liegen dann auf unserem Server, und technisch kommen wir heran. Das sagen wir dir lieber jetzt schon.', close: 'Schließen', follow: 'Den Fortschritt auf GitHub verfolgen',
+    honest: 'Deine Daten liegen dann auf unserem Server, und technisch kommen wir heran. Das sagen wir dir lieber jetzt schon.', close: 'Schließen',
   },
   banks: {
     head: 'Funktioniert mit deiner Bank.', body: 'Nur lesen. Balance sieht dein Geld, bewegen kann es keinen Cent.',

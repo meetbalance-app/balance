@@ -84,8 +84,7 @@ const COUNTER_HOST = ((): string => {
 })();
 
 const WAITLIST_ROWS: [string, string, string, string][] = [
-  ['The waitlist: your e-mail address, your language, and when you confirmed it with the button on the page our mail links to', 'One note when Balance Cloud opens', 'Consent', 'Until you unsubscribe, which every mail lets you do; at the latest 30 days after that note, or 24 months after you confirmed if Balance Cloud does not open. An address that is not confirmed within seven days is removed. After that a week longer in the nightly backups, and in the copies made before an update until five more updates have run'],
-  ['After you unsubscribe: an unreadable fingerprint of your address, and the date', 'Make sure the address is not put on the list again unless you confirm it yourself', 'Legitimate interest', '24 months, or 30 days after the note that Balance Cloud is open, whichever comes first'],
+  ['The waitlist: your e-mail address, and the mail you put yourself on the list with', 'One note when Balance Cloud opens', 'Consent', 'Until you ask us to take you off the list; at the latest 30 days after that note, or 24 months after your mail if Balance Cloud does not open'],
 ];
 
 const PRIVACY: LegalDoc = {

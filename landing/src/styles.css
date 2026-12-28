@@ -1,5 +1,5 @@
 /* Self-hosted brand fonts (SIL OFL 1.1) — no external CDN, nothing phones home.
-   Hanken Grotesk is the variable face of every page; Newsreader the headings of the legal pages. Latin + Latin-Ext subsets cover EN/NL/DE. See public/fonts/OFL.txt. */
+   Hanken Grotesk is the variable face of every page. Latin + Latin-Ext subsets cover EN/NL/DE. See public/fonts/OFL.txt. */
 @font-face {
   font-family: 'Hanken Grotesk';
   font-style: normal;
@@ -27,34 +27,6 @@
   font-display: swap;
   font-weight: 400 700;
   src: url('/fonts/lora-latin-wght-normal.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212, U+FEFF, U+FFFD;
-}
-/* Newsreader — the headings of the legal pages, and the app's serif (`--font-serif` in
-   frontend/src/app/globals.css). Each weight is pinned at the optical size it is set at: 400 at
-   opsz 72 for the title, 500 at opsz 34 for the section heads. Setting 500 at a title's size would
-   get the 34-optical cut. */
-@font-face {
-  font-family: 'Newsreader';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 400;
-  src: url('/fonts/newsreader-latin-opsz72-400-normal.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: 'Newsreader';
-  font-style: italic;
-  font-display: swap;
-  font-weight: 400;
-  src: url('/fonts/newsreader-latin-opsz72-400-italic.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: 'Newsreader';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 500;
-  src: url('/fonts/newsreader-latin-opsz34-500-normal.woff2') format('woff2');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212, U+FEFF, U+FFFD;
 }
 
