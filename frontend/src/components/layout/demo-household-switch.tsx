@@ -87,7 +87,7 @@ export function DemoHouseholdSwitch({
       // The page below still loads; the sign-in screen covers a failed sign-in.
     }
     await purgeSignedInData(queryClient);
-    load(`/?household=${target}`);
+    load(`${process.env.BALANCE_BASE_PATH ?? ""}/?household=${target}`);
   }
 
   const households: Array<{ id: Household; label: string }> = [

@@ -32,7 +32,7 @@ monitoring/SLO runbooks in [ops/](ops/):
 **The end-user manual is the in-app help:** the 28 pages under [help/](help/) (budgets, rules,
 transfer detection, balances and the rest of the in-app experience) are rendered into the app at
 `/help` by `frontend/scripts/gen-help.mjs`. They are not listed in the table above because they are
-written for the reader of the app, not for its operator. The [live demo](https://demo.meetbalance.app)
+written for the reader of the app, not for its operator. The [demo](https://meetbalance.app/demo/)
 shows the app itself.
 
 ## Working on Balance (contributing)

@@ -31,15 +31,17 @@ No. Balance installs as two systemd services via the installer ([install.md](ins
 which also handles hardening, updates and rollback — that is the supported and tested path.
 There is currently no Docker image and no public commitment to one.
 
-## What are the demo credentials?
+## Does the demo need a sign-in?
 
-The [public demo](https://demo.meetbalance.app) signs in with `demo` / `balance` (no 2FA —
-the demo login is only possible on demo instances). It runs on synthetic data, resets every
-night at 03:00 server time, blocks statement imports server-side, and locks the settings
-sections that would touch a real system. It holds keys of its own and sends nothing out: adding
-or testing a notification channel or push, mailing or scheduling a report, listing AI models and
-adding or syncing a crypto wallet are not available there. Anything else you change lands in the
-throwaway demo database.
+No. The [demo](https://meetbalance.app/demo/) is the app itself with an invented household, and it
+runs entirely in your browser: its pages are files and every figure in it was recorded from a real
+Balance. You can answer its questions, file payments and look at every period; what you change is
+gone when you close the page, and what needs a server says it is not part of the demo.
+
+An installation of your own can still serve a live one: with `DEMO_INSTANCE=true` it runs beside
+your own data and signs in with `demo` / `balance` (no 2FA, which only a demo instance allows). It
+holds keys of its own, sends nothing out, refuses statement imports and starts over every night at
+03:00 server time.
 
 ## Is my data encrypted?
 

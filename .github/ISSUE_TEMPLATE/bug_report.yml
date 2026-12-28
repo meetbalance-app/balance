@@ -6,7 +6,7 @@ body:
     attributes:
       value: |
         Thanks for reporting. Do **not** share secrets, tokens, IBANs or real
-        transaction data. Use demo mode (or the [live demo](https://demo.meetbalance.app))
+        transaction data. Use demo mode (or the [demo](https://meetbalance.app/demo/))
         for screenshots if you need to.
 
         Optional but very helpful: drag the sanitized diagnostics bundle into this
@@ -47,7 +47,7 @@ body:
       options:
         - install.sh on my own machine (Linux, systemd)
         - Development setup (uvicorn + next dev)
-        - The live demo (demo.meetbalance.app)
+        - The demo (meetbalance.app/demo)
         - Other
     validations:
       required: false

@@ -68,17 +68,20 @@ export interface Copy {
       (not in English) the sentence saying their text is English for now. Each rendered only while
       its switch (PRIVACY_ENABLED, CLOUD_LEGAL_ENABLED in config.ts) is true. */
   legal: { privacy: string; terms: string; impressum: string; back: string; englishOnly?: string };
+  /** The waitlist's card. It sends nothing itself: `send` opens the reader's own mail program with
+      `subject` and `message` filled in ({email} is what they typed). */
   waitlist: {
     sub: string;
+    label: string;
     placeholder: string;
     button: string;
-    submitting: string;
-    success: string;
-    already: string;
+    send: string;
+    how: string;
+    subject: string;
+    message: string;
+    opened: string;
     invalid: string;
-    mailUnavailable: string;
-    rateLimit: string;
-    error: string;
+    byHand: string;
     privacy: string;
   };
   /** The share card (`?og`): the hero's head. */
@@ -113,7 +116,7 @@ const en: Copy = {
       { day: 18, party: 'Pinecone Wireless', cat: 'Phone & Internet', amount: 65 },
       { day: 24, party: 'Harborline Mutual', cat: 'Insurance', amount: 118.4 },
     ],
-    cardsDue: 86.25,
+    cardsDue: 86.6,
     buffer: 'Available buffer',
     bills: 'Upcoming bills this month',
     cards: 'Card balances due',
@@ -177,17 +180,18 @@ const en: Copy = {
   footerLegal: '© 2026 Balance · Open source, AGPL-3.0',
   legal: { privacy: 'Privacy', terms: 'Terms', impressum: 'Imprint', back: 'Back to balance' },
   waitlist: {
-    sub: "Balance Cloud opens when it is ready, and there is no date yet. Leave your email and you'll get one short note when it does — the real progress and the honest misses. Nothing else.",
+    sub: 'Balance Cloud opens when it is ready, and there is no date yet. Put yourself on the list and you get one short note when it does. Nothing else.',
+    label: 'Your email address',
     placeholder: 'you@example.com',
     button: 'Join the waitlist',
-    submitting: 'Adding you…',
-    success: 'Check your mail, open the link and press the button — then you\'re on the list.',
-    already: "You're already on the list.",
+    send: 'Open my mail',
+    how: 'The button opens your own mail program with the message ready. Nothing is sent until you send it.',
+    subject: 'Balance Cloud waitlist',
+    message: 'Please put me on the waitlist for Balance Cloud.\n\nMy email address: {email}',
+    opened: 'Your mail program is opening with the message. Send it, and you are on the list.',
     invalid: "That doesn't look like an email address.",
-    mailUnavailable: "We can't send the confirmation mail right now. Please try again later.",
-    rateLimit: 'Too many attempts — give it a minute.',
-    error: 'Something went wrong. Please try again.',
-    privacy: 'Your email, your language and when you confirmed — only for launch news. No spam, unsubscribe anytime.',
+    byHand: 'Nothing opens? Write to',
+    privacy: 'We use your email address only for that one note, and take it off the list when you ask.',
   },
   cards: {
     copyCommand: 'Copy command',
@@ -225,7 +229,7 @@ const nl: Copy = {
       { day: 18, party: 'Kabelhuis Internet', cat: 'Telefoon en internet', amount: 45 },
       { day: 24, party: 'Zorgverzekeraar De Waal', cat: 'Verzekering', amount: 142.35 },
     ],
-    cardsDue: 74.15,
+    cardsDue: 74.65,
     buffer: 'Beschikbare buffer',
     bills: 'Aankomende betalingen deze maand',
     cards: 'Openstaand op je creditcards',
@@ -292,17 +296,18 @@ const nl: Copy = {
     englishOnly: 'Deze tekst is er voorlopig alleen in het Engels.',
   },
   waitlist: {
-    sub: 'Balance Cloud gaat open zodra het klaar is, en een datum is er nog niet. Laat je e-mail achter, dan krijg je één kort bericht zodra het zover is — de echte voortgang én de eerlijke tegenvallers. Meer niet.',
+    sub: 'Balance Cloud gaat open zodra het klaar is, en een datum is er nog niet. Zet jezelf op de lijst, dan krijg je één kort bericht als het zover is. Meer niet.',
+    label: 'Je e-mailadres',
     placeholder: 'jij@voorbeeld.nl',
     button: 'Op de wachtlijst',
-    submitting: 'Bezig…',
-    success: 'Kijk in je mail, open de link en druk op de knop, dan sta je op de lijst.',
-    already: 'Je stond al op de lijst.',
+    send: 'Open mijn mail',
+    how: 'De knop opent je eigen mailprogramma, met het bericht al klaar. Er gaat pas iets weg als jij het verstuurt.',
+    subject: 'Wachtlijst Balance Cloud',
+    message: 'Zet mij op de wachtlijst voor Balance Cloud.\n\nMijn e-mailadres: {email}',
+    opened: 'Je mailprogramma gaat open met het bericht. Verstuur het, dan sta je op de lijst.',
     invalid: 'Dat lijkt geen e-mailadres.',
-    mailUnavailable: 'We kunnen de bevestigingsmail nu niet versturen. Probeer het later opnieuw.',
-    rateLimit: 'Te veel pogingen — even een minuutje wachten.',
-    error: 'Er ging iets mis. Probeer het opnieuw.',
-    privacy: 'Je e-mail, je taal en wanneer je bevestigde — alleen voor launch-nieuws. Geen spam, altijd uitschrijfbaar.',
+    byHand: 'Gaat er niets open? Mail naar',
+    privacy: 'We gebruiken je e-mailadres alleen voor dat ene bericht en halen het van de lijst als je dat vraagt.',
   },
   cards: {
     copyCommand: 'Commando kopiëren',
@@ -407,17 +412,18 @@ const de: Copy = {
     englishOnly: 'Diesen Text gibt es vorerst nur auf Englisch.',
   },
   waitlist: {
-    sub: 'Balance Cloud öffnet, sobald es fertig ist, und ein Datum gibt es noch nicht. Lass deine E-Mail da und du bekommst eine kurze Nachricht, wenn es so weit ist — den echten Fortschritt und die ehrlichen Fehlschläge. Sonst nichts.',
+    sub: 'Balance Cloud öffnet, sobald es fertig ist, und ein Datum gibt es noch nicht. Setz dich auf die Liste, dann bekommst du eine kurze Nachricht, wenn es so weit ist. Sonst nichts.',
+    label: 'Deine E-Mail-Adresse',
     placeholder: 'du@beispiel.de',
     button: 'Auf die Warteliste',
-    submitting: 'Wird eingetragen…',
-    success: 'Schau in dein Postfach, öffne den Link und drück auf den Knopf, dann stehst du auf der Liste.',
-    already: 'Du stehst bereits auf der Liste.',
+    send: 'Meine Mail öffnen',
+    how: 'Der Knopf öffnet dein eigenes Mailprogramm, die Nachricht steht schon darin. Verschickt wird erst etwas, wenn du es abschickst.',
+    subject: 'Warteliste Balance Cloud',
+    message: 'Bitte setzt mich auf die Warteliste für Balance Cloud.\n\nMeine E-Mail-Adresse: {email}',
+    opened: 'Dein Mailprogramm öffnet sich mit der Nachricht. Schick sie ab, dann stehst du auf der Liste.',
     invalid: 'Das sieht nicht nach einer E-Mail-Adresse aus.',
-    mailUnavailable: 'Wir können die Bestätigungsmail gerade nicht senden. Bitte versuch es später erneut.',
-    rateLimit: 'Zu viele Versuche — warte kurz einen Moment.',
-    error: 'Etwas ist schiefgelaufen. Bitte versuch es erneut.',
-    privacy: 'Deine E-Mail, deine Sprache und wann du bestätigt hast — nur für Launch-News. Kein Spam, jederzeit abbestellbar.',
+    byHand: 'Es öffnet sich nichts? Schreib an',
+    privacy: 'Wir nutzen deine E-Mail-Adresse nur für diese eine Nachricht und nehmen sie von der Liste, wenn du es möchtest.',
   },
   cards: {
     copyCommand: 'Befehl kopieren',

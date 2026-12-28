@@ -11,8 +11,9 @@ import { Install } from './page/Install';
 import { moneyFor, type Money } from './page/money';
 import { Rooms } from './page/Rooms';
 import { Spend } from './page/Spend';
-import { Banks, Choice, Cloud, REPO, Self, Show, Trust } from './page/Ways';
+import { Banks, Choice, Cloud, Learn, Self, Show, Trust } from './page/Ways';
 import { STORY } from './story';
+import { demoUrl } from './urls';
 
 /** The tile that carries the app's own name for the free amount. */
 const SAFE = 16;
@@ -73,8 +74,8 @@ export default function App({ locale }: { locale: Locale }) {
               <p className="lead">{t.hero.sub}</p>
               <Install c={t.cards} />
               <p className="hero-links">
+                <a className="textlink" href={demoUrl(locale)}>{s.hero.demo}</a>
                 <a className="textlink" href="#cloud">{s.hero.cloud}</a>
-                <a className="textlink" href={REPO} target="_blank" rel="noopener noreferrer">{s.hero.code}</a>
               </p>
             </div>
           </div>
@@ -85,12 +86,13 @@ export default function App({ locale }: { locale: Locale }) {
         <Act scene="named" {...s.acts.named}>
           <p className="hung"><span className="face face-name is-light" data-disc="0"><b>{rent.cat}</b><i>{money.whole(rent.amount)}</i></span></p>
         </Act>
+        <Show s={s} t={t} locale={locale} />
         <Act scene="month" id="month" head={s.acts.month.head} body={s.acts.month.body}>
           <Bills u={t.untangle} money={money} />
           <div className="hung"><p className="cursor" data-cursor=""><span>{money.date(TODAY)}, {s.month.today}</span><b>{money.whole(monthOf(t.untangle, money.days)[TODAY - 1].balance)}</b></p></div>
         </Act>
         <Spend u={t.untangle} s={s} money={money} label={t.hero.freeLabel.replace('{month}', money.month)} />
-        <Show s={s} t={t} locale={locale} />
+        <Learn s={s} />
         <Rooms s={s} />
         <Banks s={s} />
         <Trust s={s} t={t} />

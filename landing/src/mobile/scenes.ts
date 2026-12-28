@@ -225,6 +225,15 @@ function rooms(e: Env): Frame {
   return f;
 }
 
+/** What the reader files once, and the same payment in the months after it: brass is the question. */
+function learn(e: Env): Frame {
+  const f = new Frame();
+  const [y, r] = e.wide ? [400, 98] : [150, 50];
+  (e.wide ? [800, 1040, 1280] : [75, 195, 315]).forEach((x, n) => alone(f, e, [1, 0, 2][n], x, y + (e.wide ? 40 : 20) * [0, 1, 0.4][n], r, n ? WINE : BRASS));
+  for (const i of [0, 1, 2]) f.labels[i] = { place: 'on', gap: (e.wide ? 40 : 14) * e.u, o: 1 };
+  return f;
+}
+
 function banks(e: Env): Frame {
   const f = new Frame();
   if (e.wide) alone(f, e, 1, 1030, 440, 200, WINE); else alone(f, e, 1, 195, 190, 92, WINE);
@@ -303,7 +312,7 @@ function card(e: Env): Frame {
   return f;
 }
 
-export const SCENES = { hero, bank, named, month, number, app, rooms, banks, rings, line, cloud, lift, choice, card, rest: () => new Frame(), logo };
+export const SCENES = { hero, bank, named, month, number, app, learn, rooms, banks, rings, line, cloud, lift, choice, card, rest: () => new Frame(), logo };
 export type SceneName = keyof typeof SCENES;
 /** Where the wall is wine instead of plaster. */
 export const WALL: Partial<Record<SceneName, true>> = { cloud: true, lift: true, logo: true, card: true };

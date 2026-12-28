@@ -12,5 +12,5 @@ contact_links:
     url: https://github.com/meetbalance-app/balance/tree/main/docs
     about: Self-hosting, updating, configuration and the architecture — read before asking.
   - name: Live demo
-    url: https://demo.meetbalance.app
+    url: https://meetbalance.app/demo/
     about: Try Balance with sample data before installing anything.

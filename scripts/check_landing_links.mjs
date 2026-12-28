@@ -165,6 +165,9 @@ function resolveInternal(rawHref, pagePath) {
   let p = url.pathname.replace(/\/index\.html?$/i, "/");
   if (/\.[a-z0-9]+$/i.test(p) && !/\.html?$/i.test(p)) return null; // /favicon.svg, /install.sh
   if (!p.endsWith("/")) p += "/";
+  // The demo is built after these pages, by scripts/static_demo/build.sh; check_landing_render.mjs
+  // holds each link to it to its page's language.
+  if (p === "/demo/") return null;
   return { path: p };
 }
 

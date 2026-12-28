@@ -17,30 +17,34 @@ interface Card {
 
 export interface Story {
   nav: { menu: string; month: string; rooms: string; bank: string; install: string; cloud: string; faq: string };
-  hero: { install: string; cloud: string; code: string; scroll: string };
+  hero: { install: string; demo: string; cloud: string; scroll: string };
   statement: { from: Card };
   acts: { named: Card; month: Card };
   /** The free amount, and what is left of it once one of the five `items` is bought. */
   number: Head & { perDay: string; over: string; items: [string, string, string, string, string] };
   month: { today: string };
+  learn: Head & { body: string; asks: string; knows: string; once: string; next: string; always: string };
   rooms: Head & { envelopes: Card; subs: Card; worth: Card; ask: Card; normal: Card; zen: Card };
-  show: Head & { body: string; slider: string };
+  show: Head & { body: string; demo: string; slider: string };
   trust: Head & { body: string; you: string };
   self: Head & { body: string; needs: string; guide: string };
   /** Balance Cloud is not open and has no date (#2073): every sentence here speaks in the future. */
-  cloud: Head & { body: string; price: string; monthly: string; honest: string; follow: string };
+  cloud: Head & { body: string; price: string; monthly: string; honest: string; close: string };
   compare: Head;
   /** Which banks it can read: a word on the disc, and what it stands for under it. */
   banks: Card & { big: string; what: string; also: string };
   /** What we will carry, and the little that is left for the reader. */
   lift: Head & { body: string; parts: [string, string, string] };
   choice: { self: string; cloud: string; selfDoes: string; cloudDoes: string };
-  faq: Head & { items: { q: string; a: string }[] };
+  /** Support through GitHub Sponsors: a contribution, never a sale, so nothing is promised for it. */
+  founder: { head: string; body: string; honest: string; pick: string; amount: string; other: string };
+  /** `founder` marks the answer that carries the button to the founders' card. */
+  faq: Head & { items: { q: string; a: string; founder?: true }[] };
 }
 
 const en: Story = {
   nav: { menu: 'Chapters', month: 'Your month', rooms: 'What it does', bank: 'Your bank', install: 'Install it', cloud: 'Cloud', faq: 'Questions' },
-  hero: { install: 'Put it on your own server', cloud: 'No server? See the Cloud', code: 'Read the code', scroll: 'Scroll down' },
+  hero: { install: 'Put it on your own server', demo: 'Try the demo', cloud: 'No server? See the Cloud', scroll: 'Scroll down' },
   statement: {
     from: { head: 'This is what your bank gives you.', body: 'Codes, card numbers, capital letters. Good luck with it.' } },
   acts: {
@@ -53,6 +57,10 @@ const en: Story = {
     items: ['Coffee', 'Dinner out', 'Weekend away', 'New laptop', 'New sofa'],
   },
   month: { today: 'today' },
+  learn: {
+    head: 'It learns', italic: 'from you.',
+    body: 'File a payment once, and Balance knows the next one. It has to ask you less and less. Run Balance yourself, and all it learns stays on your own server.',
+    asks: 'Sports & Fitness?', knows: 'Sports & Fitness', once: 'You say yes, once', next: 'Next month', always: 'And every month after' },
   rooms: {
     head: 'Everything about your money,', italic: 'in its place.',
     envelopes: { head: 'Know what each paycheck is for.', body: 'Set aside what you need, before it is gone.' },
@@ -61,7 +69,7 @@ const en: Story = {
     ask: { head: 'Just ask.', body: 'In your own words, answered from your own data.' },
     normal: { head: 'Measured against you.', body: 'Not against a budget from a book. Balance knows what is normal for you.' },
     zen: { head: 'Too much? Turn on Zen.', body: 'The same figures. The detail rests until you ask for it.' } },
-  show: { head: 'By day.', italic: 'And by night.', body: 'The real app, with an invented household in it. Drag the line.', slider: 'Between the light and the dark theme' },
+  show: { head: 'By day.', italic: 'And by night.', body: 'The real app, with an invented household in it. Drag the line.', demo: 'Click around in it', slider: 'Between the light and the dark theme' },
   trust: {
     head: 'Nobody is reading', italic: 'over your shoulder.',
     body: 'Run Balance yourself, and it lives on your own server. It can look at your bank and nothing more: it cannot pay, and it cannot change a thing. What it learns about you stays with you.', you: 'You',
@@ -75,7 +83,7 @@ const en: Story = {
     head: 'No server?', italic: 'No problem.',
     body: 'Not everyone wants to look after a computer. That is what Balance Cloud will be for: exactly the same Balance, while we take care of the server, the updates and the backups. All you will do is open it.',
     price: '{year} a year', monthly: 'or {month} month to month',
-    honest: 'Your data will then sit on our server, and technically we can reach it. We would rather tell you that now.', follow: 'Follow the progress on GitHub',
+    honest: 'Your data will then sit on our server, and technically we can reach it. We would rather tell you that now.', close: 'Close',
   },
   banks: {
     head: 'Works with your bank.', body: 'Read-only. Balance can see your money, never move it.',
@@ -85,6 +93,12 @@ const en: Story = {
   lift: { head: 'We will do the lifting.', italic: 'You will just open it.', body: 'No commands, no updates, nothing to look after. Exactly the same Balance, with every feature.', parts: ['Server', 'Updates', 'Backups'] },
   choice: { self: 'Yourself', cloud: 'Cloud', selfDoes: 'You do the updates and backups', cloudDoes: 'We do the updates and backups' },
   compare: { head: 'The same Balance.', italic: 'You pick where it lives.' },
+  founder: {
+    head: 'Become a founder',
+    body: 'Founders help pay for the making of Balance. You pay through GitHub Sponsors, in US dollars, and you need a GitHub account for that.',
+    honest: 'It is a contribution, not a purchase. You get nothing in return, no Balance Cloud subscription either, and Balance itself stays free.',
+    pick: 'Pick a one-time amount', amount: '${n}', other: 'Another amount',
+  },
   faq: {
     head: 'Still', italic: 'wondering?',
     items: [
@@ -92,6 +106,7 @@ const en: Story = {
       { q: 'Can Balance move my money?', a: 'No. The bank connection is read-only: Balance sees your balances and transactions and cannot make a payment. It never sees your bank login either.' },
       { q: 'I am not technical. Can I use it?', a: 'Using it, yes. Installing it takes a server and a little courage, or a friend who has both. Balance Cloud is for everyone else. It is not open yet and there is no date yet.' },
       { q: 'What does it cost?', a: 'Running it yourself is free, with every feature. An Enable Banking key is free as well; SimpleFIN Bridge is a paid subscription of its own.' },
+      { q: 'Can I support Balance?', a: 'Gladly. As a founder you contribute an amount of your own choosing, through GitHub Sponsors.', founder: true },
       { q: 'What if you stop?', a: 'Then your Balance keeps running. It is open source under AGPL-3.0, on your own server, and anyone may carry on with the code.' },
     ],
   },
@@ -99,7 +114,7 @@ const en: Story = {
 
 const nl: Story = {
   nav: { menu: 'Hoofdstukken', month: 'Je maand', rooms: 'Wat het doet', bank: 'Je bank', install: 'Zelf installeren', cloud: 'Cloud', faq: 'Vragen' },
-  hero: { install: 'Zet het op je eigen server', cloud: 'Geen server? Bekijk de Cloud', code: 'Bekijk de code', scroll: 'Scroll naar beneden' },
+  hero: { install: 'Zet het op je eigen server', demo: 'Probeer de demo', cloud: 'Geen server? Bekijk de Cloud', scroll: 'Scroll naar beneden' },
   statement: {
     from: { head: 'Dit krijg je van je bank.', body: 'Codes, pasnummers, hoofdletters. Zoek het zelf maar uit.' } },
   acts: {
@@ -112,6 +127,10 @@ const nl: Story = {
     items: ['Koffie', 'Uit eten', 'Weekendje weg', 'Nieuwe laptop', 'Nieuw bankstel'],
   },
   month: { today: 'vandaag' },
+  learn: {
+    head: 'Het leert', italic: 'van jou.',
+    body: 'Deel een betaling één keer in, en Balance herkent de volgende zelf. Zo hoeft het je steeds minder te vragen. Draai je Balance zelf, dan blijft alles wat het leert op je eigen server.',
+    asks: 'Sport & Fitness?', knows: 'Sport & Fitness', once: 'Jij zegt één keer ja', next: 'De maand erna', always: 'En elke maand daarna' },
   rooms: {
     head: 'Alles over je geld,', italic: 'op zijn plek.',
     envelopes: { head: 'Geef elke euro een taak.', body: 'Zet apart wat je nodig hebt, voordat het op is.' },
@@ -120,7 +139,7 @@ const nl: Story = {
     ask: { head: 'Vraag het gewoon.', body: 'In je eigen woorden, met antwoord uit je eigen gegevens.' },
     normal: { head: 'Vergeleken met jezelf.', body: 'Niet met een gemiddelde uit een boekje. Balance weet wat voor jou normaal is.' },
     zen: { head: 'Te veel? Zet Zen aan.', body: 'Dezelfde cijfers. De details rusten tot jij erom vraagt.' } },
-  show: { head: 'Overdag.', italic: 'En ’s avonds.', body: 'De echte app, met een verzonnen huishouden erin. Sleep de lijn.', slider: 'Tussen het lichte en het donkere thema' },
+  show: { head: 'Overdag.', italic: 'En ’s avonds.', body: 'De echte app, met een verzonnen huishouden erin. Sleep de lijn.', demo: 'Klik er zelf doorheen', slider: 'Tussen het lichte en het donkere thema' },
   trust: {
     head: 'Niemand kijkt', italic: 'over je schouder mee.',
     body: 'Draai je Balance zelf, dan staat het op je eigen server. Het kan bij je bank alleen meekijken: niet betalen en niets veranderen. Wat het over je leert, blijft bij jou.', you: 'Jij',
@@ -134,7 +153,7 @@ const nl: Story = {
     head: 'Geen server?', italic: 'Geen probleem.',
     body: 'Niet iedereen wil een computer onderhouden. Daar komt Balance Cloud voor: precies dezelfde Balance, terwijl wij zorgen voor de server, de updates en de back-ups. Jij hoeft hem straks alleen maar te openen.',
     price: '{year} per jaar', monthly: 'of {month} per maand',
-    honest: 'Je gegevens staan dan op onze server, en technisch kunnen wij erbij. Dat zeggen we liever nu al.', follow: 'Volg de voortgang op GitHub',
+    honest: 'Je gegevens staan dan op onze server, en technisch kunnen wij erbij. Dat zeggen we liever nu al.', close: 'Sluiten',
   },
   banks: {
     head: 'Werkt met jouw bank.', body: 'Alleen lezen. Balance kan je geld zien, maar nooit verplaatsen.',
@@ -144,6 +163,12 @@ const nl: Story = {
   lift: { head: 'Wij tillen.', italic: 'Jij opent hem straks.', body: 'Geen commando’s, geen updates, geen omkijken. Precies dezelfde Balance, met alle functies.', parts: ['Server', 'Updates', 'Back-ups'] },
   choice: { self: 'Zelf', cloud: 'Cloud', selfDoes: 'Updates en back-ups doe je zelf', cloudDoes: 'Updates en back-ups doen wij' },
   compare: { head: 'Dezelfde Balance.', italic: 'Jij kiest waar hij staat.' },
+  founder: {
+    head: 'Word founder',
+    body: 'Founders helpen mee om Balance te kunnen maken. Je betaalt via GitHub Sponsors, in Amerikaanse dollars, en hebt daar een GitHub-account voor nodig.',
+    honest: 'Het is een bijdrage, geen aankoop. Je krijgt er niets voor terug, ook geen abonnement op Balance Cloud. En Balance zelf blijft gratis.',
+    pick: 'Kies een eenmalig bedrag', amount: '{n} dollar', other: 'Een ander bedrag',
+  },
   faq: {
     head: 'Nog', italic: 'vragen?',
     items: [
@@ -151,6 +176,7 @@ const nl: Story = {
       { q: 'Kan Balance bij mijn geld?', a: 'Nee. De koppeling met je bank is alleen lezen: Balance ziet je saldi en transacties en kan niets betalen. Je inloggegevens van de bank krijgt het ook nooit te zien.' },
       { q: 'Ik ben niet technisch. Kan ik het gebruiken?', a: 'Gebruiken wel. Voor het installeren heb je een server nodig en een beetje lef, of een vriend die allebei heeft. Voor alle anderen komt Balance Cloud. Die is nog niet open en een datum is er nog niet.' },
       { q: 'Wat kost het?', a: 'Zelf draaien is gratis, met alle functies. Een sleutel van Enable Banking is ook gratis; SimpleFIN Bridge is een eigen, betaald abonnement.' },
+      { q: 'Kan ik Balance steunen?', a: 'Graag. Als founder draag je bij met een bedrag dat je zelf kiest, via GitHub Sponsors.', founder: true },
       { q: 'En als jullie stoppen?', a: 'Dan blijft jouw Balance gewoon draaien. Het is open source onder AGPL-3.0, het staat op je eigen server, en iedereen mag met de code verder.' },
     ],
   },
@@ -158,7 +184,7 @@ const nl: Story = {
 
 const de: Story = {
   nav: { menu: 'Kapitel', month: 'Dein Monat', rooms: 'Was es kann', bank: 'Deine Bank', install: 'Selbst installieren', cloud: 'Cloud', faq: 'Fragen' },
-  hero: { install: 'Auf deinem eigenen Server', cloud: 'Kein Server? Zur Cloud', code: 'Den Code ansehen', scroll: 'Nach unten scrollen' },
+  hero: { install: 'Auf deinem eigenen Server', demo: 'Demo ausprobieren', cloud: 'Kein Server? Zur Cloud', scroll: 'Nach unten scrollen' },
   statement: {
     from: { head: 'Das bekommst du von deiner Bank.', body: 'Codes, Kartennummern, Großbuchstaben. Viel Spaß damit.' } },
   acts: {
@@ -171,6 +197,10 @@ const de: Story = {
     items: ['Kaffee', 'Essen gehen', 'Wochenendtrip', 'Neuer Laptop', 'Neues Sofa'],
   },
   month: { today: 'heute' },
+  learn: {
+    head: 'Es lernt', italic: 'von dir.',
+    body: 'Ordne eine Zahlung einmal ein, und Balance erkennt die nächste von selbst. So muss es dich immer seltener fragen. Betreibst du Balance selbst, bleibt alles, was es lernt, auf deinem eigenen Server.',
+    asks: 'Sport & Fitness?', knows: 'Sport & Fitness', once: 'Du sagst einmal Ja', next: 'Im Monat darauf', always: 'Und jeden weiteren Monat' },
   rooms: {
     head: 'Alles rund um dein Geld,', italic: 'an seinem Platz.',
     envelopes: { head: 'Gib jedem Euro eine Aufgabe.', body: 'Leg beiseite, was du brauchst, bevor es weg ist.' },
@@ -179,7 +209,7 @@ const de: Story = {
     ask: { head: 'Frag einfach.', body: 'In deinen eigenen Worten, beantwortet aus deinen eigenen Daten.' },
     normal: { head: 'Verglichen mit dir selbst.', body: 'Nicht mit einem Durchschnitt aus dem Ratgeber. Balance weiß, was für dich normal ist.' },
     zen: { head: 'Zu viel? Schalte Zen ein.', body: 'Dieselben Zahlen. Die Details ruhen, bis du danach fragst.' } },
-  show: { head: 'Am Tag.', italic: 'Und am Abend.', body: 'Die echte App, mit einem erfundenen Haushalt darin. Zieh die Linie.', slider: 'Zwischen hellem und dunklem Design' },
+  show: { head: 'Am Tag.', italic: 'Und am Abend.', body: 'Die echte App, mit einem erfundenen Haushalt darin. Zieh die Linie.', demo: 'Klick dich selbst durch', slider: 'Zwischen hellem und dunklem Design' },
   trust: {
     head: 'Niemand schaut dir', italic: 'über die Schulter.',
     body: 'Betreibst du Balance selbst, liegt es auf deinem eigenen Server. Bei deiner Bank kann es nur mitlesen: nichts bezahlen und nichts ändern. Was es über dich lernt, bleibt bei dir.', you: 'Du',
@@ -193,7 +223,7 @@ const de: Story = {
     head: 'Kein Server?', italic: 'Kein Problem.',
     body: 'Nicht jeder will sich um einen Computer kümmern. Dafür kommt Balance Cloud: genau dasselbe Balance, während wir uns um den Server, die Updates und die Backups kümmern. Du musst es dann nur noch öffnen.',
     price: '{year} im Jahr', monthly: 'oder {month} im Monat',
-    honest: 'Deine Daten liegen dann auf unserem Server, und technisch kommen wir heran. Das sagen wir dir lieber jetzt schon.', follow: 'Den Fortschritt auf GitHub verfolgen',
+    honest: 'Deine Daten liegen dann auf unserem Server, und technisch kommen wir heran. Das sagen wir dir lieber jetzt schon.', close: 'Schließen',
   },
   banks: {
     head: 'Funktioniert mit deiner Bank.', body: 'Nur lesen. Balance sieht dein Geld, bewegen kann es keinen Cent.',
@@ -203,6 +233,12 @@ const de: Story = {
   lift: { head: 'Wir tragen die Last.', italic: 'Du öffnest es dann nur noch.', body: 'Keine Befehle, keine Updates, kein Kümmern. Genau dasselbe Balance, mit allen Funktionen.', parts: ['Server', 'Updates', 'Backups'] },
   choice: { self: 'Selbst', cloud: 'Cloud', selfDoes: 'Updates und Backups machst du', cloudDoes: 'Updates und Backups machen wir' },
   compare: { head: 'Dasselbe Balance.', italic: 'Du entscheidest, wo.' },
+  founder: {
+    head: 'Founder werden',
+    body: 'Founder helfen mit, dass Balance entstehen kann. Du bezahlst über GitHub Sponsors, in US-Dollar, und brauchst dafür ein GitHub-Konto.',
+    honest: 'Es ist ein Beitrag, kein Kauf. Du bekommst nichts dafür, auch kein Abo für Balance Cloud. Und Balance selbst bleibt kostenlos.',
+    pick: 'Wähle einen einmaligen Betrag', amount: '{n} Dollar', other: 'Ein anderer Betrag',
+  },
   faq: {
     head: 'Noch', italic: 'Fragen?',
     items: [
@@ -210,6 +246,7 @@ const de: Story = {
       { q: 'Kann Balance an mein Geld?', a: 'Nein. Die Verbindung zu deiner Bank ist nur lesend: Balance sieht Kontostände und Umsätze und kann nichts bezahlen. Auch deine Anmeldedaten bekommt es nie zu sehen.' },
       { q: 'Ich bin nicht technisch. Kann ich es nutzen?', a: 'Nutzen ja. Zum Installieren brauchst du einen Server und ein bisschen Mut, oder jemanden im Freundeskreis, der beides hat. Für alle anderen kommt Balance Cloud. Sie ist noch nicht geöffnet, und ein Datum gibt es noch nicht.' },
       { q: 'Was kostet es?', a: 'Selbst betreiben ist kostenlos, mit allen Funktionen. Ein Schlüssel von Enable Banking ist ebenfalls kostenlos; SimpleFIN Bridge ist ein eigenes, kostenpflichtiges Abo.' },
+      { q: 'Kann ich Balance unterstützen?', a: 'Sehr gern. Als Founder trägst du mit einem Betrag bei, den du selbst wählst, über GitHub Sponsors.', founder: true },
       { q: 'Und wenn ihr aufhört?', a: 'Dann läuft dein Balance einfach weiter. Es ist Open Source unter AGPL-3.0, es liegt auf deinem eigenen Server, und jeder darf mit dem Code weitermachen.' },
     ],
   },

@@ -1407,7 +1407,7 @@ If only touching backend: the backend subset is sufficient. If only touching fro
   Cloud opens (#2073, the owner's decision of 5 October 2026), no head offers it, the page says twice
   that it is not open and has no date, its sentences speak of later, and none calls it a pre-order.
   Every link leads to a part of the page, a published page of the landing or the repository. The legal text (`landing/src/legal.ts`, English on every
-  locale and unpublished) keeps the same English words, and every amount in it is one of the page's
+  locale; the privacy page is published, the terms and the imprint are not) keeps the same English words, and every amount in it is one of the page's
   own prices (#1859); the terms' bank connection names SimpleFIN Bridge beside Enable
   Banking, each with its region, and no sentence in it names scenarios (#487,
   `backend/tests/test_legal_names_both_bank_routes.py`, read from the source because the pages are

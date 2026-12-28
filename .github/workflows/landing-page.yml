@@ -1,5 +1,6 @@
 # The public landing page (https://meetbalance.app), built from main and published on GitHub Pages.
-# The demo is not here: it is the app itself, and runs on a server.
+# The demo (/demo/) is the app itself, recorded: files only, with no server behind them
+# (scripts/static_demo/build.sh). It stands at the day it was recorded, so it is built anew every week.
 name: Landing page
 
 on:
@@ -8,22 +9,31 @@ on:
     paths:
       - "landing/**"
       - "install.sh"
+      - "scripts/static_demo/**"
       - "scripts/landing_page_csp.py"
       - ".github/workflows/landing-page.yml"
+  # A change to the demo's own build is tried on its pull request; nothing is published from there.
+  pull_request:
+    paths:
+      - "scripts/static_demo/**"
+      - "frontend/next.config.js"
+      - ".github/workflows/landing-page.yml"
+  schedule:
+    - cron: "17 5 * * 1"
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: landing-page
+  group: landing-page-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
   build:
-    if: github.ref == 'refs/heads/main'
+    if: github.event.pull_request.draft != true && (github.ref == 'refs/heads/main' || github.event_name == 'pull_request')
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     name: build the pages
     steps:
       - name: Harden the runner (audit egress)
@@ -62,6 +72,20 @@ jobs:
           node scripts/check_landing_links.mjs
           node scripts/check_legal_pages.mjs
 
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+
+      - name: Install uv
+        run: pip install --require-hashes -r .github/requirements/uv.txt
+
+      - name: Install the backend that answers for the demo
+        run: cd backend && uv sync --frozen
+
+      - name: Record the demo
+        run: bash scripts/static_demo/build.sh landing/dist/demo
+
       # An unknown address answers 404 with the home page, as the page's own server does it.
       - name: Write the policy into the pages, and the page for an unknown address
         run: |
@@ -70,6 +94,7 @@ jobs:
 
       # `.well-known/security.txt` is a hidden path, which this action leaves out unless asked.
       - name: Hand the pages to the publish job
+        if: github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: landing/dist
@@ -77,6 +102,7 @@ jobs:
 
   publish:
     needs: build
+    if: github.event.pull_request.draft != true && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     name: publish on GitHub Pages

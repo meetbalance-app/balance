@@ -152,7 +152,7 @@ fonts:
 | Family | Where | Licence text |
 |---|---|---|
 | Instrument Sans | `frontend/public/fonts/`, served by the app (`frontend/src/app/fonts.css`) | `frontend/public/fonts/OFL-instrument-sans.txt` |
-| Newsreader | `frontend/public/fonts/`, served by the app (`frontend/src/app/fonts.css`); also `landing/public/fonts/` | `frontend/public/fonts/OFL-newsreader.txt`, `landing/public/fonts/OFL-newsreader.txt` |
+| Newsreader | `frontend/public/fonts/`, served by the app (`frontend/src/app/fonts.css`) | `frontend/public/fonts/OFL-newsreader.txt` |
 | Lora | `frontend/public/fonts/`, served by the app (`frontend/src/app/fonts.css`); also `landing/public/fonts/` | `frontend/public/fonts/OFL-lora.txt`, `landing/public/fonts/OFL.txt` |
 | JetBrains Mono | `frontend/public/fonts/`, served by the app (`frontend/src/app/fonts.css`) | `frontend/public/fonts/OFL-jetbrains-mono.txt` |
 | Hanken Grotesk | `landing/public/fonts/` | `landing/public/fonts/OFL.txt` |
