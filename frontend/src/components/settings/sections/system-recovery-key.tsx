@@ -39,7 +39,7 @@ export function RecoveryKeyRow({ cloud = false }: { cloud?: boolean }) {
 
   return (
     <div className="mt-[14px] border-t border-border-soft pt-[14px] text-sm">
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
           <div className="text-[11.5px] text-text-muted">{t("settings.system.recoveryKey")}</div>
           <div className={cn("text-xs", exists ? "text-text-primary" : "text-warn")}>
@@ -58,7 +58,7 @@ export function RecoveryKeyRow({ cloud = false }: { cloud?: boolean }) {
           }}
           disabled={make.isPending}
           className={cn(
-            "inline-flex flex-none items-center gap-2 rounded-pill border border-border bg-bg-surface px-[14px] py-2 text-xs text-text-secondary transition-colors hover:bg-bg-elevated disabled:opacity-[var(--disabled-opacity)]",
+            "inline-flex flex-none items-center gap-2 rounded-pill border border-border bg-bg-surface px-[14px] py-2 max-sm:min-h-[44px] text-xs text-text-secondary transition-colors hover:bg-bg-elevated disabled:opacity-[var(--disabled-opacity)]",
             make.isPending && "is-waiting",
           )}
         >

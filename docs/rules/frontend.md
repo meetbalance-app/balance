@@ -482,7 +482,7 @@
   mobile branch any later in the tree, and don't import desktop-only layout into it.
   - **The screens fit a phone, measured (#2655).** `e2e/phone-money-fit.spec.ts` holds Safe to
     spend, the forecast with its next payments, the budget overview, every Insights tab, the whole
-    dashboard, the payments and the questions to 360 and 390 px in both themes, and all but the text
+    dashboard, the payments, the questions and the first settings screen to 360 and 390 px in both themes, and all but the text
     size to 320 px, from answers put in at the browser
     (`helpers/phone-figures.ts`), with what is measured in `helpers/phone-fit.ts`: nothing sideways, no
     figure cut, broken or over another, 44 px for a thumb, 10.5 px and 4.5:1 for text. So an `Amount`

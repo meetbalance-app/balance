@@ -104,6 +104,8 @@ import {
   GhostButton,
   IconChip,
   LoadErrorCard,
+  THUMB_AREA,
+  THUMB_HEIGHT,
   TILES,
 } from "@/components/mobile/mobile-ui";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -257,7 +259,7 @@ export function MobileSettings() {
       <button
         type="button"
         onClick={leave}
-        className="-mx-1 -mt-1 flex items-center gap-1.5 h-10 self-start text-text-secondary text-[13px] font-semibold"
+        className="-mx-1 -mt-1 flex items-center gap-1.5 h-11 self-start text-text-secondary text-[13px] font-semibold"
       >
         <ChevronLeft size={20} strokeWidth={2.1} />
         {t("mobile.settingsTitle")}
@@ -523,6 +525,7 @@ function Hub({ onOpen }: { onOpen: (v: View) => void }) {
         <span className="flex-1 font-semibold text-[17px]">{t("mobile.theme")}</span>
         <ThemeSwitcher
           variant="row"
+          className={THUMB_AREA}
           labels={{
             light: t("settings.theme.light"),
             dark: t("settings.theme.dark"),
@@ -539,7 +542,7 @@ function Hub({ onOpen }: { onOpen: (v: View) => void }) {
         <LogOut size={18} strokeWidth={1.9} />
         {t("auth.logout")}
       </button>
-      <div className="text-center text-[11.5px] text-text-subtle mt-1">
+      <div className="text-center text-[11.5px] text-text-muted mt-1">
         {t("common.brandName")} · {version?.app_version ?? "—"} · {version?.environment ?? ""}
       </div>
     </div>
@@ -585,7 +588,7 @@ function MiniField({ label, value, dim = false }: { label: string; value: string
     <div>
       <div className="label-micro mb-1.5">{label}</div>
       <div className="h-11 bg-bg-surface border border-border rounded-[11px] flex items-center px-3">
-        <Amount className={`text-[17px] ${dim ? "text-text-subtle" : ""}`}>{value}</Amount>
+        <Amount className={`text-[17px] ${dim ? "text-text-muted" : ""}`}>{value}</Amount>
       </div>
     </div>
   );
@@ -896,6 +899,7 @@ function Manual() {
                   <button
                     type="button"
                     aria-label={t("common.delete")}
+                    className="-m-3.5 p-3.5"
                     onClick={() => void askDelete(a.id, a.name)}
                   >
                     <Trash2 size={17} strokeWidth={1.8} className="text-text-subtle" />
@@ -969,7 +973,7 @@ function Categories() {
               <div className="flex-1 min-w-0">
                 <div className="font-semibold text-[13px] truncate">{catName(c.id, c.name)}</div>
                 <div
-                  className="text-[11.5px] text-text-subtle"
+                  className="text-[11.5px] text-text-muted"
                   style={{ fontFamily: "var(--font-newsreader), Georgia, serif" }}
                 >
                   {c.id}
@@ -1183,7 +1187,7 @@ function Banks() {
                   <div className="font-semibold text-[17px] truncate">
                     {s.aspsp_name || t("mobile.banksUnknown")}{" "}
                     {s.aspsp_country && (
-                      <span className="text-text-subtle font-medium text-[11.5px]">
+                      <span className="text-text-muted font-medium text-[11.5px]">
                         ({s.aspsp_country})
                       </span>
                     )}
@@ -1207,14 +1211,14 @@ function Banks() {
                       disconnect(s.session_id);
                       setConfirmId(null);
                     }}
-                    className="h-9 px-3 rounded-full bg-expense text-bg-surface text-[11.5px] font-semibold"
+                    className={`${THUMB_HEIGHT} h-9 px-3 rounded-full bg-expense text-bg-surface text-[11.5px] font-semibold`}
                   >
                     {t("mobile.banksDisconnect")}
                   </button>
                   <button
                     type="button"
                     onClick={() => setConfirmId(null)}
-                    className="h-9 px-3 rounded-full border border-border text-text-secondary text-[11.5px] font-semibold"
+                    className={`${THUMB_HEIGHT} h-9 px-3 rounded-full border border-border text-text-secondary text-[11.5px] font-semibold`}
                   >
                     {t("common.cancel")}
                   </button>
@@ -1227,7 +1231,7 @@ function Banks() {
                     onClick={() =>
                       reconnect(s.aspsp_name, s.aspsp_country, s.session_id, s.psu_type)
                     }
-                    className="flex-1 h-9 rounded-full border border-border bg-bg-surface text-text-secondary text-[11.5px] font-semibold inline-flex items-center justify-center gap-1.5 disabled:opacity-[var(--disabled-opacity)]"
+                    className={`${THUMB_HEIGHT} flex-1 h-9 rounded-full border border-border bg-bg-surface text-text-secondary text-[11.5px] font-semibold inline-flex items-center justify-center gap-1.5 disabled:opacity-[var(--disabled-opacity)]`}
                   >
                     <RefreshCw
                       size={14}
@@ -1240,7 +1244,7 @@ function Banks() {
                     <button
                       type="button"
                       onClick={() => setConfirmId(s.session_id)}
-                      className="h-9 px-3.5 rounded-full border border-expense/30 text-expense text-[11.5px] font-semibold inline-flex items-center justify-center gap-1.5"
+                      className={`${THUMB_HEIGHT} h-9 px-3.5 rounded-full border border-expense/30 text-expense text-[11.5px] font-semibold inline-flex items-center justify-center gap-1.5`}
                     >
                       <Unplug size={14} strokeWidth={1.9} />
                       {t("mobile.banksDisconnect")}
@@ -1302,17 +1306,20 @@ function Engine() {
       <PrimaryButton onClick={() => router.push("/questions")}>
         {t("header.categorize")}
       </PrimaryButton>
-      <BulkAction
-        icon={RefreshCw}
-        label={t("settingsGovernance.simpleRecategorize")}
-        busy={running}
-        confirm={confirmBulk}
-        onAsk={() => setConfirmBulk((open) => !open)}
-        onRun={() => {
-          setConfirmBulk(false);
-          startTask.mutate("recategorize");
-        }}
-      />
+      {/* A row of its own: in the column the button's `flex-1` gave up its height. */}
+      <div className="flex">
+        <BulkAction
+          icon={RefreshCw}
+          label={t("settingsGovernance.simpleRecategorize")}
+          busy={running}
+          confirm={confirmBulk}
+          onAsk={() => setConfirmBulk((open) => !open)}
+          onRun={() => {
+            setConfirmBulk(false);
+            startTask.mutate("recategorize");
+          }}
+        />
+      </div>
       {/* The report, under the button: a bulk rewrite that reports nothing is indistinguishable
         from one that did nothing. The same sentences the large screen prints. */}
       {task && (
@@ -1408,14 +1415,14 @@ function Sessions() {
             <button
               type="button"
               onClick={() => setEverywhereStepUp(true)}
-              className="h-9 px-3.5 rounded-full bg-expense text-bg-surface text-[11.5px] font-semibold"
+              className={`${THUMB_HEIGHT} h-9 px-3.5 rounded-full bg-expense text-bg-surface text-[11.5px] font-semibold`}
             >
               {t("settingsSessions.everywhere")}
             </button>
             <button
               type="button"
               onClick={() => setConfirmEverywhere(false)}
-              className="h-9 px-3 rounded-full border border-border text-text-secondary text-[11.5px] font-semibold"
+              className={`${THUMB_HEIGHT} h-9 px-3 rounded-full border border-border text-text-secondary text-[11.5px] font-semibold`}
             >
               {t("common.cancel")}
             </button>
@@ -1457,7 +1464,7 @@ function Sessions() {
                     </div>
                     {/* The place and the count, then the one clock — the desktop row's two
                       columns on one line, since a phone has no room for a second column. */}
-                    <div className="text-[11.5px] text-text-muted truncate">
+                    <div className="text-[11.5px] text-text-muted">
                       {place}
                       {" · "}
                       {row.current
@@ -1479,14 +1486,14 @@ function Sessions() {
                         type="button"
                         disabled={revoke.isPending}
                         onClick={() => void signOutRow(row.ids)}
-                        className="h-9 px-3 rounded-full bg-expense text-bg-surface text-[11.5px] font-semibold disabled:opacity-[var(--disabled-opacity)]"
+                        className={`${THUMB_HEIGHT} h-9 px-3 rounded-full bg-expense text-bg-surface text-[11.5px] font-semibold disabled:opacity-[var(--disabled-opacity)]`}
                       >
                         {t("settingsSessions.signOut")}
                       </button>
                       <button
                         type="button"
                         onClick={() => setConfirmKey(null)}
-                        className="h-9 px-3 rounded-full border border-border text-text-secondary text-[11.5px] font-semibold"
+                        className={`${THUMB_HEIGHT} h-9 px-3 rounded-full border border-border text-text-secondary text-[11.5px] font-semibold`}
                       >
                         {t("common.cancel")}
                       </button>
@@ -1495,7 +1502,7 @@ function Sessions() {
                     <button
                       type="button"
                       onClick={() => setConfirmKey(row.key)}
-                      className="mt-2.5 w-full h-9 rounded-full border border-border bg-bg-surface text-text-secondary text-[11.5px] font-semibold"
+                      className={`${THUMB_HEIGHT} mt-2.5 w-full h-9 rounded-full border border-border bg-bg-surface text-text-secondary text-[11.5px] font-semibold`}
                     >
                       {t("settingsSessions.signOut")}
                     </button>
@@ -1555,7 +1562,7 @@ function Notifications() {
                 type="button"
                 aria-label={t("mobile.notifTest")}
                 onClick={() => test(c.id)}
-                className="shrink-0 w-9 h-9 rounded-full border border-border bg-bg-surface flex items-center justify-center text-text-secondary"
+                className={`${THUMB_AREA} shrink-0 w-9 h-9 rounded-full border border-border bg-bg-surface flex items-center justify-center text-text-secondary`}
               >
                 <Send size={15} strokeWidth={1.9} />
               </button>
@@ -1589,7 +1596,7 @@ function ExternalServices() {
             <div className="flex-1 min-w-0">
               <div className="font-semibold text-[13px]">{it.name}</div>
               <div className="text-[11.5px] text-text-muted leading-snug">{it.purpose}</div>
-              <div className="text-[11.5px] text-text-subtle mt-0.5 truncate">
+              <div className="text-[11.5px] text-text-muted mt-0.5 truncate">
                 {it.hosts.join(", ")}
               </div>
             </div>
@@ -1830,14 +1837,14 @@ function AppLock() {
                         setConfirmPasskey(null);
                         setStepUpPasskey({ id: row.id, own });
                       }}
-                      className="h-9 px-3 rounded-full bg-expense text-bg-surface text-[11.5px] font-semibold disabled:opacity-[var(--disabled-opacity)]"
+                      className={`${THUMB_HEIGHT} h-9 px-3 rounded-full bg-expense text-bg-surface text-[11.5px] font-semibold disabled:opacity-[var(--disabled-opacity)]`}
                     >
                       {t("common.delete")}
                     </button>
                     <button
                       type="button"
                       onClick={() => setConfirmPasskey(null)}
-                      className="h-9 px-3 rounded-full border border-border text-text-secondary text-[11.5px] font-semibold"
+                      className={`${THUMB_HEIGHT} h-9 px-3 rounded-full border border-border text-text-secondary text-[11.5px] font-semibold`}
                     >
                       {t("common.cancel")}
                     </button>
@@ -1846,7 +1853,7 @@ function AppLock() {
                   <button
                     type="button"
                     onClick={() => setConfirmPasskey(row.id)}
-                    className="mt-2.5 w-full h-9 rounded-full border border-expense/30 text-expense text-[11.5px] font-semibold"
+                    className={`${THUMB_HEIGHT} mt-2.5 w-full h-9 rounded-full border border-expense/30 text-expense text-[11.5px] font-semibold`}
                   >
                     {t("common.delete")}
                   </button>
