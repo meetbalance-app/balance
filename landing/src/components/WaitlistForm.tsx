@@ -5,7 +5,7 @@ import type { Copy, Locale } from '../copy';
 import { fill } from '../page/money';
 import { PRIVACY_URLS } from '../urls';
 
-export const ADDRESS = 'info@meetbalance.app';
+const ADDRESS = 'info@meetbalance.app';
 
 /* THE FORM SENDS NOTHING ITSELF. GitHub Pages serves this site and cannot receive a form, so the
    button opens the reader's own mail program with the message written, and the reader sends it: no
