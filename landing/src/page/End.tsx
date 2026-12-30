@@ -94,7 +94,7 @@ export function Closing({ s, t, locale }: { s: Story; t: Copy; locale: Locale })
           {CLOUD_LEGAL_ENABLED && <><a href={TERMS_URLS[locale]}>{t.legal.terms}</a><a href={IMPRESSUM_URLS[locale]}>{t.legal.impressum}</a></>}
           <a href="#features">{t.nav.features}</a>
           <a href={REPO} target="_blank" rel="noopener noreferrer">GitHub</a>
-          {(Object.keys(LOCALE_LABEL) as Locale[]).map((l) => <a key={l} href={HOME_URLS[l]} hrefLang={l} aria-current={l === locale ? 'page' : undefined} onClick={() => rememberLocale(l)}>{LOCALE_LABEL[l]}</a>)}
+          <span className="foot-langs">{(Object.keys(LOCALE_LABEL) as Locale[]).map((l) => <a key={l} href={HOME_URLS[l]} hrefLang={l} aria-current={l === locale ? 'page' : undefined} onClick={() => rememberLocale(l)}>{LOCALE_LABEL[l]}</a>)}</span>
         </footer>
       </div>
     </section>

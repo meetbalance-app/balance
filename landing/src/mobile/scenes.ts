@@ -31,6 +31,8 @@ export const householdOf = (u: UntangleCopy, days: number): Household => ({ bill
 export const GOODS: { r: number; c: Rgb }[] = [{ r: 30, c: BRASS }, { r: 48, c: BRASS }, { r: 88, c: WHITE }, { r: 145, c: WINE }, { r: 160, c: WINE }];
 
 export interface Env {
+  /** Where the rail is, 58 of the design down, in a tall window. */
+  rail: number;
   /** How far the picture of the app is still drawn up. */
   drop: number;
   W: number; H: number; wide: boolean; u: number; t: number;
@@ -50,9 +52,14 @@ const clamp = (n: number) => Math.min(1, Math.max(0, n));
 const ease = (t: number) => { const c = clamp(t); return c * c * (3 - 2 * c); };
 const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
 
+/** The rail is 58 px high in every tall window, so only what is under it gives way (`--u` in page.css). */
+const RAIL = 58;
+export const tallUnit = (W: number, H: number) => Math.min(W / 390, (H - RAIL) / (844 - RAIL));
+export const railOf = (H: number, u: number) => (H + RAIL) / 2 - ((844 - RAIL) / 2) * u;
+
 const pen = (e: Env) => {
   const x = (n: number) => e.W / 2 + (n - (e.wide ? 720 : 195)) * e.u;
-  const y = (n: number) => e.H / 2 + (n - (e.wide ? 450 : 422)) * e.u;
+  const y = (n: number) => (e.wide ? e.H / 2 + (n - 450) * e.u : e.rail + (n - RAIL) * e.u);
   return { x, y, at: (a: number, b: number): P => [x(a), y(b)], top: -e.H * 0.3 };
 };
 

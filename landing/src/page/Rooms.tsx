@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { roomAt } from '../mobile/scenes';
 import type { Story } from '../story';
 import { Head } from './Head';
-import { isStill, onScroll } from './scroll';
+import { isStill, isTall, onScroll } from './scroll';
 
 /* What the app does for you, one thing at a time: the disc turns over for the next one. */
 
@@ -20,8 +20,8 @@ export function Rooms({ s }: { s: Story }) {
   const list = [t.envelopes, t.subs, t.worth, t.ask, t.normal, t.zen];
   const ref = useRef<HTMLElement>(null);
   const [at, setAt] = useState(0);
-  // Without motion nothing turns, and all six are told at once.
-  const [all] = useState(isStill);
+  // Without motion nothing turns, and all six are told at once where they fit: a tall window tells them one by one.
+  const [all] = useState(() => isStill() && !isTall());
   useEffect(() => {
     if (all) return;
     return onScroll(() => {

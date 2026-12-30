@@ -76,7 +76,7 @@ const PROPER_NOUNS = new Map([
 ]);
 /** An amount or a percentage: digits with a sign, a currency and a k/% suffix — a format, not a word. */
 const isFigure = (s) => /^[+\-−↑↓]?\s*€?\s*[\d.,]+\s*[k%]?$/.test(s);
-const isInstallCommand = (s) => /install\.sh \| bash$/.test(s);
+const isInstallCommand = (s) => /^wget -qO- https:\/\/meetbalance\.app\/$|install\.sh \| bash$/.test(s); // in two pieces: it may break after the address
 
 /* ── helpers ────────────────────────────────────────────────────────────────── */
 /* `&amp;` is decoded LAST: decoding it first would turn `&amp;lt;` into `&lt;` and then into `<`,

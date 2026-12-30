@@ -26,7 +26,7 @@ export function settle(on: Lenis): () => void {
   let down = true;
   let held = false;
   const rest = () => {
-    if (held) return;
+    if (held || !document.documentElement.classList.contains('staged')) return;
     const list = parts();
     const vh = window.innerHeight;
     const i = list.findIndex((p) => p.top > 1 && p.top < vh - 1);
