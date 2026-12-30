@@ -2,7 +2,6 @@ import type { Copy, Locale } from '../copy';
 import { CLOUD_LEGAL_ENABLED, PRIVACY_ENABLED } from '../config';
 import { Lockup } from '../Brand';
 import { rememberLocale } from '../components/Shared';
-import { ADDRESS } from '../components/WaitlistForm';
 import { LOCALE_LABEL } from '../copy';
 import type { Story } from '../story';
 import { HOME_URLS, IMPRESSUM_URLS, PRIVACY_URLS, TERMS_URLS } from '../urls';
@@ -36,23 +35,6 @@ export function Features({ t }: { t: Copy }) {
               ))}
             </div>
           ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/** Who makes it, what they earn from it, and where to find them. */
-export function Maker({ s }: { s: Story }) {
-  const m = s.maker;
-  return (
-    <section className="maker" id="maker">
-      <div className="wrap faq-in">
-        <Head a={m.head} b={m.italic} />
-        <div>
-          <p className="lead">{m.why}</p>
-          <p className="lead">{m.money}</p>
-          <p className="lead">{m.reach} <a className="textlink" href={`mailto:${ADDRESS}`}>{ADDRESS}</a>, <a className="textlink" href={`${REPO}/issues`} target="_blank" rel="noopener noreferrer">{m.code}</a>.</p>
         </div>
       </div>
     </section>
