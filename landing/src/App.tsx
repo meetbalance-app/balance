@@ -3,7 +3,7 @@ import { Lockup } from './Brand';
 import { COPY, type Copy, type Locale, type UntangleCopy } from './copy';
 import { Mobile } from './mobile/Mobile';
 import { billsOf, discOf, type SceneName } from './mobile/scenes';
-import { Closing, Faq, Features, Maker } from './page/End';
+import { Closing, Faq, Features } from './page/End';
 import { FREE, TODAY, monthOf } from './page/example';
 import { Head } from './page/Head';
 import { Cue, Header } from './page/Header';
@@ -100,7 +100,6 @@ export default function App({ locale }: { locale: Locale }) {
         <Cloud s={s} t={t} money={money} label={t.hero.freeLabel.replace('{month}', money.month)} />
         <Choice s={s} t={t} locale={locale} />
         <Features t={t} />
-        <Maker s={s} />
         <Faq s={s} />
         <Closing s={s} t={t} locale={locale} />
       </main>

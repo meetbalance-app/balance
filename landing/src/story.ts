@@ -41,8 +41,6 @@ export interface Story {
   support: { nav: string; head: string; body: string; honest: string; pick: string; amount: string; other: string };
   /** The bank finder: what it says while somebody types (`page/BankFinder.tsx`). */
   finder: { open: string; head: string; label: string; placeholder: string; hint: string; yes: string; other: string; personal: string; no: string; all: string; us: string; checked: string };
-  /** Who makes it, in the maker's own voice. */
-  maker: Head & { why: string; money: string; reach: string; code: string };
   /** `card` names the card an answer opens. */
   faq: Head & { items: { q: string; a: string; card?: 'support' | 'find-bank' }[] };
 }
@@ -111,12 +109,6 @@ const en: Story = {
     no: 'We do not have this name in our short list. That does not mean it does not work: look in the full list below. And you can always import your bank statements.',
     all: 'The full list for Europe', us: 'US and Canada: SimpleFIN Bridge',
     checked: 'We looked these banks up at Enable Banking on {day}, for personal accounts. The bank itself decides what it lets through, so it can change. What you type here stays in your browser.',
-  },
-  maker: {
-    head: 'Who makes', italic: 'Balance?',
-    why: 'I am Mark Frelink, and I make Balance. It has one question to answer: how much can I still spend this month, once everything that is coming has been taken off?',
-    money: 'You can run it yourself for free, with every feature, and the code is open for anyone to read. I want to earn from Balance Cloud later on, where the server, the updates and the backups are taken care of. Until then, contributions help. I do not sell your data, and there are no ads.',
-    reach: 'A question, or something that does not work? Write to', code: 'or tell me on GitHub',
   },
   faq: {
     head: 'Still', italic: 'wondering?',
@@ -196,12 +188,6 @@ const nl: Story = {
     all: 'De volledige lijst voor Europa', us: 'VS en Canada: SimpleFIN Bridge',
     checked: 'We hebben deze banken op {day} opgezocht bij Enable Banking, voor privérekeningen. De bank bepaalt zelf wat ze doorgeeft, dus het kan veranderen. Wat je hier typt, blijft in je browser.',
   },
-  maker: {
-    head: 'Wie maakt', italic: 'Balance?',
-    why: 'Ik ben Mark Frelink en ik maak Balance. Het moet één vraag beantwoorden: wat kan ik deze maand nog uitgeven, als alles wat nog komt eraf is?',
-    money: 'Zelf draaien is gratis, met alle functies, en iedereen kan de code lezen. Verdienen wil ik later met Balance Cloud, waar de server, de updates en de back-ups voor je geregeld zijn. Tot die tijd helpen bijdragen. Je gegevens verkoop ik niet, en advertenties staan er niet in.',
-    reach: 'Een vraag, of werkt er iets niet? Mail naar', code: 'of laat het weten op GitHub',
-  },
   faq: {
     head: 'Nog', italic: 'vragen?',
     items: [
@@ -279,12 +265,6 @@ const de: Story = {
     no: 'Dieser Name steht nicht auf unserer kurzen Liste. Das heißt nicht, dass es nicht geht: Schau unten in die vollständige Liste. Und deine Kontoauszüge kannst du immer importieren.',
     all: 'Die vollständige Liste für Europa', us: 'USA und Kanada: SimpleFIN Bridge',
     checked: 'Wir haben diese Banken am {day} bei Enable Banking nachgeschlagen, für Privatkonten. Die Bank entscheidet selbst, was sie weitergibt, deshalb kann es sich ändern. Was du hier eingibst, bleibt in deinem Browser.',
-  },
-  maker: {
-    head: 'Wer macht', italic: 'Balance?',
-    why: 'Ich bin Mark Frelink und mache Balance. Es soll eine Frage beantworten: Was kann ich diesen Monat noch ausgeben, wenn alles abgezogen ist, was noch kommt?',
-    money: 'Selbst betreiben ist kostenlos, mit allen Funktionen, und jeder kann den Code lesen. Verdienen möchte ich später mit Balance Cloud, wo Server, Updates und Backups für dich erledigt sind. Bis dahin helfen Beiträge. Deine Daten verkaufe ich nicht, und Werbung gibt es keine.',
-    reach: 'Eine Frage, oder etwas funktioniert nicht? Schreib an', code: 'oder sag es mir auf GitHub',
   },
   faq: {
     head: 'Noch', italic: 'Fragen?',
