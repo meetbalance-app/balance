@@ -37,3 +37,9 @@ export const isStill = () =>
   typeof window === 'undefined' ||
   !!(window as { __PRERENDER__?: boolean }).__PRERENDER__ ||
   window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/** The tall window of page.css, the mobile above and the words below it. The build's own render is not one. */
+export const isTall = () =>
+  typeof window !== 'undefined' &&
+  !(window as { __PRERENDER__?: boolean }).__PRERENDER__ &&
+  window.matchMedia('(max-aspect-ratio: 95/100), (max-width: 819px)').matches;

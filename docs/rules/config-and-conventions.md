@@ -1427,7 +1427,8 @@ If only touching backend: the backend subset is sufficient. If only touching fro
   stored; the switch moves the prices and nothing else (#1877), stores nothing, and a reload or a
   language chosen again opens in dollars; Dutch and German are in euros for an en-US browser; no
   request leaves the origin; nothing on the page moves when the currency changes; and from 360 to
-  1920 wide no page is wider than its window and no text is cut off at its edge. Post-deploy smoke:
+  1920 wide no page is wider than its window and no text is cut off at its edge; and on low phones
+  and a foldable no disc of the drawing hangs over the words. Post-deploy smoke:
   loopback `scripts/smoke_check.sh` (gates `apply_update.sh`'s rollback) + public-origin
   `scripts/smoke_public.sh`. The public smoke also reads the commit each served landing page was
   built from — `<meta name="balance-build">`, stamped at build time by

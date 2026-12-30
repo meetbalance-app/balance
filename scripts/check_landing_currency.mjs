@@ -25,10 +25,13 @@
  *  - no request leaves the page's own origin, and none is anything but a static file;
  *  - nothing moves when the currency changes, at 1440, 1024, 768 and 390 wide;
  *  - no page is wider than its window and no text is cut off at its edge, from a phone to a wide screen, a foldable held sideways
- *    included, and the body is the page's own colour (WebKit paints it behind its toolbars).
+ *    included, and the body is the page's own colour (WebKit paints it behind its toolbars);
+ *  - on a low phone and a foldable, closed and open, no disc hangs over the words, the install
+ *    command stays inside its box, and every word is on the screen; a phone on its side reads
+ *    plain text.
  *
  * WHAT IT DOES NOT COVER: the checkout (#1802 routes by the customer's country, not the currency),
- * what the canvas draws and the pictures of the app show, how the page looks, and what a server
+ * what the pictures of the app show and the canvas draws beside its discs, how the page looks, and what a server
  * serves.
  *
  * Usage: node scripts/check_landing_currency.mjs   (after `cd landing && npm run build`)
@@ -101,8 +104,8 @@ try {
 
   /** A fresh reader: a browser language, a language chosen before (`lang`), optionally a currency
       kept under the key an earlier version of the page wrote. */
-  async function reader(language, { lang, stored, width = 1440, height = 900 } = {}) {
-    const context = await browser.newContext({ locale: language, viewport: { width, height } });
+  async function reader(language, { lang, stored, width = 1440, height = 900, motion } = {}) {
+    const context = await browser.newContext({ locale: language, viewport: { width, height }, reducedMotion: motion });
     if (lang) await context.addInitScript((l) => localStorage.setItem("balance-lang", l), lang);
     if (stored) await context.addInitScript((c) => localStorage.setItem("balance-currency", c), stored);
     const page = await context.newPage();
@@ -288,6 +291,67 @@ try {
       await context.close();
     });
 
+  /* THE DISCS KEEP CLEAR OF THE WORDS. The window is low for its width on a phone whose browser shows
+     its bars and on a foldable, closed (387 by 587) and open (669 by 819). Without motion every scene
+     stands still at once, so the discs are read from what the canvas draws. */
+  for (const path of PAGES)
+    for (const [width, height] of [[387, 587], [669, 819], [375, 553], [390, 664], [390, 844]]) jobs.push(async () => {
+      const { context, page } = await reader("en-US", { width, height, motion: "reduce" });
+      await context.addInitScript(() => {
+        window.discs = [];
+        const { clearRect, ellipse } = CanvasRenderingContext2D.prototype;
+        CanvasRenderingContext2D.prototype.clearRect = function (...a) { if (this.canvas.matches(".stage-mobile")) window.discs = []; return clearRect.apply(this, a); };
+        CanvasRenderingContext2D.prototype.ellipse = function (...a) { if (this.canvas.matches(".stage-mobile")) window.discs.push([a[0], a[1], Math.max(a[2], a[3])]); return ellipse.apply(this, a); };
+      });
+      await open(page, path);
+      const scenes = await page.evaluate(() => [...document.querySelectorAll("[data-scene]")].filter((el) => el.querySelector("[data-pin]")).map((el) => el.dataset.scene));
+      if (scenes.length < 10) fail(`${path} at ${width}×${height}: found ${scenes.length} parts`);
+      let drawn = 0;
+      for (const scene of scenes) {
+        const wrong = await page.evaluate(async (name) => {
+          const part = document.querySelector(`[data-scene="${name}"]`);
+          window.scrollTo({ top: scrollY + part.getBoundingClientRect().top + Math.max(0, part.offsetHeight - innerHeight) * 0.5, behavior: "instant" });
+          await new Promise((done) => setTimeout(done, 250));
+          const out = [];
+          const bar = document.querySelector(".bar").getBoundingClientRect().bottom;
+          const words = document.createTreeWalker(part.querySelector("[data-pin]"), NodeFilter.SHOW_TEXT);
+          while (words.nextNode()) {
+            const { data, parentElement: el } = words.currentNode;
+            if (!data.trim() || el.closest(".hung, .hidden-words, .number-plain, [popover]") || getComputedStyle(el).opacity === "0") continue;
+            const range = document.createRange();
+            range.selectNodeContents(words.currentNode);
+            const box = el.closest(".install")?.getBoundingClientRect();
+            const button = el.closest(".install")?.querySelector("svg").getBoundingClientRect();
+            for (const r of range.getClientRects()) {
+              if (r.width < 2) continue;
+              const [top, bottom] = [r.top + r.height * 0.14, r.bottom - r.height * 0.14];
+              const said = `“${data.trim().slice(0, 40)}”`;
+              if (top < bar || bottom > innerHeight) out.push(`${said} is off the screen`);
+              if (box && (r.right > box.right || r.right > button.left + 1)) out.push(`${said} runs out of its box`);
+              for (const [x, y, size] of window.discs)
+                if (size > 5 && Math.hypot(Math.max(r.left - x, 0, x - r.right), Math.max(top - y, 0, y - bottom)) < size - 1) out.push(`a disc hangs over ${said}`);
+            }
+          }
+          return { out: [...new Set(out)], discs: window.discs.length };
+        }, scene);
+        drawn += wrong.discs;
+        for (const w of wrong.out) fail(`${path} at ${width}×${height}, ${scene}: ${w}`);
+      }
+      if (drawn < 10) fail(`${path} at ${width}×${height}: the canvas drew ${drawn} discs, so this measured nothing`);
+      await context.close();
+    });
+
+  /* A phone on its side has no room for the mobile, and turning it upright brings it back. */
+  jobs.push(async () => {
+    const { context, page } = await reader("en-US", { width: 844, height: 340 });
+    await open(page);
+    const staged = (on) => page.waitForFunction((want) => document.documentElement.classList.contains("staged") === want, on, { timeout: 5000 }).then(() => true, () => false);
+    if (!(await staged(false))) fail("844×340: the mobile hangs where there is no room for it");
+    await page.setViewportSize({ width: 390, height: 844 });
+    if (!(await staged(true))) fail("390×844 after 844×340: the mobile did not come back");
+    await context.close();
+  });
+
   const queue = jobs.values();
   await Promise.all(Array.from({ length: 4 }, async () => { for (const job of queue) await job(); }));
 
@@ -316,5 +380,5 @@ if (findings.length) {
   for (const f of findings) console.error(`  - ${f}`);
   process.exit(1);
 }
-console.log("[landing-currency] / opens on $ for every browser language and whatever an earlier visit kept; the switch moves the prices and nothing else, keeps nothing, and nothing on the page moves with it; /nl/ and /de/ are in € for an en-US browser; no request leaves the origin; no page is wider than its window from 360 to 1920.");
-console.log("  NOT COVERED: the checkout's route (#1802), what the canvas and the pictures show, how the page looks, and what a server serves.");
+console.log("[landing-currency] / opens on $ for every browser language and whatever an earlier visit kept; the switch moves the prices and nothing else, keeps nothing, and nothing on the page moves with it; /nl/ and /de/ are in € for an en-US browser; no request leaves the origin; no page is wider than its window from 360 to 1920; on low phones and a foldable no disc hangs over the words.");
+console.log("  NOT COVERED: the checkout's route (#1802), what the pictures show, how the page looks, and what a server serves.");

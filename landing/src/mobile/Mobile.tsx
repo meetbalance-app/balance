@@ -4,7 +4,7 @@ import { FREE } from '../page/example';
 import type { Money } from '../page/money';
 import { clamp, isStill } from '../page/scroll';
 import { Frame, INK, mix, type Dial, type Disc, type Rgb } from './frame';
-import { GOODS, SCENES, TODAY, WALL, householdOf, type Env, type SceneName } from './scenes';
+import { GOODS, SCENES, TODAY, WALL, householdOf, railOf, tallUnit, type Env, type SceneName } from './scenes';
 
 /* THE MOBILE: one set of discs and wires in front of a wall, for the whole page. Every part of the
    page names the scene it hangs in (`data-scene`); this draws it, lets it swing, and keeps the words
@@ -42,13 +42,15 @@ class Spring {
   }
 }
 
+/** `--col` of page.css at its widest, 440 px, over the 342 of the design. */
+const ROOMY = 440 / 342;
 const DIM: Rgb = [233, 217, 207];
 const ease = (t: number) => t * t * t * (t * (t * 6 - 15) + 10);
 const between = (a: number, b: number, k: number) => a + (b - a) * k;
 const rgb = (c: Rgb, k = 1) => `rgb(${c[0] * k | 0},${c[1] * k | 0},${c[2] * k | 0})`;
 
 interface Tied { el: HTMLElement; disc: number; place: string }
-interface Part { scene: SceneName; el: HTMLElement; top: number; long: number; tied: Tied[]; hung: HTMLElement[]; pin: HTMLElement | null; cursor: HTMLElement | null }
+interface Part { scene: SceneName; el: HTMLElement; top: number; long: number; tied: Tied[]; hung: HTMLElement[]; words: HTMLElement | null; pin: HTMLElement | null; cursor: HTMLElement | null; fits?: { key: string; u: number } }
 
 function start(root: HTMLElement, copy: UntangleCopy, money: Money, today: string): () => void {
   const [shade, canvas] = Array.from(root.querySelectorAll('canvas'));
@@ -56,6 +58,8 @@ function start(root: HTMLElement, copy: UntangleCopy, money: Money, today: strin
   const [g, dark] = [canvas.getContext('2d'), shade.getContext('2d')];
   if (!g || !dark) { document.documentElement.classList.remove('staged'); return () => {}; }
   const still = isStill();
+  // Under this there is no room for a mobile: a phone on its side reads the page as plain text.
+  const low = window.matchMedia('(max-height: 440px)');
   const home = householdOf(copy, money.days);
   const tilt = Array.from({ length: 6 }, () => new Spring());
   const swing = Array.from({ length: 11 }, () => new Spring());
@@ -80,13 +84,23 @@ function start(root: HTMLElement, copy: UntangleCopy, money: Money, today: strin
     parts = Array.from(document.querySelectorAll<HTMLElement>('[data-scene]')).map((el) => ({
       el, scene: el.dataset.scene as SceneName, top: el.getBoundingClientRect().top + window.scrollY, long: el.offsetHeight,
       tied: Array.from(el.querySelectorAll<HTMLElement>('[data-disc]')).map((t) => ({ el: t, disc: Number(t.dataset.disc), place: t.dataset.place ?? 'on' })),
-      hung: Array.from(el.querySelectorAll<HTMLElement>('.hung')), pin: el.querySelector<HTMLElement>('[data-pin]'), cursor: el.querySelector<HTMLElement>('[data-cursor]'),
+      hung: Array.from(el.querySelectorAll<HTMLElement>('.hung')), words: el.querySelector<HTMLElement>('.act-words, .choice-foot'), pin: el.querySelector<HTMLElement>('[data-pin]'), cursor: el.querySelector<HTMLElement>('[data-cursor]'),
     }));
   };
   const resize = () => {
     const w = root.clientWidth;
-    // A phone's own bar slides in and out: that is no reason to move everything.
-    if (w !== W || Math.abs(window.innerHeight - H) > 140) H = window.innerHeight;
+    document.documentElement.classList.toggle('staged', !low.matches);
+    if (low.matches) {
+      delete document.documentElement.dataset.wall;
+      parts.forEach(({ pin, hung, tied, cursor }) => {
+        pin?.classList.remove('is-on');
+        if (pin) delete pin.dataset.pin;
+        [pin, cursor, ...hung, ...tied.map((x) => x.el)].forEach((el) => el?.removeAttribute('style'));
+      });
+      [canvas, shade, walls[1]].forEach((el) => { el.style.opacity = '0'; });
+    }
+    // As high as the parts are: a phone's own bar slides in and out, and that moves nothing.
+    H = root.parentElement?.querySelector('[data-pin]')?.clientHeight || window.innerHeight;
     W = w;
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     [canvas.width, canvas.height] = [Math.round(W * dpr), Math.round(canvas.clientHeight * dpr)];
@@ -152,9 +166,26 @@ function start(root: HTMLElement, copy: UntangleCopy, money: Money, today: strin
     return { x: b.left, y: b.top, w: b.width, h: b.height };
   };
 
+  /** Above the words: a tall window's mobile is as large as the room there is, as wide as the words at most. */
+  const unitOf = (part: Part, env: Env) => {
+    if (env.wide || !part.words || part.scene === 'app') { part.hung.forEach((el) => el.style.removeProperty('--u')); return env.u; }
+    const key = `${W} ${H} ${part.words.offsetTop}`;
+    if (part.fits?.key === key) return part.fits.u;
+    const { u } = env;
+    part.hung.forEach((el) => el.style.setProperty('--u', `${u}px`));
+    const f = SCENES[part.scene]({ ...env, t: 0, p: 1, tilt: env.tilt.map(() => 0), swing: env.swing.map(() => 0) });
+    const under = (i: number) => Math.max(0, ...part.tied.filter((x) => x.disc === i && x.place === 'fixed').map((x) => (f.labels[i]?.gap || 16) + x.el.offsetHeight));
+    const low = Math.max(f.cursor?.y ?? 0, f.ring ? f.ring.y + f.ring.r : 0, ...Array.from(f.discs, (d, i) => (d ? d.y + d.r + under(i) : 0)));
+    const fit = (u * (part.words.offsetTop - 18 - env.rail)) / (low - env.rail);
+    part.fits = { key, u: Math.max(u * 0.4, Math.min(Math.max(u, Math.min(W / 390, ROOMY)), fit)) };
+    part.hung.forEach((el) => el.style.setProperty('--u', `${part.fits!.u}px`));
+    return part.fits.u;
+  };
+
   const draw = (now: number) => {
     const real = Math.min(0.05, (now - last) / 1000);
     last = now;
+    if (low.matches) return;
     const t = still ? 2 : (now - born) / 1000;
     scroll = still ? window.scrollY : scroll + (window.scrollY - scroll) * (1 - Math.exp(-real * 6.5));
     if (!still) { move(real, t, real > 0 ? (scroll - before) / real : 0); }
@@ -176,14 +207,14 @@ function start(root: HTMLElement, copy: UntangleCopy, money: Money, today: strin
     if (still) { k = Math.round(k); veil = 1; }
     // Everything hangs in its place a little before the words are there.
     const go = clamp(k / 0.86);
-    const unit = wide ? Math.min(W / 1440, H / 900) : Math.min(W / 390, H / 844);
+    const unit = wide ? Math.min(W / 1440, H / 900) : tallUnit(W, H);
     const text = money.whole(value);
     const env: Env = {
-      W, H, wide, u: unit, t, p: 0, tilt: tilt.map((s) => s.x), swing: swing.map((s) => s.x), beam: beam.x, home, buys, aside, drop: 0,
+      W, H, wide, u: unit, rail: railOf(H, unit), t, p: 0, tilt: tilt.map((s) => s.x), swing: swing.map((s) => s.x), beam: beam.x, home, buys, aside, drop: 0,
       figureWidth: (size) => letters(text, size).wide, box,
     };
     const through = (part: Part) => (still ? 1 : clamp((scroll - part.top) / Math.max(1, part.long - vh)));
-    const scene = (part: Part) => SCENES[part.scene]({ ...env, p: through(part) });
+    const scene = (part: Part) => SCENES[part.scene]({ ...env, u: unitOf(part, env), p: through(part) });
     // The app is a picture on the page: it is let down and drawn up with the rest.
     const picture = (part: Part, y: number) => { if (part.scene !== 'app') return; env.drop = y * H; part.pin?.style.setProperty('--drop', `${y * H}px`); };
     picture(from, -1.05 * ease(clamp(go * 1.12)));
@@ -373,6 +404,7 @@ function start(root: HTMLElement, copy: UntangleCopy, money: Money, today: strin
   });
   // The parts stand on top of each other, so what gets the focus has to be scrolled to.
   const onFocus = (e: FocusEvent) => {
+    if (low.matches) return;
     const part = parts.find((x) => x.pin?.contains(e.target as Node));
     if (part && !part.pin?.classList.contains('is-on')) window.scrollTo({ top: part.top + Math.min(40, part.long / 4), behavior: 'instant' });
   };

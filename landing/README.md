@@ -13,7 +13,9 @@ info@meetbalance.app, so the list is that mailbox, kept by hand (`src/components
 - The page tells one story: a month as a hanging mobile, from the statement a bank gives to the
   amount that is left. `src/App.tsx` sets the order of its parts, `src/page/` holds them, and
   `src/mobile/` draws the mobile on a canvas: each part names a scene (`data-scene`), and the scroll
-  turns one scene into the next. A reader who asked for less motion gets every scene still, and the
+  turns one scene into the next. In a tall window the mobile is as large as the room above the words
+  (`unitOf`), and a window under 440 px high, a phone on its side, has none: there the parts stand
+  under each other. A reader who asked for less motion gets every scene still, and the
   prerendered HTML holds every word, so the page reads without JavaScript too.
 - The words live in `src/story.ts` (the page's own sentences) and `src/copy.ts` (what it shares with
   the app, the legal pages and the checks), in EN/NL/DE; NL and DE are hand-written, never
