@@ -1366,7 +1366,9 @@ If only touching backend: the backend subset is sufficient. If only touching fro
   6-page SEO prerender, both hardened services healthy, and that a re-run preserves a hand-edited
   `.env` and no-ops the key heal; since #1362 it also puts the install on a named branch carrying
   a new migration and asserts that the restart is refused by `scripts.check_live_branch` with the
-  ledger's revision unchanged, and that `main` starts again after it. **On every PR since 15 September 2026, no path filter;
+  ledger's revision unchanged, and that `main` starts again after it. A job of its own installs the
+  previous published release, gives it a household and updates it from GitHub to the newest, with its
+  data, key and sign-in kept: run it by hand after a tag. **On every PR since 15 September 2026, no path filter;
   in the merge queue instead of on the PR since 15 October 2026**
   (since #2255 its minimal systemd image is cached a week under a key of its Dockerfile's text,
   `test_install_test_image_cache.py`), and

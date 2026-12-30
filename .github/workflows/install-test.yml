@@ -1300,3 +1300,125 @@ jobs:
       - name: Tear down the container
         if: always()
         run: docker rm -f balance-ci || true
+
+  update-from-previous-release:
+    needs: [scope]
+    if: ${{ github.event.pull_request.draft != true && github.event_name != 'pull_request' && !cancelled() && (needs.scope.result != 'success' || needs.scope.outputs.install == 'true') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    name: The previous release updates to the newest, with its data
+    # THE PUBLISHED RELEASES, NOT THIS TREE: the job above updates to a release it packs itself. Here
+    # a machine installs the release before the newest with that release's own install.sh, gets a
+    # household's data, and updates from GitHub as the Update button does. So it says something about
+    # a release only after its tag: run this workflow by hand then.
+    steps:
+      - name: Harden the runner (audit egress)
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+      - name: Checkout, with the tags
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: The repository as it was at the previous release
+        run: |
+          mapfile -t releases < <(git tag -l 'v[0-9]*' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -rV)
+          newest="${releases[0]}"
+          previous="${releases[1]}"
+          echo "from ${previous} to ${newest}"
+          { echo "NEWEST=${newest}"; echo "PREVIOUS=${previous}"; } >> "$GITHUB_ENV"
+          mkdir "$RUNNER_TEMP/then"
+          git clone --quiet --bare "$GITHUB_WORKSPACE" "$RUNNER_TEMP/then/origin.git"
+          git -C "$RUNNER_TEMP/then/origin.git" update-ref refs/heads/main "${previous}^{commit}"
+          git -C "$RUNNER_TEMP/then/origin.git" symbolic-ref HEAD refs/heads/main
+          git -C "$RUNNER_TEMP/then/origin.git" tag -d "$newest"
+          git show "${previous}:install.sh" > "$RUNNER_TEMP/then/install.sh"
+
+      - name: Start a machine with systemd
+        run: |
+          docker build -t balance-ci-update - <<'IMAGE'
+          FROM ubuntu:24.04
+          ENV DEBIAN_FRONTEND=noninteractive
+          RUN apt-get update \
+              && apt-get install -y --no-install-recommends systemd systemd-sysv ca-certificates
+          STOPSIGNAL SIGRTMIN+3
+          CMD ["/sbin/init"]
+          IMAGE
+          docker run -d --name balance-ci --privileged --cgroupns=host \
+            -v /sys/fs/cgroup:/sys/fs/cgroup:rw --tmpfs /run --tmpfs /run/lock balance-ci-update
+          for _ in $(seq 1 30); do
+            state="$(docker exec balance-ci systemctl is-system-running 2>/dev/null || true)"
+            case "$state" in running | degraded) break ;; esac
+            sleep 2
+          done
+          tar -C "$RUNNER_TEMP/then" --mode=go+rX -cf - . \
+            | docker exec -i balance-ci bash -c 'mkdir -p /srv/then && tar -C /srv/then --no-same-owner -xf -'
+
+      - name: Install the previous release
+        run: >-
+          docker exec -w /root -e BALANCE_FRONTEND_HOST=ci.local -e BALANCE_REPO_URL=/srv/then/origin.git
+          -e BALANCE_RELEASE_DOWNLOADS=https://github.com/${{ github.repository }}/releases/download
+          balance-ci bash /srv/then/install.sh
+
+      - name: Give it a household, and update it from GitHub
+        run: |
+          docker exec -i -e PREVIOUS -e NEWEST -e REPOSITORY="$GITHUB_REPOSITORY" balance-ci bash -s <<'UPDATE'
+          set -euo pipefail
+          cd /opt/balance
+          as() { runuser -u balance -- "$@"; }
+          version() { sed -n 's/^APP_VERSION = "\(.*\)"/v\1/p' backend/app/core/version.py; }
+          test "$(version)" = "$PREVIOUS" || { echo "FAIL: installed $(version), not ${PREVIOUS}"; exit 1; }
+
+          echo "== the demo's household as this installation's own data =="
+          systemctl stop balance.service
+          (cd backend && as .venv/bin/python -m scripts.seed_demo_db)
+          rm -f backend/data/balance.db-wal backend/data/balance.db-shm
+          as cp backend/data/balance_demo.db backend/data/balance.db
+          systemctl start balance.service
+          for _ in $(seq 1 60); do curl -fsS -o /dev/null http://127.0.0.1:8000/health && break; sleep 2; done
+          bash scripts/smoke_check.sh --health
+
+          cat > /srv/kept.py <<'PY'
+          """What an update must not touch, one line each."""
+          import hashlib, re, sqlite3
+          db = sqlite3.connect("file:/opt/balance/backend/data/balance.db?mode=ro", uri=True)
+          for table in ("accounts", "transactions", "categories", "rules", "budget_envelopes"):
+              print(table, *db.execute(f"SELECT count(*) FROM {table}").fetchone())
+          rows = db.execute("SELECT id, account_id, booking_date, amount FROM transactions ORDER BY id").fetchall()
+          assert len(rows) > 100, f"only {len(rows)} transactions: the household is not in"
+          print("bookings", hashlib.sha256(repr(rows).encode()).hexdigest())
+          print("user", hashlib.sha256(repr(db.execute("SELECT username, password_hash FROM auth_users").fetchall()).encode()).hexdigest())
+          key = re.search(r"^SECRET_KEY=.*$", open("/opt/balance/backend/.env").read(), re.M).group()
+          print("key", hashlib.sha256(key.encode()).hexdigest())
+          PY
+          python3 /srv/kept.py | tee /srv/before
+
+          echo "== the update, as the service user, from GitHub =="
+          as git remote set-url origin "https://github.com/${REPOSITORY}.git"
+          as bash scripts/apply_update.sh
+
+          echo "== it is the newest release, and says so =="
+          test "$(version)" = "$NEWEST" || { echo "FAIL: on $(version), not ${NEWEST}"; exit 1; }
+          test "$(as git rev-parse HEAD)" = "$(as git rev-parse "${NEWEST}^{commit}")" || { echo "FAIL: not on the tag"; exit 1; }
+          grep -q '"status":"ok"' backend/data/update_status.json || { cat backend/data/update_status.json; exit 1; }
+          bash scripts/smoke_check.sh
+
+          echo "== the data is what it was, and the user still signs in =="
+          python3 /srv/kept.py | tee /srv/after
+          diff /srv/before /srv/after || { echo "FAIL: the update changed the data"; exit 1; }
+          curl -fsS -o /dev/null -H 'Content-Type: application/json' \
+            -d '{"username":"demo","password":"balance"}' http://127.0.0.1:8000/api/v1/auth/login \
+            || { echo "FAIL: the user cannot sign in"; exit 1; }
+          echo "  ✓ ${PREVIOUS} to ${NEWEST}: data, key and sign-in kept"
+          UPDATE
+
+      - name: Diagnostics on failure
+        if: failure()
+        run: |
+          docker exec balance-ci systemctl --no-pager --failed || true
+          docker exec balance-ci journalctl -n 200 --no-pager || true
+
+      - name: Tear down the container
+        if: always()
+        run: docker rm -f balance-ci || true
